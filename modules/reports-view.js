@@ -7,7 +7,7 @@ export function renderReports(root){
  root.append(el('p','Informes TEST. Sin datos reales. CSV compatible con Excel; PDF mediante impresión del navegador.'));
  const previous=el('select');const rows=testStore.records().map(r=>({...r,stage:r.course.endsWith('BAC')?'Bachillerato':r.course.endsWith('ESO')?'ESO':'Primaria'}));const type=el('select'),campaign=el('select'),stage=el('select'),out=el('div');
  for(const [v,t] of [['executive','Ejecutivo'],['stage','Por etapa'],['tutorial','Acción tutorial'],['participation','Participación'],['trends','Tendencias']]){const o=el('option',t);o.value=v;type.append(o);}
- for(const v of [...new Set(rows.map(r=>r.campaign))]){campaign.append(el('option',v));previous.append(el('option',v));}for(const v of ['Todas','Primaria','ESO','Bachillerato'])stage.append(el('option',v));
+ for(const v of [...new Set(getConfiguration().campaigns.map(r=>r.id))]){campaign.append(el('option',v));previous.append(el('option',v));}for(const v of ['Todas','Primaria','ESO','Bachillerato'])stage.append(el('option',v));
  const csv=el('button','Exportar CSV'),print=el('button','Imprimir / guardar PDF'),backup=el('button','Exportar configuración TEST');
  root.append(type,campaign,el('p','Convocatoria anterior (tendencias)'),previous,stage,csv,print,backup,out);
  let report=null;
