@@ -1,6 +1,6 @@
 import {testStore} from '../core/test-store.js';
 import {tutorialIndex} from '../core/evidence.js';
-import {activityPlan} from '../core/dpt-action-plans.js';
+import {qualifiedDptEvidence} from '../core/dpt-qualified-evidence.js';
 import matrix from '../config/dpt-activities.js';
 import ev from '../config/evidencias-dpt.js';
 import {templates} from '../core/action-proposals.js';
@@ -41,9 +41,9 @@ function liveEvidence(root,section){
  if(tutorial){const r=tutorialIndex(rows,f);out.append(el('p','IAT provisional: '+(r.index===null?'No disponible':r.index.toFixed(1)+' %')),table(['Indicador','Favorabilidad','Participantes'],r.indicators.map(m=>[m.code,m.favorable===null?'Protegido':m.favorable.toFixed(1)+' %',m.n??'—'])));}
  const scope=tutorial?'course_group':'subject',role=tutorial?'tutoria_docencia':'docencia';
  const activities=matrix.activities.filter(a=>a.role===role&&a.links.some(l=>l.scope===scope));
- const result=activities.map(a=>activityPlan(rows,{...f,role,ref:a.ref,scope}));
- if(section==='Planes de acción'){const seen=new Set();for(const r of result)for(const p of r.suggestions){const k=JSON.stringify([p.action,p.followUp]);if(seen.has(k))continue;seen.add(k);out.append(el('h4',p.suggestedLevel+' (propuesta)'),el('p',p.action),el('p',p.followUp));}out.append(el('p','Borradores sin aprobación ni persistencia. Liderazgo requiere evidencia independiente.'));}
- else out.append(table(['Actividad DPT','Indicador','Favorabilidad','Evidencia'],result.flatMap(r=>r.evidence.metrics.filter(m=>m.applicable).map(m=>[r.evidence.id,m.code,m.favorable===null?'Protegido':m.favorable.toFixed(1)+' %',r.evidence.evidence]))));
+ const result=activities.map(a=>qualifiedDptEvidence({records:rows,states:testStore.answerStates(),submissions:testStore.submissions()},{...f,role,ref:a.ref,scope}));
+ if(section==='Planes de acción'){const seen=new Set();for(const r of result)for(const p of r.suggestions){const k=JSON.stringify([p.action,p.followUp]);if(seen.has(k))continue;seen.add(k);out.append(el('h4',p.suggestedLevel+' (propuesta)'),el('p',p.action),el('p',p.followUp));}out.append(el('p','Solo se muestran borradores con evidencia suficiente y cobertura confirmada. Borradores sin aprobación ni persistencia. Liderazgo requiere evidencia independiente.'));}
+ else out.append(table(['Actividad DPT','Indicador','Favorabilidad','Evidencia','Cobertura','Interpretación','Límites y contraste'],result.flatMap(r=>r.evidence.metrics.filter(m=>m.applicable).map(m=>[r.evidence.id,m.code,m.favorable===null?'Protegido':m.favorable.toFixed(1)+' %',r.evidence.evidence,m.coverage?.coverage==null?'No confirmada':m.coverage.coverage.toFixed(1)+' %',m.assessment?.alerts.map(a=>a.label).join('; ')??'—',r.evidence.limitations+' '+r.evidence.complementarySources.join('; ')]))));
  }catch(e){out.append(el('p','Consulta no disponible: '+e.message));}}
  select.onchange=draw;draw();
 }
