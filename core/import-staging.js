@@ -24,13 +24,16 @@ export function stageImport({course,campaign,mode,headers,rows,assignments=[],pa
  if(!d.courses[course]||!campaign||!['TEST','REAL'].includes(mode))throw Error('Contexto inválido');
  if(!Number.isInteger(participantColumn)||participantColumn<0||participantColumn>=headers.length)throw Error('Columna de identificador inválida');
  const records=[],issues=[];
+ const ids=new Map();for(const cells of rows){const id=String(cells[participantColumn]??'').trim();if(id)ids.set(id,(ids.get(id)||0)+1);}
  rows.forEach((cells,index)=>{
  const issue=(reason,code)=>issues.push({row:index+2,reason,code});
  if(cells.length!==headers.length){issue('COLUMN_COUNT');return;}
  const respondentId=String(cells[participantColumn]??'').trim();
  if(!respondentId){issue('MISSING_ID');return;}
+ if(ids.get(respondentId)>1){issue('DUPLICATE_PARTICIPANT');return;}
  const parsed=testRow(course,headers.map((h,i)=>[h,cells[i]]),mode);
  for(const x of parsed.issues)issue(x.reason,x.code);
+ if(parsed.blocked.some(c=>['GRUPO','ITIN','IT_CONF','MOD','G_QUI','L2_SEL','GO00'].includes(c))){issue('CONTEXT_DUPLICATE');return;}
  const result=evaluate(course,parsed.row),identity=result.context.identity;
  if(!identity||result.context.issues.length){issue('CONTEXT_REVIEW');return;}
  for(const a of result.answers){
