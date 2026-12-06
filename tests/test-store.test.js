@@ -18,3 +18,5 @@ store.clear();assert.equal(store.records().length,0);assert.equal(store.list().l
 console.log('OK: TEST store isolation');
 
 const q=createTestStore();q.commit(batch);const tag={...row,scope:'institutional',theme:'Organización',kind:'strength',reviewed:true,sensitive:false,comment:'discard'};q.addVoice(tag);assert.equal(q.voiceRecords().length,1);assert.equal(Object.hasOwn(q.voiceRecords()[0],'comment'),false);assert.throws(()=>q.addVoice({...tag,respondentId:'DEMO-999'}));assert.throws(()=>q.addVoice({...tag,mode:'REAL'}));q.clear();assert.equal(q.voiceRecords().length,0);
+
+const h=createTestStore(),source={hash:'a'.repeat(64),course:'2ESO',sheet:0};h.commit({...batch,source});h.addVoice(tag);assert.throws(()=>h.commit({...batch,id:'DEMO-B2',source,records:[{...row,respondentId:'DEMO-2'}]}),/Archivo ya importado/);h.annul(batch.id);assert.equal(h.records().length,0);assert.equal(h.voiceRecords().length,0);assert.equal(h.list().length,0);assert.equal(h.history()[0].status,'annulled');assert.throws(()=>h.annul(batch.id));h.commit({...batch,id:'DEMO-B3',source});assert.equal(h.records().length,1);assert.equal(h.history().length,2);
