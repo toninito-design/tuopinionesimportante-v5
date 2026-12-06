@@ -10,7 +10,7 @@ export function createReview(input){
  // Validate the entire original file before excluding rows: duplicate rows cannot be rescued by exclusion.
  const result=stageImport(original);
  const blockedIds=new Set([...excluded].map(i=>String(original.rows[i-2]?.[original.participantColumn??0]??'').trim()));
- return {...result,records:result.records.filter(r=>!blockedIds.has(r.respondentId)),review:[...decisions].map(([i,action])=>({row:initial.issues[i].row,reason:initial.issues[i].reason,code:initial.issues[i].code,action})),excludedRows:excluded.size,pending:initial.issues.length-decisions.size,requiresCorrection:[...decisions.values()].some(a=>a==='correct'||a==='review')};
+ return {...result,submissions:result.submissions.filter(r=>!blockedIds.has(r.respondentId)),records:result.records.filter(r=>!blockedIds.has(r.respondentId)),review:[...decisions].map(([i,action])=>({row:initial.issues[i].row,reason:initial.issues[i].reason,code:initial.issues[i].code,action})),excludedRows:excluded.size,pending:initial.issues.length-decisions.size,requiresCorrection:[...decisions.values()].some(a=>a==='correct'||a==='review')};
  }
  return {issues:structuredClone(initial.issues),decide,preview};
 }
