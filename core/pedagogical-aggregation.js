@@ -1,0 +1,25 @@
+import {d} from './dictionary.js';
+import {indicator} from './evidence.js';
+import indicators from '../config/indicadores.js';
+// TEST only; compare weighting methods without choosing an institutional score.
+export function aggregateIndicator(rows,{campaign,code,course,group,minDistinct=10}){
+ if(!/^DEMO-[A-Z0-9-]+$/.test(campaign)||!indicators.some(i=>i.Código===code)||!Number.isInteger(minDistinct)||minDistinct<10)throw Error('Contexto inválido');
+ if(rows.some(r=>r.mode!=='TEST'||!/^DEMO-[0-9]+$/.test(r.respondentId)))throw Error('Solo TEST');
+ const selected=rows.filter(r=>r.campaign===campaign&&(!course||r.course===course)&&(!group||r.group===group)&&r.scope==='subject'&&r.status==='valid'&&r.code.endsWith('_'+code));
+ const identities=new Map(),bad=new Set(),seen=new Map(),conflicts=new Set();
+ for(const r of rows.filter(r=>r.campaign===campaign&&r.status==='valid')){const k=JSON.stringify([r.course,r.respondentId]);if(identities.has(k)&&identities.get(k)!==r.group)bad.add(k);identities.set(k,r.group);}
+ for(const r of selected){
+ if(!d.mappings.some(m=>m.Curso===r.course&&m['Código destino']===r.code)||!Number.isInteger(r.value)||r.value<1||r.value>4||!/^DEMO-T[0-9]+$/.test(r.teacher))throw Error('Valoración incompatible');
+ const person=JSON.stringify([r.course,r.respondentId]);if(bad.has(person))continue;
+ const k=JSON.stringify([person,r.code]);const old=seen.get(k);
+ if(old&&(old.value!==r.value||old.teacher!==r.teacher||(old.level??null)!==(r.level??null)))conflicts.add(k);else seen.set(k,r);
+ }
+ for(const k of conflicts)seen.delete(k);
+ const values=[...seen.values()],people=new Map(),groups=new Map();
+ for(const r of values){const p=JSON.stringify([r.course,r.respondentId]),g=JSON.stringify([r.course,r.group]);if(!people.has(p))people.set(p,[]);people.get(p).push(r.value);if(!groups.has(g))groups.set(g,{ids:new Set(),values:[]});groups.get(g).ids.add(p);groups.get(g).values.push(r.value);}
+ const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+ const metric=a=>({favorable:100*a.filter(v=>v>=3).length/a.length,mean:mean(a)});
+ const average=a=>({favorable:mean(a.map(x=>x.favorable)),mean:mean(a.map(x=>x.mean))});
+ if(people.size<minDistinct)return {status:'insufficient',participants:null,ratings:null,byRating:null,byParticipant:null,byGroup:null};
+ return {status:'available',participants:people.size,ratings:values.length,byRating:metric(values.map(r=>r.value)),byParticipant:average([...people.values()].map(metric)),byGroup:[...groups.values()].some(g=>g.ids.size<minDistinct)?null:average([...groups.values()].map(g=>metric(g.values)))};
+}
