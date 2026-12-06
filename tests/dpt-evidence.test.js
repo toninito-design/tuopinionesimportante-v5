@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import matrix from '../config/dpt-activities.js';
+import ev from '../config/evidencias-dpt.js';
+import {d} from '../core/dictionary.js';
+import {activityEvidence} from '../core/dpt-evidence.js';
+import {activityPlan,selectPlanLevel} from '../core/dpt-action-plans.js';
+const counts={docencia:[10,14,8,6,5,9,9],tutoria_docencia:[10,14,8,8,5,9,9,8]};
+const expected=Object.entries(counts).flatMap(([role,groups])=>groups.flatMap((n,i)=>Array.from({length:n},(_,j)=>role+':'+(i+1)+'.'+(j+1))));
+assert.deepEqual(matrix.activities.map(a=>a.id).sort(),expected.sort());
+assert.equal(new Set(expected).size,132);
+const codes=Object.values(d.courses).flat().map(q=>q.code);
+for(const a of matrix.activities){
+ assert.ok(a.label&&a.complementarySources.length);
+ if(!a.links.length)assert.equal(a.evidence,'C');
+ for(const l of a.links){
+  assert.ok(['A','B'].includes(l.evidence)&&l.limitations&&l.indicators.length);
+  assert.ok(['subject','course_group'].includes(l.scope));
+  assert.equal(new Set(l.indicators).size,l.indicators.length);
+  for(const id of l.indicators){
+   assert.notEqual(id,'TU05');
+   if(l.scope==='course_group'){assert.equal(a.role,'tutoria_docencia');assert.match(id,/^TU0[1-4]$/);assert.ok(codes.includes(id));}
+   else {assert.ok(!id.startsWith('TU'));assert.ok(codes.some(c=>c.endsWith('_'+id)));}
+  }
+ }
+}
+assert.equal(ev.competencies.length,24);
+assert.equal(new Set(ev.competencies.map(c=>c.id)).size,24);
+assert.equal(ev.responsibilities.length,7);
+assert.ok(ev.competencies.every(c=>c.indicators.length||c.evidence==='C'));
+const f={role:'tutoria_docencia',ref:'3.7',scope:'course_group',course:'2ESO',group:'A',campaign:'C1'};
+const rows=Array.from({length:10},(_,i)=>({scope:'course_group',course:'2ESO',group:'A',campaign:'C1',code:'TU03',respondentId:String(i),mode:'REAL',status:'valid',value:4}));
+assert.equal(activityEvidence(rows,f).metrics[0].favorable,100);
+assert.throws(()=>activityEvidence(rows,{...f,teacher:'T1'}));
+assert.equal(activityPlan(rows.slice(0,9),f).suggestions.length,0);
+const p=activityPlan(rows,f).suggestions[0];
+assert.equal(p.planLevel,null);
+assert.equal(p.suggestedLevel,'Consolidación');
+assert.throws(()=>selectPlanLevel(p,'Liderazgo',{reviewConfirmed:true}));
+assert.throws(()=>selectPlanLevel(p,'Desarrollo'));
+assert.equal(selectPlanLevel(p,'Liderazgo',{reviewConfirmed:true,transferEvidence:'Registro de formación interna'}).planLevel,'Liderazgo');
+assert.equal(activityEvidence(rows,{...f,ref:'8.1'}).evidence,'C');
+console.log('OK: 132 DPT references, EvCoGSE structure and plan safeguards');
