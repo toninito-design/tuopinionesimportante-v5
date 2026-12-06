@@ -13,3 +13,5 @@ assert.equal(heatmap(rows,c).length,3);
 assert.equal(heatmap(rows,c)[0].dimensions.length,14);
 assert.throws(()=>heatmap([{...rows[0],mode:'REAL'}],c));
 console.log('OK: participation and heatmap');
+
+const submitted=Array.from({length:12},(_,i)=>({mode:'TEST',campaign:'DEMO-X',course:'2ESO',group:'A',respondentId:'DEMO-'+i}));const valid=submitted.slice(0,10).map(r=>({...r,value:4}));const census=[{campaign:'DEMO-X',course:'2ESO',group:'A',expected:20}];const pm=participation(valid,census,'DEMO-X',submitted)[0];assert.equal(pm.responded,12);assert.equal(pm.valid,10);assert.equal(pm.rate,60);
