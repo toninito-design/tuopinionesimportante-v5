@@ -1,3 +1,4 @@
+import {classifyAnswer} from './indicator-semantics.js';
 import {d,testRow} from './dictionary.js';
 import {evaluate} from './curriculum.js';
 import {templates} from './action-proposals.js';
@@ -23,7 +24,7 @@ export function resolveTeacher(assignments,key){
 export function stageImport({course,campaign,mode,headers,rows,assignments=[],participantColumn=0}){
  if(!d.courses[course]||!campaign||!['TEST','REAL'].includes(mode))throw Error('Contexto inválido');
  if(!Number.isInteger(participantColumn)||participantColumn<0||participantColumn>=headers.length)throw Error('Columna de identificador inválida');
- const records=[],issues=[],submissions=[];
+ const records=[],issues=[],submissions=[],answerStates=[];
  const ids=new Map();for(const cells of rows){const id=String(cells[participantColumn]??'').trim();if(id)ids.set(id,(ids.get(id)||0)+1);}
  rows.forEach((cells,index)=>{
  const issue=(reason,code)=>issues.push({row:index+2,reason,code});
@@ -38,6 +39,7 @@ export function stageImport({course,campaign,mode,headers,rows,assignments=[],pa
  if(!identity||result.context.issues.length){issue('CONTEXT_REVIEW');return;}
  submissions.push({campaign,course,group:identity.GRUPO_REF,mode,respondentId});
  for(const a of result.answers){
+ const mappings=d.mappings.filter(m=>m.Curso===course&&m['Código Forms']===a.code&&Object.hasOwn(templates,m['Código destino'].split('_').at(-1)));if(mappings.length){const state=classifyAnswer(a,{blocked:parsed.blocked.includes(a.code)});answerStates.push({campaign,course,group:identity.GRUPO_REF,mode,respondentId,code:a.code,state,present:Object.hasOwn(parsed.row,a.code)});}
  if(parsed.blocked.includes(a.code))continue;
  if(a.status!=='valid'){if(['invalid','missing','review','unexpected_answer'].includes(a.status))issue(a.status,a.code);continue;}
  if(!Number.isInteger(a.value)||a.value<1||a.value>4)continue;
@@ -56,5 +58,5 @@ export function stageImport({course,campaign,mode,headers,rows,assignments=[],pa
  }
  }
  });
- return {records,issues,submissions,mode,staged:true};
+ return {records,issues,submissions,answerStates,mode,staged:true};
 }
