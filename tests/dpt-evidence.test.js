@@ -70,3 +70,14 @@ const em=ee.competencies.find(x=>x.id==='E02.1').metrics.find(m=>m.code==='ENG_P
 assert.equal(ee.competencies.find(x=>x.id==='C01.2').metrics.length,0);
 assert.equal(ee.uniqueIndicators.filter(m=>m.code==='ENG_PD01').length,1);
 assert.throws(()=>evcogseEvidence(ei,{...ef,role:'tutoria_docencia'}));assert.throws(()=>evcogseEvidence(ei,{...ef,mode:'REAL'}));
+
+import {professionalDrafts,reviewProfessionalDraft} from '../core/professional-plans.js';
+assert.deepEqual(professionalDrafts(ei,ef),[]);
+assert.throws(()=>professionalDrafts(ei,{...ef,mode:'REAL'}));
+const draft={context:{mode:'TEST'},status:'draft',officialGrade:null};
+const fields={reviewConfirmed:true,level:'Desarrollo',objective:'DEMO objetivo',action:'DEMO acción',successIndicator:'DEMO indicador',owner:'DEMO-T1',dueDate:'2027-01-20',reviewDate:'2027-01-30'};
+assert.equal(reviewProfessionalDraft(draft,fields).status,'reviewed_draft');
+assert.throws(()=>reviewProfessionalDraft(draft,{...fields,reviewConfirmed:false}));
+assert.throws(()=>reviewProfessionalDraft(draft,{...fields,level:'Liderazgo'}));
+assert.throws(()=>reviewProfessionalDraft(draft,{...fields,dueDate:'2027-02-30'}));
+assert.equal(reviewProfessionalDraft(draft,{...fields,level:'Liderazgo',transferEvidence:'DEMO registro independiente'}).officialGrade,null);
