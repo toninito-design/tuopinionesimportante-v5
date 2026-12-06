@@ -1,1 +1,9 @@
-{"name":"tuopinionesimportante-v5","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node tests/dictionary.test.js"}}
+{
+  "name": "tuopinionesimportante-v5",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/dictionary.test.js && node tests/curriculum.test.js && node tests/test-mode.test.js"
+  }
+}
