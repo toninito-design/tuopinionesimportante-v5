@@ -1,16 +1,15 @@
+import {testStore} from '../core/test-store.js';
 import {individualPanel} from '../core/individual-panel.js';
-import {d} from '../core/dictionary.js';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
 export function renderIndividual(root){
- root.append(el('p','DEMOSTRACIÓN SINTÉTICA — no contiene resultados reales ni calificaciones profesionales.'));
- const form=el('div'),fields={};
- function field(key,label,values){const l=el('label',label+' '),s=el('select');for(const v of values){const o=el('option',v);o.value=v;s.append(o);}fields[key]=s;l.append(s);form.append(l);}
- field('campaign','Convocatoria',['DEMO-1','DEMO-2']);field('teacher','Docente ficticio',['DEMO-T1','DEMO-T2']);field('course','Curso',['2ESO']);field('group','Grupo',['A','B']);field('subjectCode','Materia',['ENG']);field('level','Nivel',['A','B','C']);root.append(form);
+ root.append(el('p','REGISTROS IMPORTADOS TEST — no contiene resultados reales ni calificaciones profesionales.'));
+ const records=testStore.records().filter(r=>r.scope==='subject');
+ const selections=[...new Map(records.map(r=>{const f={campaign:r.campaign,teacher:r.teacher,course:r.course,group:r.group,subjectCode:r.code.slice(0,r.code.lastIndexOf('_')),level:r.level??null,mode:'TEST'};return [JSON.stringify(f),f]})).values()];
+ if(!selections.length){root.append(el('p','Importa primero registros TEST con asignación docente.'));return;}
+ const selector=el('select');for(const [i,f] of selections.entries()){const o=el('option',[f.campaign,f.teacher,f.course,f.group,f.subjectCode,f.level].filter(Boolean).join(' · '));o.value=String(i);selector.append(o);}root.append(selector);
  const output=el('div');root.append(output);
  function draw(){
-  const filter=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]));
-  const codes=[...new Set(d.mappings.filter(m=>m.Curso==='2ESO').map(m=>m['Código destino']).filter(c=>c.startsWith('ENG_')))];
-  const records=codes.flatMap((code,j)=>Array.from({length:filter.group==='B'?9:20},(_,i)=>({...filter,code,scope:'subject',mode:'TEST',status:'valid',respondentId:'DEMO-'+i,value:i<(j%3===0?16:j%3===1?13:10)?3+(i%2):1+(i%2)})));
+  const filter=selections[Number(selector.value)];
   output.replaceChildren();
   try{for(const item of individualPanel(records,{...filter,mode:'TEST'})){
    const m=item.metric,section=el('section');section.append(el('h3',m.code),el('p',item.interpretation));
@@ -20,5 +19,5 @@ export function renderIndividual(root){
    output.append(section);
   }}catch(e){output.append(el('p','Consulta no disponible: '+e.message));}
  }
- for(const s of Object.values(fields))s.onchange=draw;draw();
+ selector.onchange=draw;draw();
 }
