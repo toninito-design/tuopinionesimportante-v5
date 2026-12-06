@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {trends,demoRows} from '../core/trends-demo.js';
+const rows=demoRows(),filter={previous:'DEMO-1',current:'DEMO-2',stage:'ESO',targets:{PD01:80}};
+const r=trends(rows,filter),m=r.dimensions.find(x=>x.code==='PD01');
+assert.equal(m.previous,65);assert.equal(m.current,70);assert.equal(m.change,5);assert.equal(m.gap,-10);assert.equal(m.achieved,false);
+assert.equal(r.dimensions.find(x=>x.code==='PD02').target,null);
+assert.equal(trends(rows,{...filter,targets:{PD01:70}}).dimensions[0].achieved,true);
+assert.equal(trends(rows,{...filter,current:'UNKNOWN'}).dimensions[0].change,null);
+assert.throws(()=>trends(rows,{...filter,targets:{PD01:101}}));
+assert.throws(()=>trends(rows,{...filter,current:filter.previous}));
+assert.throws(()=>trends([{...rows[0],mode:'REAL'}],filter));
+assert.equal(r.official,false);
+console.log('OK: trends and targets');
