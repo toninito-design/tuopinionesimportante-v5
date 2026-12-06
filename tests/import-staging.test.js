@@ -13,3 +13,8 @@ const staged=stageImport({course:'2ESO',campaign:'DEMO',mode:'TEST',headers:['id
 assert.equal(staged.records.length,0);
 assert.deepEqual(staged.issues.map(x=>x.reason),['MISSING_ID','COLUMN_COUNT','CONTEXT_REVIEW']);
 console.log('OK: CSV parsing, assignment ambiguity and staging rejection');
+
+const dup=stageImport({course:'2ESO',campaign:'DEMO',mode:'TEST',headers:['id'],rows:[['DEMO-1'],['DEMO-1']]});
+assert.equal(dup.records.length,0);assert.deepEqual(dup.issues.map(x=>x.reason),['DUPLICATE_PARTICIPANT','DUPLICATE_PARTICIPANT']);
+const ctx=stageImport({course:'2ESO',campaign:'DEMO',mode:'TEST',headers:['id','[GRUPO]','[GRUPO]'],rows:[['DEMO-1','A','B']]});
+assert.equal(ctx.records.length,0);assert.ok(ctx.issues.some(x=>x.reason==='CONTEXT_DUPLICATE'));
