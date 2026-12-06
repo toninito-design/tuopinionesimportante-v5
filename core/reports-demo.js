@@ -1,7 +1,7 @@
 import {executiveDemo,demoRows} from './executive-demo.js';
 import {participation,demoRoster} from './analysis-demo.js';
 import {trends} from './trends-demo.js';
-export function reportDemo({type,campaign='DEMO-2',stage='Todas',rows=demoRows(),roster=demoRoster(),previous='DEMO-1'}){
+export function reportDemo({type,campaign='DEMO-2',stage='Todas',rows=demoRows(),roster=demoRoster(),previous='DEMO-1',submissions=rows}){
  if(!rows.some(r=>r.campaign===campaign)||!['Todas','Primaria','ESO','Bachillerato'].includes(stage))throw Error('Filtro TEST inválido');
  const r=executiveDemo(rows,{campaign,stage});
  let headers,body;
@@ -12,7 +12,7 @@ export function reportDemo({type,campaign='DEMO-2',stage='Todas',rows=demoRows()
  headers=['Indicador','Favorabilidad %','Participantes'];body=r.tutorial.map(m=>[m.code,m.favorable,m.n]);body.push(['IAT',r.iat,null]);
  }else if(type==='participation'){
  const courses=new Set(rows.filter(x=>stage==='Todas'||x.stage===stage).map(x=>x.course));
- headers=['Curso','Grupo','Convocados','Participantes','Participación %'];body=participation(rows,roster,campaign).filter(x=>courses.has(x.course)).map(x=>[x.course,x.group,x.expected,x.responded,x.rate]);
+ headers=['Curso','Grupo','Convocados','Participantes','Participación %'];body=participation(rows,roster,campaign,submissions).filter(x=>courses.has(x.course)).map(x=>[x.course,x.group,x.expected,x.responded,x.rate]);
  }else if(type==='trends'){
  if(previous===campaign||!rows.some(r=>r.campaign===previous))throw Error('Seleccionar convocatoria anterior distinta');
  const t=trends(rows,{previous,current:campaign,stage});headers=['Indicador','Anterior %','Actual %','Variación pp'];body=[...t.dimensions,t.tutorial].map(x=>[x.label,x.previous,x.current,x.change]);
