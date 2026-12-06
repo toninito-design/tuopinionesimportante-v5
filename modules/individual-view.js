@@ -1,3 +1,4 @@
+import {pedagogicalAlerts} from '../core/pedagogical-alerts.js';
 import {attributedCoverage} from '../core/attributed-coverage.js';
 import {comparePedagogy} from '../core/pedagogical-comparisons.js';
 import {testStore} from '../core/test-store.js';
@@ -19,15 +20,18 @@ export function renderIndividual(root){
   const filter=selections[Number(selector.value)];
   output.replaceChildren();
   try{for(const item of individualPanel(records,{...filter,mode:'TEST'})){
-   const m=item.metric,section=el('section');section.append(el('h3',m.code),el('p',item.interpretation));
+   const m=item.metric,section=el('section');section.append(el('h3',m.code));
    if(!m.suppressed){section.append(el('p','Favorabilidad: '+m.favorable.toFixed(1)+' % · Media: '+m.mean.toFixed(2)+' / 4 · n='+m.n),el('p','Distribución 1–4: '+m.distribution.join(' / ')));}
    const coverage=attributedCoverage(testStore.answerStates(),testStore.submissions(),records,{...filter,code:m.code});section.append(el('p',coverage.status==='available'?'Cobertura atribuida: '+coverage.coverage.toFixed(1)+' %':'Cobertura atribuida: no confirmada'));
-   const code=m.code.split('_').at(-1);
+   const code=m.code.split('_').at(-1);let comparison=null;
    const targetValue=target.value.trim()===''?NaN:Number(target.value);
    if(reference.value==='history'&&!previous.value||reference.value==='target'&&(!Number.isFinite(targetValue)||targetValue<0||targetValue>100)){section.append(el('p','Comparativa: referencia no disponible'));}
-   else {const c=comparePedagogy(records,{...filter,code,kind:reference.value,previous:previous.value||null,target:reference.value==='target'?targetValue:null,weight:'byParticipant'});section.append(el('p',c.status==='available'?'Referencia: '+c.reference.toFixed(1)+' % · Diferencia: '+(c.delta>0?'+':'')+c.delta.toFixed(1)+' pp':'Comparativa: evidencia insuficiente'));}
+   else {const c=comparison=comparePedagogy(records,{...filter,code,kind:reference.value,previous:previous.value||null,target:reference.value==='target'?targetValue:null,weight:'byParticipant'});section.append(el('p',c.status==='available'?'Referencia: '+c.reference.toFixed(1)+' % · Diferencia: '+(c.delta>0?'+':'')+c.delta.toFixed(1)+' pp':'Comparativa: evidencia insuficiente'));}
+   // Contextual references remain descriptive until their own coverage is validated.
+   const assessment=pedagogicalAlerts({mode:'TEST',metric:m,coverage,target:reference.value==='target'&&Number.isFinite(targetValue)&&targetValue>=0&&targetValue<=100?targetValue:null});
+   const alertBox=el('div');alertBox.append(el('h4','Interpretación pedagógica provisional'));for(const a of assessment.alerts)alertBox.append(el('p',a.label));if(comparison&&reference.value!=='target')alertBox.append(el('p','Referencia descriptiva: alertas de diferencia o retroceso pendientes de validar cobertura de referencia.'));section.append(alertBox);
    section.append(el('p','DPT (provisional): '+(item.activities.map(a=>a.ref+' '+a.label).join('; ')||'Sin correspondencia')),el('p','Competencias (provisional): '+(item.competencies.map(c=>c.label).join('; ')||'Sin correspondencia')));
-   if(item.proposal&&coverage.status==='available'&&coverage.coverage>=80){section.append(el('p','Propuesta provisional: requiere contraste y decisión profesional.'));const p=item.proposal;section.append(el('h4','Borrador de actuación'));for(const [label,value] of [['Acción',p.action],['Seguimiento',p.followUp],['Responsable',''],['Objetivo',''],['Plazo','']]){const l=el('label',label+' '),input=el('input');input.value=value;input.type=label==='Plazo'?'date':'text';l.append(input);section.append(l);}section.append(el('p','Edición temporal; no se guarda ni constituye acuerdo oficial.'));}
+   if(item.proposal&&assessment.classification!==null){section.append(el('p','Propuesta provisional: requiere contraste y decisión profesional.'));const p=item.proposal;section.append(el('h4','Borrador de actuación'));for(const [label,value] of [['Acción',p.action],['Seguimiento',p.followUp],['Responsable',''],['Objetivo',''],['Plazo','']]){const l=el('label',label+' '),input=el('input');input.value=value;input.type=label==='Plazo'?'date':'text';l.append(input);section.append(l);}section.append(el('p','Edición temporal; no se guarda ni constituye acuerdo oficial.'));}
    output.append(section);
   }}catch(e){output.append(el('p','Consulta no disponible: '+e.message));}
  }
