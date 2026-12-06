@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {indicator,tutorialIndex} from '../core/evidence.js';
+const filter={scope:'subject',code:'ENG_PD01',course:'2ESO',group:'A',teacher:'T1',campaign:'C1',level:'A'};
+const rows=Array.from({length:10},(_,i)=>({...filter,mode:'REAL',status:'valid',respondentId:String(i),value:4}));
+assert.equal(indicator(rows,filter).favorable,100);
+assert.equal(indicator([...rows,...rows],filter).n,10);
+for(const patch of [{level:'B'},{teacher:'T2'},{campaign:'C2'},{mode:'TEST'},{group:'B'}])assert.equal(indicator(rows.map(r=>({...r,...patch})),filter).favorable,null);
+assert.equal(indicator([...rows,{...rows[0],value:1}],filter).favorable,null);
+assert.throws(()=>indicator(rows,{...filter,level:undefined}));
+assert.throws(()=>indicator(rows,{...filter,code:'TU03'}));
+assert.equal(indicator(rows.map(r=>({...r,code:'MAT_CCSS_PD01'})),{...filter,code:'MAT_CCSS_PD01'}).n,10);
+const t=rows.flatMap(r=>[1,2,3,4,5].map(i=>({...r,scope:'course_group',code:'TU0'+i})));
+assert.equal(tutorialIndex(t,filter).index,100);
+assert.equal(tutorialIndex(t.filter(r=>r.code!=='TU05'),filter).index,null);
+console.log('OK: attribution, duplicates, TEST, campaigns, language levels, itinerary and IAT');
