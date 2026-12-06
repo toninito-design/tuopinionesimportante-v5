@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {comparePedagogy} from '../core/pedagogical-comparisons.js';
+const campaign='DEMO-C',course='2ESO',rows=Array.from({length:20},(_,i)=>({mode:'TEST',campaign,course,group:i<10?'A':'B',respondentId:'DEMO-'+i,scope:'subject',status:'valid',code:'ENG_PD01',teacher:'DEMO-T1',level:'A',value:i<10?4:2}));
+const f={campaign,course,group:'A',code:'PD01',subjectCode:'ENG',level:'A'};
+assert.equal(comparePedagogy(rows,{...f,kind:'subject'}).delta,100);
+assert.equal(comparePedagogy(rows,{...f,kind:'target',target:75}).delta,25);
+assert.equal(comparePedagogy(rows.slice(0,19),{...f,kind:'subject'}).delta,null);
+assert.equal(comparePedagogy(rows.map(r=>r.group==='B'?{...r,level:'B'}:r),{...f,kind:'subject'}).delta,null);
+const prior=rows.map(r=>({...r,campaign:'DEMO-P',value:3}));assert.equal(comparePedagogy([...rows,...prior],{...f,kind:'history',teacher:'DEMO-T1',previous:'DEMO-P'}).delta,0);
+assert.throws(()=>comparePedagogy(rows,{...f,level:null,kind:'subject'}));
+assert.throws(()=>comparePedagogy(rows,{...f,kind:'target',target:101}));
+console.log('OK: disjoint comparisons, targets, history, levels and suppression');
