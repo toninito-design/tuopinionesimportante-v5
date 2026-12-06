@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {createTestStore} from '../core/test-store.js';
+const store=createTestStore();
+const row={campaign:'DEMO-1',course:'2ESO',group:'A',mode:'TEST',respondentId:'DEMO-1',code:'TU03',value:4,status:'valid',scope:'course_group'};
+const batch={id:'DEMO-B1',campaign:'DEMO-1',records:[row],issues:[]};
+assert.throws(()=>store.commit({...batch,records:[{...row,mode:'REAL'}]}));
+assert.throws(()=>store.commit({...batch,records:[{...row,teacher:'DEMO-T1'}]}));
+assert.throws(()=>store.commit({...batch,records:[{...row,respondentId:'123'}]}));
+assert.equal(store.commit(batch).records,1);
+assert.throws(()=>store.commit(batch));
+const list=store.list();list[0].records=999;
+assert.equal(store.list()[0].records,1);
+assert.equal(Object.hasOwn(store.list()[0],'respondentId'),false);
+store.clear();assert.equal(store.list().length,0);
+console.log('OK: TEST store isolation');
