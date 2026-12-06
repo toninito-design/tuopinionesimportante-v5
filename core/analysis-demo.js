@@ -1,13 +1,14 @@
 import {executiveDemo,demoRows} from './executive-demo.js';
-export function participation(rows,roster,campaign){
- if(!campaign||rows.some(r=>r.mode!=='TEST'||!/^DEMO-[0-9]+$/.test(r.respondentId)))throw Error('Solo TEST');
- const keys=new Set([...rows.filter(r=>r.campaign===campaign).map(r=>JSON.stringify([r.course,r.group])),...roster.filter(r=>r.campaign===campaign).map(r=>JSON.stringify([r.course,r.group]))]);
+export function participation(rows,roster,campaign,submissions=rows){
+ if(!campaign||[...rows,...submissions].some(r=>r.mode!=='TEST'||!/^DEMO-[0-9]+$/.test(r.respondentId)))throw Error('Solo TEST');
+ const keys=new Set([...submissions.filter(r=>r.campaign===campaign).map(r=>JSON.stringify([r.course,r.group])),...roster.filter(r=>r.campaign===campaign).map(r=>JSON.stringify([r.course,r.group]))]);
  return [...keys].map(key=>{
  const [course,group]=JSON.parse(key);
  const n=new Set(rows.filter(r=>r.campaign===campaign&&r.course===course&&r.group===group&&Number.isInteger(r.value)&&r.value>=1&&r.value<=4).map(r=>r.respondentId)).size;
+ const submitted=new Set(submissions.filter(r=>r.campaign===campaign&&r.course===course&&r.group===group).map(r=>r.respondentId)).size;
  const matches=roster.filter(r=>r.campaign===campaign&&r.course===course&&r.group===group);
  const expected=matches.length===1&&Number.isInteger(matches[0].expected)&&matches[0].expected>0?matches[0].expected:null;
- return {course,group,expected,responded:n>=10?n:null,rate:n>=10&&expected!==null&&n<=expected?100*n/expected:null,review:expected!==null&&n>expected};
+ return {course,group,expected,responded:submitted>=10?submitted:null,valid:n>=10&&submitted>=10?n:null,rate:submitted>=10&&expected!==null&&submitted<=expected?100*submitted/expected:null,review:expected!==null&&submitted>expected};
  });
 }
 export function heatmap(rows,campaign){
