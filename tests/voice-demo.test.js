@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {voiceSummary,demoVoice} from '../core/voice-demo.js';
+const rows=demoVoice(),filter={campaign:'DEMO-1',scope:'subject'};
+const a=voiceSummary(rows,filter);
+assert.equal(a.n,24);
+assert.equal(a.counts.find(x=>x.theme==='Explicaciones'&&x.kind==='strength').count,24);
+assert.equal(a.counts.find(x=>x.theme==='Evaluación'&&x.kind==='improvement').count,12);
+assert.equal(a.counts.find(x=>x.theme==='Escucha'&&x.kind==='strength').count,null);
+assert.deepEqual(voiceSummary([...rows,...rows],filter),a);
+assert.throws(()=>voiceSummary([{...rows[0],mode:'REAL'}],filter));
+const sensitive={...rows.find(r=>r.scope==='subject'),sensitive:true};
+const b=voiceSummary([...rows,sensitive],filter);
+assert.equal(b.n,23);assert.equal(b.reviewRequired,true);
+assert.equal(voiceSummary(rows.filter(r=>r.respondentId==='DEMO-0'),filter).n,null);
+assert.equal(a.officialGrade,null);
+console.log('OK: qualitative TEST isolation and suppression');
