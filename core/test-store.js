@@ -22,6 +22,8 @@ export function createTestStore(){
   const submitted=submissions??safe;const safeSub=[...new Map(submitted.map(r=>{if(r.mode!=='TEST'||r.campaign!==campaign||!/^DEMO-[0-9]+$/.test(r.respondentId)||!groupIdentities(r.course).some(g=>g.GRUPO_REF===r.group))throw Error('Envío inválido');const x={campaign,course:r.course,group:r.group,mode:'TEST',respondentId:r.respondentId};return [JSON.stringify(x),x];})).values()];
   const existing=active().flatMap(b=>b.submissions);
   const key=r=>JSON.stringify([r.campaign,r.course,r.respondentId]);
+  const identities=new Map();for(const r of safeSub){if(source&&r.course!==source.course)throw Error('Curso de envío incompatible');const k=key(r);if(identities.has(k)&&identities.get(k)!==r.group)throw Error('Identidad curricular contradictoria');identities.set(k,r.group);}
+  if(safe.some(r=>identities.get(key(r))!==r.group))throw Error('Valoración sin envío compatible');
   const prior=new Set(existing.map(key));
   if(safeSub.some(r=>prior.has(key(r)))||safe.some(r=>prior.has(key(r))))throw Error('Participante ya importado en otro lote');
   const summary={id,campaign,records:safe.length,participants:new Set(safe.map(key)).size,submitted:new Set(safeSub.map(key)).size,issues:issues.length,mode:'TEST',status:'active',createdAt:new Date().toISOString(),source:source?{hash:source.hash,course:source.course,sheet:source.sheet}:null,review:review.map(r=>({row:r.row,reason:r.reason,code:r.code,action:r.action})),assignments:[...new Map(safe.filter(r=>r.scope==='subject').map(r=>{const a={course:r.course,group:r.group,subjectCode:r.code.slice(0,r.code.lastIndexOf('_')),level:r.level??null,teacher:r.teacher};return [JSON.stringify(a),a];})).values()]};
