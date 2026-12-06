@@ -1,0 +1,2 @@
+export const DB_NAME='JVS_TuOpinion_V5';
+export function openDatabase(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>{for(const name of ['convocatorias','imports','responses','assignments','goals','plans'])if(!r.result.objectStoreNames.contains(name))r.result.createObjectStore(name,{keyPath:'id'});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}

@@ -1,0 +1,1 @@
+export function summarize(records){const valid=records.filter(r=>r.status==='valid'&&Number.isInteger(r.value)&&r.value>=1&&r.value<=4);const n=valid.length;return {n,favorable:n?100*valid.filter(r=>r.value>=3).length/n:null,mean:n?valid.reduce((a,r)=>a+r.value,0)/n:null,provisional:n<10};}
