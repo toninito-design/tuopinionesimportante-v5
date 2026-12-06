@@ -49,3 +49,13 @@ assert.equal(catalogs.reduce((n,c)=>n+c.unlinked,0),96);
 assert.throws(()=>dptCatalog('institutional'));
 const altered=structuredClone(matrix);altered.activities[0].links=[{scope:'course_group',evidence:'A',indicators:['TU05'],limitations:'TEST'}];assert.throws(()=>validateDptCatalog(altered));
 assert.throws(()=>validateDptCatalog({...matrix,officialGrade:true}));
+
+import {qualifiedDptEvidence} from '../core/dpt-qualified-evidence.js';
+const tf={...f,campaign:'DEMO-DPT',mode:'TEST'};
+const tr=rows.map((r,i)=>({...r,campaign:tf.campaign,mode:'TEST',respondentId:'DEMO-'+i}));
+const states=tr.map(r=>({...r,state:'valid',present:true}));
+const input={records:tr,states,submissions:tr};
+assert.equal(qualifiedDptEvidence(input,tf).suggestions.length,1);
+assert.equal(qualifiedDptEvidence({...input,states:[]},tf).suggestions.length,0);
+assert.equal(qualifiedDptEvidence({...input,states:[]},tf).evidence.metrics[0].assessment.classification,null);
+assert.throws(()=>qualifiedDptEvidence(input,{...tf,mode:'REAL'}));
