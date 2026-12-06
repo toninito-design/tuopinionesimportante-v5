@@ -1,0 +1,56 @@
+import {d,testRow} from './dictionary.js';
+import {evaluate} from './curriculum.js';
+import {templates} from './action-proposals.js';
+export function parseCSV(text,delimiter=';'){
+ if(![';',',','\t'].includes(delimiter))throw Error('Separador inválido');
+ const rows=[];let row=[],cell='',quoted=false,closed=false;
+ for(const ch of String(text).replace(/^\uFEFF/,'').replace(/\r\n/g,'\n')){
+ if(quoted){if(ch==='"'){quoted=false;closed=true;}else cell+=ch;continue;}
+ if(closed&&ch==='"'){cell+='"';quoted=true;closed=false;continue;}
+ if(closed&&ch!==delimiter&&ch!=='\n')throw Error('CSV inválido');
+ if(ch==='"'){if(cell)throw Error('CSV inválido');quoted=true;continue;}
+ if(ch===delimiter||ch==='\n'){row.push(cell);cell='';closed=false;if(ch==='\n'){rows.push(row);row=[];}}else cell+=ch;
+ }
+ if(quoted)throw Error('Comillas sin cerrar');
+ if(row.length||cell||closed){row.push(cell);rows.push(row);}
+ return rows;
+}
+export function resolveTeacher(assignments,key){
+ const matches=assignments.filter(a=>['campaign','course','group','subjectCode','level'].every(k=>(a[k]??null)===(key[k]??null)));
+ return matches.length===1&&typeof matches[0].teacher==='string'&&matches[0].teacher.trim()?matches[0].teacher:null;
+}
+// Staging only. No persistence or promotion to production.
+export function stageImport({course,campaign,mode,headers,rows,assignments=[],participantColumn=0}){
+ if(!d.courses[course]||!campaign||!['TEST','REAL'].includes(mode))throw Error('Contexto inválido');
+ if(!Number.isInteger(participantColumn)||participantColumn<0||participantColumn>=headers.length)throw Error('Columna de identificador inválida');
+ const records=[],issues=[];
+ rows.forEach((cells,index)=>{
+ const issue=(reason,code)=>issues.push({row:index+2,reason,code});
+ if(cells.length!==headers.length){issue('COLUMN_COUNT');return;}
+ const respondentId=String(cells[participantColumn]??'').trim();
+ if(!respondentId){issue('MISSING_ID');return;}
+ const parsed=testRow(course,headers.map((h,i)=>[h,cells[i]]),mode);
+ for(const x of parsed.issues)issue(x.reason,x.code);
+ const result=evaluate(course,parsed.row),identity=result.context.identity;
+ if(!identity||result.context.issues.length){issue('CONTEXT_REVIEW');return;}
+ for(const a of result.answers){
+ if(parsed.blocked.includes(a.code))continue;
+ if(a.status!=='valid'){if(['invalid','missing','review','unexpected_answer'].includes(a.status))issue(a.status,a.code);continue;}
+ if(!Number.isInteger(a.value)||a.value<1||a.value>4)continue;
+ for(const code of new Set(a.destinations)){
+ const suffix=code.split('_').at(-1);
+ if(!Object.hasOwn(templates,suffix))continue;
+ const group=identity.GRUPO_REF,base={campaign,course,group,mode,respondentId,code,value:a.value,status:'valid'};
+ if(/^TU0[1-5]$/.test(code)){records.push({...base,scope:'course_group'});continue;}
+ if(suffix.startsWith('TU'))continue;
+ const subjectCode=code.slice(0,-suffix.length-1);
+ const level=subjectCode==='ENG'?identity.ENG_NIVEL:subjectCode==='SPE'?identity.SPE_NIVEL:null;
+ if(['ENG','SPE'].includes(subjectCode)&&!course.endsWith('P')&&!['A','B','C'].includes(level)){issue('LEVEL_REVIEW',code);continue;}
+ const teacher=resolveTeacher(assignments,{campaign,course,group,subjectCode,level});
+ if(!teacher){issue('ASSIGNMENT_REVIEW',code);continue;}
+ records.push({...base,scope:'subject',teacher,level});
+ }
+ }
+ });
+ return {records,issues,mode,staged:true};
+}
