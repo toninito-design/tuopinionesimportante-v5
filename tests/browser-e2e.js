@@ -20,4 +20,22 @@ export async function runE2E(page){
  await nav('Informes y copias');await sel(0).selectOption('participation');await sel(1).selectOption('DEMO-E2E');const download=page.waitForEvent('download');await btn('Exportar CSV').click();const exported=await download;assert.equal(exported.suggestedFilename(),'V5-TEST-participation.csv');const exportedText=await readFile(await exported.path(),'utf8');assert.ok(exportedText.includes(['2ESO',id.GRUPO_REF,20,10,10,50,'—'].map(v=>'"'+v+'"').join(';')),'CSV debe reflejar censo y participación');
  await nav('Participación');await sel(1).selectOption(course);await sel(2).selectOption(id.GRUPO_REF);await root.locator('input[type=number]').fill('9');await btn('Guardar censo TEST').click();await root.getByText('Envíos superiores al censo',{exact:true}).waitFor();await root.getByText('No disponible',{exact:true}).waitFor();await nav('Centro de importaciones');page.once('dialog',dialog=>dialog.accept());await btn('Anular lote').click();await root.locator('p').filter({hasText:' · annulled · '}).waitFor();await nav('Dashboard ejecutivo');await root.getByText('Importa primero un lote TEST.',{exact:true}).waitFor();
  await nav('Participación');await root.getByText('No disponible',{exact:true}).waitFor();console.log('PASS: E2E configuration, CSV, census, evidence, export, annulment');
+ await nav('Centro de importaciones');await sel(1).selectOption(course);
+ const altered=lines.map(r=>[...r]);altered[1][altered[1].length-1]='TEST_INVALID';
+ const bad=altered.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n');
+ const input=root.locator('input[type=file]');
+ await input.setInputFiles({name:'incidencias.csv',mimeType:'text/csv',buffer:Buffer.from(bad)});
+ await btn('Prevalidar archivo TEST').click();await root.getByText('Registros preparados: 59',{exact:true}).waitFor();
+ await root.getByText('Detalle de incidencias (primeras 200)',{exact:true}).click();
+ const decision=root.locator('details label').filter({hasText:'Fila 2 · invalid · TU05'}).locator('select');
+ await decision.selectOption('correct');assert.ok(await btn('Conservar lote TEST en sesión').isDisabled());
+ await decision.selectOption('exclude');assert.ok(await btn('Conservar lote TEST en sesión').isEnabled());
+ await root.getByText(/Filas excluidas: 1 · Registros conservables: 54/).waitFor();
+ await page.evaluate(()=>{const original=File.prototype.arrayBuffer;let release;window.__testRelease=()=>release();File.prototype.arrayBuffer=async function(){File.prototype.arrayBuffer=original;await new Promise(r=>release=r);return original.call(this);};});
+ await btn('Prevalidar archivo TEST').click();await page.waitForFunction(()=>document.querySelector('#content button:disabled')!==null);
+ await input.setInputFiles({name:'nuevo.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+ await page.evaluate(()=>window.__testRelease());await page.waitForFunction(()=>[...document.querySelectorAll('#content button')].some(b=>b.textContent==='Prevalidar archivo TEST'&&!b.disabled));
+ assert.equal(await btn('Conservar lote TEST en sesión').count(),0,'Lectura obsoleta no debe permitir confirmar');
+ await btn('Prevalidar archivo TEST').click();await root.getByText('Registros preparados: 60',{exact:true}).waitFor();
+ console.log('PASS: interactive review and stale file protection');
 }
