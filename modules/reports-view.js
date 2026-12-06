@@ -1,0 +1,19 @@
+import {reportDemo,reportCSV} from '../core/reports-demo.js';
+import {getConfiguration} from './configuration-view.js';
+const el=(tag,t)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;return n};
+function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+export function renderReports(root){
+ root.append(el('p','Informes TEST. Sin datos reales. CSV compatible con Excel; PDF mediante impresión del navegador.'));
+ const type=el('select'),campaign=el('select'),stage=el('select'),out=el('div');
+ for(const [v,t] of [['executive','Ejecutivo'],['stage','Por etapa'],['tutorial','Acción tutorial'],['participation','Participación'],['trends','Tendencias']]){const o=el('option',t);o.value=v;type.append(o);}
+ for(const v of ['DEMO-2','DEMO-1'])campaign.append(el('option',v));for(const v of ['Todas','Primaria','ESO','Bachillerato'])stage.append(el('option',v));
+ const csv=el('button','Exportar CSV'),print=el('button','Imprimir / guardar PDF'),backup=el('button','Exportar configuración TEST');
+ root.append(type,campaign,stage,csv,print,backup,out);
+ let report=null;
+ function draw(){report=null;out.replaceChildren();try{report=reportDemo({type:type.value,campaign:campaign.value,stage:stage.value});out.append(el('h3',type.selectedOptions[0].textContent),el('p',report.campaign+' · '+report.stage),el('p',report.notice));const t=el('table');for(const row of [report.headers,...report.body]){const tr=t.insertRow();for(const v of row)tr.insertCell().textContent=v===null?'—':typeof v==='number'?Number(v.toFixed(2)):v;}out.append(t);}catch(e){out.append(el('p',e.message));}csv.disabled=print.disabled=!report;}
+ csv.onclick=()=>{if(report)download('V5-TEST-'+report.type+'.csv',reportCSV(report),'text/csv;charset=utf-8');};
+ print.onclick=()=>{if(report)window.print();};
+ backup.onclick=()=>download('V5-TEST-config.json',JSON.stringify({version:1,mode:'TEST',configuration:getConfiguration()},null,2),'application/json');
+ type.onchange=campaign.onchange=stage.onchange=draw;draw();
+ root.append(el('p','La copia incluye únicamente configuración de sesión. No incluye respuestas, restauración ni copias de seguridad de producción.'));
+}
