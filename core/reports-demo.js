@@ -12,7 +12,7 @@ export function reportDemo({type,campaign='DEMO-2',stage='Todas',rows=demoRows()
  headers=['Indicador','Favorabilidad %','Participantes'];body=r.tutorial.map(m=>[m.code,m.favorable,m.n]);body.push(['IAT',r.iat,null]);
  }else if(type==='participation'){
  const courses=new Set([...rows,...roster,...submissions].filter(x=>stage==='Todas'||(x.course.endsWith('BAC')?'Bachillerato':x.course.endsWith('ESO')?'ESO':'Primaria')===stage).map(x=>x.course));
- headers=['Curso','Grupo','Convocados','Envíos identificables','Con evidencia válida','Participación %'];body=participation(rows,roster,campaign,submissions).filter(x=>courses.has(x.course)).map(x=>[x.course,x.group,x.expected,x.responded,x.valid,x.rate]);
+ headers=['Curso','Grupo','Convocados','Envíos identificables','Con evidencia válida','Participación %','Revisión'];body=participation(rows,roster,campaign,submissions).filter(x=>courses.has(x.course)).map(x=>[x.course,x.group,x.expected,x.responded,x.valid,x.rate,x.review?'Envíos superiores al censo':'—']);
  }else if(type==='trends'){
  if(previous===campaign||!rows.some(r=>r.campaign===previous))throw Error('Seleccionar convocatoria anterior distinta');
  const t=trends(rows,{previous,current:campaign,stage});headers=['Indicador','Anterior %','Actual %','Variación pp'];body=[...t.dimensions,t.tutorial].map(x=>[x.label,x.previous,x.current,x.change]);
