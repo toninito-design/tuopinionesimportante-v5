@@ -9,7 +9,11 @@ for(const patch of [{level:'B'},{teacher:'T2'},{campaign:'C2'},{mode:'TEST'},{gr
 assert.equal(indicator([...rows,{...rows[0],value:1}],filter).favorable,null);
 assert.throws(()=>indicator(rows,{...filter,level:undefined}));
 assert.throws(()=>indicator(rows,{...filter,code:'TU03'}));
-assert.equal(indicator(rows.map(r=>({...r,code:'MAT_CCSS_PD01'})),{...filter,code:'MAT_CCSS_PD01'}).n,10);
+assert.throws(()=>indicator(rows,{...filter,code:'MAT_CCSS_PD01'}));
+assert.throws(()=>indicator(rows,{...filter,code:'CENTRO_PD01'}));
+assert.equal(indicator(rows.map(r=>({...r,mode:'TEST'})),{...filter,mode:'TEST'}).n,10);
+assert.equal(indicator(rows,{...filter,mode:'TEST'}).n,null);
+assert.equal(indicator([...rows,{...rows[0],group:'B'}],filter).n,null);
 const t=rows.flatMap(r=>[1,2,3,4,5].map(i=>({...r,teacher:undefined,level:undefined,scope:'course_group',code:'TU0'+i})));
 const tf={campaign:'C1',course:'2ESO',group:'A'};
 assert.equal(tutorialIndex(t,tf).index,100);
