@@ -1,3 +1,4 @@
+import {attributedCoverage} from '../core/attributed-coverage.js';
 import {formsCoverage} from '../core/indicator-coverage.js';
 import {createReview} from '../core/import-review.js';
 import assert from 'node:assert/strict';
@@ -54,5 +55,8 @@ assert.equal(formsCoverage(mixed,store.submissions(),coverageFilter).coverage,90
 assert.equal(formsCoverage([],store.submissions(),coverageFilter).coverage,null);
 const review=createReview({course,campaign:'DEMO-3',mode:'TEST',headers:['DEMO_ID','[GRUPO]','['+sourceCode+']'],rows:[['DEMO-99',groupOption,'INVALID']],assignments:[]});
 const ix=review.issues.findIndex(r=>r.code===sourceCode&&r.reason==='invalid');assert.ok(ix>=0);review.decide(ix,'exclude');assert.equal(review.preview().answerStates.length,0);
+const af={...f,code:'ENG_PD01'};
+assert.equal(attributedCoverage(store.answerStates(),store.submissions(),store.records(),af).coverage,100);
+assert.equal(attributedCoverage([],store.submissions(),store.records(),af).coverage,null);
 store.annul('DEMO-1-B1');assert.equal(store.answerStates().filter(r=>r.campaign===f.campaign).length,0);assert.equal(formsCoverage(store.answerStates(),store.submissions(),coverageFilter).status,'insufficient');
 console.log('OK: semantic import, coverage, review and annulment');
