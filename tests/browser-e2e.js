@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {d,identity,normalize} from '../core/dictionary.js';
 export async function runE2E(page){
  const course='2ESO',qs=d.courses[course],q=k=>qs.find(x=>x.code===k),groupOption=q('GRUPO').options[0],id=identity(course,groupOption);
@@ -16,7 +17,7 @@ export async function runE2E(page){
  await nav('Participación');await sel(0).selectOption('DEMO-E2E');await sel(1).selectOption(course);await sel(2).selectOption(id.GRUPO_REF);await root.locator('input[type=number]').fill('20');await btn('Guardar censo TEST').click();await root.getByText('50.0 %',{exact:true}).waitFor();
  await nav('Dashboard ejecutivo');await root.getByText('Acción tutorial: 80.0 %',{exact:true}).waitFor();
  await nav('Evaluación individual y comparativas');await root.getByText('Favorabilidad: 80.0 % · Media: 3.60 / 4 · n=10',{exact:true}).waitFor();
- await nav('Informes y copias');await sel(0).selectOption('participation');await sel(1).selectOption('DEMO-E2E');const download=page.waitForEvent('download');await btn('Exportar CSV').click();assert.equal((await download).suggestedFilename(),'V5-TEST-participation.csv');
- await nav('Centro de importaciones');page.once('dialog',dialog=>dialog.accept());await btn('Anular lote').click();await root.getByText(/annulled/).waitFor();await nav('Dashboard ejecutivo');await root.getByText('Importa primero un lote TEST.',{exact:true}).waitFor();
+ await nav('Informes y copias');await sel(0).selectOption('participation');await sel(1).selectOption('DEMO-E2E');const download=page.waitForEvent('download');await btn('Exportar CSV').click();const exported=await download;assert.equal(exported.suggestedFilename(),'V5-TEST-participation.csv');const exportedText=await readFile(await exported.path(),'utf8');assert.ok(exportedText.includes(['2ESO',id.GRUPO_REF,20,10,10,50,'—'].map(v=>'"'+v+'"').join(';')),'CSV debe reflejar censo y participación');
+ await nav('Participación');await sel(1).selectOption(course);await sel(2).selectOption(id.GRUPO_REF);await root.locator('input[type=number]').fill('9');await btn('Guardar censo TEST').click();await root.getByText('Envíos superiores al censo',{exact:true}).waitFor();await root.getByText('No disponible',{exact:true}).waitFor();await nav('Centro de importaciones');page.once('dialog',dialog=>dialog.accept());await btn('Anular lote').click();await root.getByText(/annulled/).waitFor();await nav('Dashboard ejecutivo');await root.getByText('Importa primero un lote TEST.',{exact:true}).waitFor();
  await nav('Participación');await root.getByText('No disponible',{exact:true}).waitFor();console.log('PASS: E2E configuration, CSV, census, evidence, export, annulment');
 }
