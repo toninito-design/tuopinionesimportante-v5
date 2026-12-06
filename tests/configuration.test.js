@@ -9,3 +9,6 @@ assert.throws(()=>addAssignment(s,{...a,teacher:'DEMO-T2'}));
 assert.throws(()=>addAssignment(s,{...a,level:null}));
 assert.equal(addAssignment(s,{...a,level:'B'}).assignments.length,2);
 console.log('OK: configuration');
+
+assert.throws(()=>addAssignment(s,{...a,group:'GRUPO-INEXISTENTE'}));
+assert.throws(()=>addAssignment(s,{...a,subjectCode:'MAT',level:'A'}));
