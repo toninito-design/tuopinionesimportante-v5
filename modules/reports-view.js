@@ -8,13 +8,14 @@ export function renderReports(root){
  const previous=el('select');const rows=testStore.records().map(r=>({...r,stage:r.course.endsWith('BAC')?'Bachillerato':r.course.endsWith('ESO')?'ESO':'Primaria'}));const type=el('select'),campaign=el('select'),stage=el('select'),out=el('div');
  for(const [v,t] of [['executive','Ejecutivo'],['stage','Por etapa'],['tutorial','Acción tutorial'],['participation','Participación'],['trends','Tendencias']]){const o=el('option',t);o.value=v;type.append(o);}
  for(const v of [...new Set(getConfiguration().campaigns.map(r=>r.id))]){campaign.append(el('option',v));previous.append(el('option',v));}for(const v of ['Todas','Primaria','ESO','Bachillerato'])stage.append(el('option',v));
+ const weight=el('select');for(const [v,t] of [['byRating','Por valoración'],['byParticipant','Por participante'],['byGroup','Por grupo']]){const o=el('option',t);o.value=v;weight.append(o);}const weightLabel=el('label','Ponderación de materia ');weightLabel.append(weight);
  const csv=el('button','Exportar CSV'),print=el('button','Imprimir / guardar PDF'),backup=el('button','Exportar configuración TEST');
- root.append(type,campaign,el('p','Convocatoria anterior (tendencias)'),previous,stage,csv,print,backup,out);
+ root.append(type,campaign,el('p','Convocatoria anterior (tendencias)'),previous,stage,weightLabel,csv,print,backup,out);
  let report=null;
- function draw(){report=null;out.replaceChildren();try{report=reportDemo({type:type.value,campaign:campaign.value,stage:stage.value,rows,roster:testStore.roster(),submissions:testStore.submissions(),previous:previous.value});out.append(el('h3',type.selectedOptions[0].textContent),el('p',report.campaign+' · '+report.stage),el('p',report.notice));const t=el('table');for(const row of [report.headers,...report.body]){const tr=t.insertRow();for(const v of row)tr.insertCell().textContent=v===null?'—':typeof v==='number'?Number(v.toFixed(2)):v;}out.append(t);}catch(e){out.append(el('p',e.message));}csv.disabled=print.disabled=!report;}
+ function draw(){weightLabel.hidden=!['executive','stage'].includes(type.value);report=null;out.replaceChildren();try{report=reportDemo({type:type.value,campaign:campaign.value,stage:stage.value,rows,roster:testStore.roster(),submissions:testStore.submissions(),previous:previous.value,weight:weight.value});out.append(el('h3',type.selectedOptions[0].textContent),el('p',report.campaign+' · '+report.stage),el('p',report.notice));const t=el('table');for(const row of [report.headers,...report.body]){const tr=t.insertRow();for(const v of row)tr.insertCell().textContent=v===null?'—':typeof v==='number'?Number(v.toFixed(2)):v;}out.append(t);}catch(e){out.append(el('p',e.message));}csv.disabled=print.disabled=!report;}
  csv.onclick=()=>{if(report)download('V5-TEST-'+report.type+'.csv',reportCSV(report),'text/csv;charset=utf-8');};
  print.onclick=()=>{if(report)window.print();};
  backup.onclick=()=>download('V5-TEST-config.json',JSON.stringify({version:1,mode:'TEST',configuration:getConfiguration()},null,2),'application/json');
- type.onchange=campaign.onchange=previous.onchange=stage.onchange=draw;draw();
+ type.onchange=campaign.onchange=previous.onchange=stage.onchange=weight.onchange=draw;draw();
  root.append(el('p','La copia incluye únicamente configuración de sesión. No incluye respuestas, restauración ni copias de seguridad de producción.'));
 }
