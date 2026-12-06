@@ -1,0 +1,20 @@
+import {executiveDemo,demoRows} from './executive-demo.js';
+export function participation(rows,roster,campaign){
+ if(!campaign||rows.some(r=>r.mode!=='TEST'||!/^DEMO-[0-9]+$/.test(r.respondentId)))throw Error('Solo TEST');
+ const keys=new Set([...rows.filter(r=>r.campaign===campaign).map(r=>JSON.stringify([r.course,r.group])),...roster.filter(r=>r.campaign===campaign).map(r=>JSON.stringify([r.course,r.group]))]);
+ return [...keys].map(key=>{
+ const [course,group]=JSON.parse(key);
+ const n=new Set(rows.filter(r=>r.campaign===campaign&&r.course===course&&r.group===group&&Number.isInteger(r.value)&&r.value>=1&&r.value<=4).map(r=>r.respondentId)).size;
+ const matches=roster.filter(r=>r.campaign===campaign&&r.course===course&&r.group===group);
+ const expected=matches.length===1&&Number.isInteger(matches[0].expected)&&matches[0].expected>0?matches[0].expected:null;
+ return {course,group,expected,responded:n>=10?n:null,rate:n>=10&&expected!==null&&n<=expected?100*n/expected:null,review:expected!==null&&n>expected};
+ });
+}
+export function heatmap(rows,campaign){
+ if(rows.some(r=>r.mode!=='TEST'||!/^DEMO-[0-9]+$/.test(r.respondentId)))throw Error('Solo TEST');
+ const selected=rows.filter(r=>r.campaign===campaign);
+ const keys=[...new Set(selected.map(r=>JSON.stringify([r.course,r.group])))];
+ return keys.map(key=>{const [course,group]=JSON.parse(key);return {course,group,dimensions:executiveDemo(selected.filter(r=>r.course===course&&r.group===group),{campaign}).dimensions};});
+}
+export const demoRoster=()=>['DEMO-1','DEMO-2'].flatMap(campaign=>['6P','2ESO','1BAC'].map((course,i)=>({campaign,course,group:'A',expected:24+i*2})));
+export {demoRows};
