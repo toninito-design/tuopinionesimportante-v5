@@ -40,3 +40,12 @@ assert.throws(()=>selectPlanLevel(p,'Desarrollo'));
 assert.equal(selectPlanLevel(p,'Liderazgo',{reviewConfirmed:true,transferEvidence:'Registro de formación interna'}).planLevel,'Liderazgo');
 assert.equal(activityEvidence(rows,{...f,ref:'8.1'}).evidence,'C');
 console.log('OK: 132 DPT references, EvCoGSE structure and plan safeguards');
+
+import {validateDptCatalog,dptCatalog} from '../core/dpt-catalog.js';
+assert.equal(validateDptCatalog(),true);
+const catalogs=['docencia','tutoria_docencia'].map(dptCatalog);
+assert.equal(catalogs.reduce((n,c)=>n+c.linked,0),36);
+assert.equal(catalogs.reduce((n,c)=>n+c.unlinked,0),96);
+assert.throws(()=>dptCatalog('institutional'));
+const altered=structuredClone(matrix);altered.activities[0].links=[{scope:'course_group',evidence:'A',indicators:['TU05'],limitations:'TEST'}];assert.throws(()=>validateDptCatalog(altered));
+assert.throws(()=>validateDptCatalog({...matrix,officialGrade:true}));
