@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {participation,heatmap,demoRows,demoRoster} from '../core/analysis-demo.js';
+const rows=demoRows(),roster=demoRoster(),c='DEMO-1';
+const p=participation(rows,roster,c);
+assert.equal(p.length,3);
+assert.equal(p[0].responded,20);
+assert.equal(p[0].rate,100*20/24);
+assert.deepEqual(participation([...rows,...rows],roster,c),p);
+assert.equal(participation(rows,[],c)[0].rate,null);
+assert.equal(participation(rows,roster.map(r=>({...r,expected:1})),c)[0].review,true);
+assert.equal(participation(rows.filter(r=>r.respondentId==='DEMO-0'),roster,c)[0].responded,null);
+assert.equal(heatmap(rows,c).length,3);
+assert.equal(heatmap(rows,c)[0].dimensions.length,14);
+assert.throws(()=>heatmap([{...rows[0],mode:'REAL'}],c));
+console.log('OK: participation and heatmap');
