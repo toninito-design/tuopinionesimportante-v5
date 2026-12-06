@@ -1,7 +1,9 @@
+import {themes} from './voice-demo.js';
 import {d} from './dictionary.js';
 // In-memory TEST repository. No production authorization or persistence.
 export function createTestStore(){
- const batches=new Map();
+ const batches=new Map(), qualitative=[];
+ function addVoice(r){if(r.mode!=='TEST'||!/^DEMO-[0-9]+$/.test(r.respondentId)||!/^DEMO-[A-Z0-9-]+$/.test(r.campaign)||!d.courses[r.course]||!r.group||!['institutional','subject','course_group'].includes(r.scope)||!themes.includes(r.theme)||!['strength','improvement','suggestion'].includes(r.kind)||typeof r.reviewed!=='boolean'||typeof r.sensitive!=='boolean')throw Error('Etiqueta TEST inválida');if(![...batches.values()].some(b=>b.records.some(x=>x.campaign===r.campaign&&x.course===r.course&&x.group===r.group&&x.respondentId===r.respondentId)))throw Error('Participante TEST no importado');qualitative.push(Object.fromEntries(['mode','respondentId','campaign','course','group','scope','theme','kind','reviewed','sensitive'].map(k=>[k,r[k]])));}
  function commit({id,campaign,records,issues}){
   if(!/^DEMO-[A-Z0-9-]+$/.test(id)||!/^DEMO-[A-Z0-9-]+$/.test(campaign)||batches.has(id))throw Error('Lote TEST inválido o duplicado');
   if(!Array.isArray(records)||!Array.isArray(issues))throw Error('Lote inválido');
@@ -16,6 +18,6 @@ export function createTestStore(){
   batches.set(id,{summary,records:structuredClone(safe)});
   return structuredClone(summary);
  }
- return {commit,records:()=>structuredClone([...batches.values()].flatMap(b=>b.records)),list:()=>Array.from(batches.values(),b=>structuredClone(b.summary)),clear:()=>batches.clear()};
+ return {commit,addVoice,voiceRecords:()=>structuredClone(qualitative),records:()=>structuredClone([...batches.values()].flatMap(b=>b.records)),list:()=>Array.from(batches.values(),b=>structuredClone(b.summary)),clear:()=>{batches.clear();qualitative.length=0;}};
 }
 export const testStore=createTestStore();
