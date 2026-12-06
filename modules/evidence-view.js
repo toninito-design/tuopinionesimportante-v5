@@ -1,3 +1,4 @@
+import {evcogseEvidence} from '../core/evcogse-evidence.js';
 import {testStore} from '../core/test-store.js';
 import {tutorialIndex} from '../core/evidence.js';
 import {qualifiedDptEvidence} from '../core/dpt-qualified-evidence.js';
@@ -39,6 +40,12 @@ function liveEvidence(root,section){
  const select=el('select'),out=el('div');for(const [i,f] of filters.entries()){const o=el('option',[f.campaign,f.course,f.group,f.teacher,f.subjectCode,f.level].filter(Boolean).join(' · '));o.value=String(i);select.append(o);}root.append(select,out);
  function draw(){out.replaceChildren();const f=filters[Number(select.value)];try{
  if(tutorial){const r=tutorialIndex(rows,f);out.append(el('p','IAT provisional: '+(r.index===null?'No disponible':r.index.toFixed(1)+' %')),table(['Indicador','Favorabilidad','Participantes'],r.indicators.map(m=>[m.code,m.favorable===null?'Protegido':m.favorable.toFixed(1)+' %',m.n??'—'])));}
+ if(section==='Evaluación competencial GSE'){
+ if(!/^\d+ESO$/.test(f.course)){out.append(el('p','Modelo EvCoGSE cotejado solo para Docencia Secundaria ESO.'));return;}
+ const e=evcogseEvidence({records:rows,states:testStore.answerStates(),submissions:testStore.submissions()},{...f,scope:'subject',role:'docencia'});
+ const display=(items,label)=>table([label,'Tipo de evidencia','Indicador','Favorabilidad','Cobertura','Interpretación','Limitaciones'],items.flatMap(x=>x.metrics.length?x.metrics.map(m=>[x.id??('Ev'+x.ev),x.evidence,m.code,!m.applicable?'No aplicable':m.favorable==null?'Protegido':m.favorable.toFixed(1)+' %',m.coverage?.coverage==null?'No confirmada':m.coverage.coverage.toFixed(1)+' %',m.assessment?.alerts.map(a=>a.label).join('; ')??'—',x.limitations]):[[x.id??('Ev'+x.ev),x.evidence,'—','—','—','Sin evidencia específica',x.limitations]]));
+ out.append(el('h4','Comportamientos competenciales'),display(e.competencies,'Comportamiento'),el('h4','Responsabilidades profesionales'),display(e.responsibilities,'Responsabilidad'),el('p','Indicadores compartidos no constituyen evidencias independientes. Sin calificación oficial ni puntuación global.'));return;
+ }
  const scope=tutorial?'course_group':'subject',role=tutorial?'tutoria_docencia':'docencia';
  const activities=matrix.activities.filter(a=>a.role===role&&a.links.some(l=>l.scope===scope));
  const result=activities.map(a=>qualifiedDptEvidence({records:rows,states:testStore.answerStates(),submissions:testStore.submissions()},{...f,role,ref:a.ref,scope}));
