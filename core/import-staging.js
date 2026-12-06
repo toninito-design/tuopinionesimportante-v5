@@ -39,7 +39,16 @@ export function stageImport({course,campaign,mode,headers,rows,assignments=[],pa
  if(!identity||result.context.issues.length){issue('CONTEXT_REVIEW');return;}
  submissions.push({campaign,course,group:identity.GRUPO_REF,mode,respondentId});
  for(const a of result.answers){
- const mappings=d.mappings.filter(m=>m.Curso===course&&m['Código Forms']===a.code&&Object.hasOwn(templates,m['Código destino'].split('_').at(-1)));if(mappings.length){const state=classifyAnswer(a,{blocked:parsed.blocked.includes(a.code)});answerStates.push({campaign,course,group:identity.GRUPO_REF,mode,respondentId,code:a.code,state,present:Object.hasOwn(parsed.row,a.code)});}
+ const mappings=d.mappings.filter(m=>m.Curso===course&&m['Código Forms']===a.code&&Object.hasOwn(templates,m['Código destino'].split('_').at(-1)));if(mappings.length){const state=classifyAnswer(a,{blocked:parsed.blocked.includes(a.code)});const attribution=[];
+ for(const dest of new Set(mappings.map(m=>m['Código destino']))){
+ const suffix=dest.split('_').at(-1);if(suffix.startsWith('TU'))continue;
+ const subjectCode=dest.slice(0,-suffix.length-1),level=course.endsWith('P')?null:subjectCode==='ENG'?identity.ENG_NIVEL:subjectCode==='SPE'?identity.SPE_NIVEL:null;
+ const teacher=resolveTeacher(assignments,{campaign,course,group:identity.GRUPO_REF,subjectCode,level});
+ if(!teacher||(['ENG','SPE'].includes(subjectCode)&&!course.endsWith('P')&&!['A','B','C'].includes(level)))continue;
+ const attributedState=a.destinations.includes(dest)?state:state==='review'?'review':'not_applicable';
+ attribution.push({code:dest,teacher,level,state:attributedState});
+ }
+ answerStates.push({campaign,course,group:identity.GRUPO_REF,mode,respondentId,code:a.code,state,present:Object.hasOwn(parsed.row,a.code),attribution});}
  if(parsed.blocked.includes(a.code))continue;
  if(a.status!=='valid'){if(['invalid','missing','review','unexpected_answer'].includes(a.status))issue(a.status,a.code);continue;}
  if(!Number.isInteger(a.value)||a.value<1||a.value>4)continue;
