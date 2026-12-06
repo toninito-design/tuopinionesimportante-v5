@@ -23,7 +23,7 @@ export function resolveTeacher(assignments,key){
 export function stageImport({course,campaign,mode,headers,rows,assignments=[],participantColumn=0}){
  if(!d.courses[course]||!campaign||!['TEST','REAL'].includes(mode))throw Error('Contexto inválido');
  if(!Number.isInteger(participantColumn)||participantColumn<0||participantColumn>=headers.length)throw Error('Columna de identificador inválida');
- const records=[],issues=[];
+ const records=[],issues=[],submissions=[];
  const ids=new Map();for(const cells of rows){const id=String(cells[participantColumn]??'').trim();if(id)ids.set(id,(ids.get(id)||0)+1);}
  rows.forEach((cells,index)=>{
  const issue=(reason,code)=>issues.push({row:index+2,reason,code});
@@ -36,6 +36,7 @@ export function stageImport({course,campaign,mode,headers,rows,assignments=[],pa
  if(parsed.blocked.some(c=>['GRUPO','ITIN','IT_CONF','MOD','G_QUI','L2_SEL','GO00'].includes(c))){issue('CONTEXT_DUPLICATE');return;}
  const result=evaluate(course,parsed.row),identity=result.context.identity;
  if(!identity||result.context.issues.length){issue('CONTEXT_REVIEW');return;}
+ submissions.push({campaign,course,group:identity.GRUPO_REF,mode,respondentId});
  for(const a of result.answers){
  if(parsed.blocked.includes(a.code))continue;
  if(a.status!=='valid'){if(['invalid','missing','review','unexpected_answer'].includes(a.status))issue(a.status,a.code);continue;}
@@ -55,5 +56,5 @@ export function stageImport({course,campaign,mode,headers,rows,assignments=[],pa
  }
  }
  });
- return {records,issues,mode,staged:true};
+ return {records,issues,submissions,mode,staged:true};
 }
