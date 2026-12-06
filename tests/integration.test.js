@@ -1,3 +1,5 @@
+import {formsCoverage} from '../core/indicator-coverage.js';
+import {createReview} from '../core/import-review.js';
 import assert from 'node:assert/strict';
 import {d,identity,normalize} from '../core/dictionary.js';
 import {parseCSV,stageImport} from '../core/import-staging.js';
@@ -43,3 +45,14 @@ assert.equal(r.body[0][1],80);assert.ok(reportCSV(r).includes('"80"'));
 assert.equal(trends(rows,{previous:'DEMO-1',current:'DEMO-2',stage:'ESO'}).dimensions.find(x=>x.code==='PD01').change,20);
 assert.equal(indicator(rows,{...f,scope:'subject',code:'ENG_PD01',mode:'REAL'}).n,null);
 console.log('OK: CSV to store, evidence, tutorial, trends and report');
+
+const coverageFilter={campaign:f.campaign,course,group:f.group,code:sourceCode};
+const coverage=formsCoverage(store.answerStates(),store.submissions(),coverageFilter);
+assert.equal(coverage.coverage,100);assert.equal(coverage.counts.valid,10);
+const mixed=store.answerStates().map(r=>r.campaign===f.campaign&&r.code===sourceCode&&r.respondentId==='DEMO-0'?{...r,state:'missing'}:r);
+assert.equal(formsCoverage(mixed,store.submissions(),coverageFilter).coverage,90);
+assert.equal(formsCoverage([],store.submissions(),coverageFilter).coverage,null);
+const review=createReview({course,campaign:'DEMO-3',mode:'TEST',headers:['DEMO_ID','[GRUPO]','['+sourceCode+']'],rows:[['DEMO-99',groupOption,'INVALID']],assignments:[]});
+const ix=review.issues.findIndex(r=>r.code===sourceCode&&r.reason==='invalid');assert.ok(ix>=0);review.decide(ix,'exclude');assert.equal(review.preview().answerStates.length,0);
+store.annul('DEMO-1-B1');assert.equal(store.answerStates().filter(r=>r.campaign===f.campaign).length,0);assert.equal(formsCoverage(store.answerStates(),store.submissions(),coverageFilter).status,'insufficient');
+console.log('OK: semantic import, coverage, review and annulment');
