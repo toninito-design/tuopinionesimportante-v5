@@ -1,10 +1,12 @@
 // Local descriptive evidence only. Inputs must be normalized, scoped and deduplicated.
-export function indicator(records,{scope,code,course,group,teacher,campaign,minDistinct=10}){
+export function indicator(records,{scope,code,course,group,teacher,campaign,level, minDistinct=10}){
  if(!campaign||!course||!group||!['subject','course_group'].includes(scope))throw Error('Missing scope');
- if(scope==='subject'&&(!teacher||! /^[A-Z0-9]+_(PD01|PD02|AC01|CP01|MA03|PL01|EV03|PE01|AP02|PE03|CD04|CL01|CL06|CL07)$/.test(code)))throw Error('Invalid subject attribution');
+ if(scope==='subject'&&(!teacher||! /^[A-Z0-9_]+_(PD01|PD02|AC01|CP01|MA03|PL01|EV03|PE01|AP02|PE03|CD04|CL01|CL06|CL07)$/.test(code)))throw Error('Invalid subject attribution');
  if(scope==='course_group'&&!/^TU0[1-5]$/.test(code))throw Error('Invalid tutorial attribution');
+ const linguistic=/^(ENG|SPE)_/.test(code)&&!course.endsWith('P');
+ if(scope==='subject'&&linguistic&&!['A','B','C'].includes(level))throw Error('Missing language level');
  const seen=new Map(),conflicts=new Set();
- for(const r of records){if(r.campaign!==campaign||r.course!==course||r.group!==group||r.code!==code||r.scope!==scope||r.mode!=='REAL'||r.status!=='valid'||!r.respondentId||!Number.isInteger(r.value)||r.value<1||r.value>4||(scope==='subject'&&r.teacher!==teacher))continue;
+ for(const r of records){if(r.campaign!==campaign||r.course!==course||r.group!==group||r.code!==code||r.scope!==scope||r.mode!=='REAL'||r.status!=='valid'||!r.respondentId||!Number.isInteger(r.value)||r.value<1||r.value>4||(scope==='subject'&&(r.teacher!==teacher||(linguistic&&r.level!==level))))continue;
  if(seen.has(r.respondentId)&&seen.get(r.respondentId)!==r.value)conflicts.add(r.respondentId);else seen.set(r.respondentId,r.value);}
  for(const id of conflicts)seen.delete(id);
  const v=[...seen.values()],n=v.length;
