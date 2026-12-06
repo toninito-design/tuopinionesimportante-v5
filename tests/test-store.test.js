@@ -16,3 +16,5 @@ assert.throws(()=>store.commit({...batch,id:'DEMO-B3',records:[{...row,code:'CEN
 const snapshot=store.records();snapshot[0].value=1;assert.equal(store.records()[0].value,4);
 store.clear();assert.equal(store.records().length,0);assert.equal(store.list().length,0);
 console.log('OK: TEST store isolation');
+
+const q=createTestStore();q.commit(batch);const tag={...row,scope:'institutional',theme:'Organización',kind:'strength',reviewed:true,sensitive:false,comment:'discard'};q.addVoice(tag);assert.equal(q.voiceRecords().length,1);assert.equal(Object.hasOwn(q.voiceRecords()[0],'comment'),false);assert.throws(()=>q.addVoice({...tag,respondentId:'DEMO-999'}));assert.throws(()=>q.addVoice({...tag,mode:'REAL'}));q.clear();assert.equal(q.voiceRecords().length,0);
