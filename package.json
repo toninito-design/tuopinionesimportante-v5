@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/dictionary.test.js && node tests/curriculum.test.js && node tests/test-mode.test.js && node tests/evidence.test.js && node tests/dpt-evidence.test.js && node tests/import-staging.test.js && node tests/configuration.test.js && node tests/test-store.test.js && node tests/executive-demo.test.js && node tests/analysis-demo.test.js && node tests/voice-demo.test.js && node tests/trends-demo.test.js && node tests/reports-demo.test.js && node tests/integration.test.js && node tests/import-inspection.test.js && node tests/xlsx-reader.test.js && node tests/import-review.test.js && node tests/import-audit.test.js"
+    "test": "node tests/dictionary.test.js && node tests/curriculum.test.js && node tests/test-mode.test.js && node tests/evidence.test.js && node tests/dpt-evidence.test.js && node tests/import-staging.test.js && node tests/configuration.test.js && node tests/test-store.test.js && node tests/executive-demo.test.js && node tests/analysis-demo.test.js && node tests/voice-demo.test.js && node tests/trends-demo.test.js && node tests/reports-demo.test.js && node tests/integration.test.js && node tests/import-inspection.test.js && node tests/xlsx-reader.test.js && node tests/import-review.test.js && node tests/import-audit.test.js && node tests/indicator-semantics.test.js"
   }
 }
