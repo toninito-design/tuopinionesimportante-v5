@@ -59,3 +59,14 @@ assert.equal(qualifiedDptEvidence(input,tf).suggestions.length,1);
 assert.equal(qualifiedDptEvidence({...input,states:[]},tf).suggestions.length,0);
 assert.equal(qualifiedDptEvidence({...input,states:[]},tf).evidence.metrics[0].assessment.classification,null);
 assert.throws(()=>qualifiedDptEvidence(input,{...tf,mode:'REAL'}));
+
+import {evcogseEvidence} from '../core/evcogse-evidence.js';
+const ef={mode:'TEST',scope:'subject',role:'docencia',campaign:'DEMO-EV',course:'2ESO',group:'A',teacher:'DEMO-T1',subjectCode:'ENG',level:'A'};
+const er=Array.from({length:10},(_,i)=>({...ef,code:'ENG_PD01',respondentId:'DEMO-'+i,status:'valid',value:4}));
+const ei={records:er,states:[],submissions:er};
+const ee=evcogseEvidence(ei,ef);
+assert.equal(ee.competencies.length,24);assert.equal(ee.responsibilities.length,7);assert.equal(ee.officialGrade,null);assert.equal(ee.globalTeacherScore,null);
+const em=ee.competencies.find(x=>x.id==='E02.1').metrics.find(m=>m.code==='ENG_PD01');assert.equal(em.favorable,100);assert.equal(em.assessment.classification,null);
+assert.equal(ee.competencies.find(x=>x.id==='C01.2').metrics.length,0);
+assert.equal(ee.uniqueIndicators.filter(m=>m.code==='ENG_PD01').length,1);
+assert.throws(()=>evcogseEvidence(ei,{...ef,role:'tutoria_docencia'}));assert.throws(()=>evcogseEvidence(ei,{...ef,mode:'REAL'}));
