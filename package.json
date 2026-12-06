@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/dictionary.test.js && node tests/curriculum.test.js && node tests/test-mode.test.js && node tests/evidence.test.js"
+    "test": "node tests/dictionary.test.js && node tests/curriculum.test.js && node tests/test-mode.test.js && node tests/evidence.test.js && node tests/dpt-evidence.test.js"
   }
 }
