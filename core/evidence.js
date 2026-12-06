@@ -1,3 +1,4 @@
+import {d} from './dictionary.js';
 // Descriptive evidence engine: never produces EvCoGSE ratings.
 // Input rows must already be normalized. Identifiers must be pseudonymous.
 const SUBJECT_CODES=new Set(['PD01','PD02','AC01','CP01','MA03','PL01','EV03','PE01','AP02','PE03','CD04','CL01','CL06','CL07']);
@@ -5,7 +6,9 @@ const TUTOR_CODES=new Set(['TU01','TU02','TU03','TU04','TU05']);
 const SUBJECT_NAME=/^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/;
 const LANGUAGE=/^(ENG|SPE)(?:_|$)/;
 
-function validate({scope,code,course,group,teacher,campaign,level,minDistinct}){
+function validate({scope,code,course,group,teacher,campaign,level,minDistinct,mode}){
+ if(!['TEST','REAL'].includes(mode))throw Error('Invalid mode');
+ if(!d.mappings.some(m=>m.Curso===course&&m['Código destino']===code))throw Error('Unknown curricular destination');
  if(!campaign||!course||!group||!['subject','course_group'].includes(scope))throw Error('Missing scope');
  if(!Number.isInteger(minDistinct)||minDistinct<10)throw Error('Minimum sample must be at least 10');
  if(scope==='course_group'){
@@ -14,19 +17,21 @@ function validate({scope,code,course,group,teacher,campaign,level,minDistinct}){
   const parts=typeof code==='string'?code.split('_'):[];
   const last=parts.pop();
   if(!teacher||!SUBJECT_CODES.has(last)||!parts.length||!SUBJECT_NAME.test(parts.join('_')))throw Error('Invalid subject attribution');
-  if(LANGUAGE.test(code)&&!String(course).endsWith('P')&&!['A','B','C'].includes(level))throw Error('Missing language level');
+  const linguistic=LANGUAGE.test(code)&&!String(course).endsWith('P');
+  if(linguistic?!['A','B','C'].includes(level):level!=null)throw Error('Invalid language level');
  }
 }
-export function indicator(records,{scope,code,course,group,teacher,campaign,level,minDistinct=10}={}){
- validate({scope,code,course,group,teacher,campaign,level,minDistinct});
+export function indicator(records,{scope,code,course,group,teacher,campaign,level,minDistinct=10,mode='REAL'}={}){
+ validate({scope,code,course,group,teacher,campaign,level,minDistinct,mode});
  if(!Array.isArray(records))throw Error('Expected records array');
  const seen=new Map(),conflicts=new Set();
+ const groups=new Map();for(const r of records){if(r.mode!==mode||r.campaign!==campaign||r.course!==course||r.status!=='valid')continue;if(groups.has(r.respondentId)&&groups.get(r.respondentId)!==r.group)conflicts.add(r.respondentId);else groups.set(r.respondentId,r.group);}
  const linguistic=scope==='subject'&&LANGUAGE.test(code)&&!String(course).endsWith('P');
  for(const r of records){
   if(r.campaign!==campaign||r.course!==course||r.group!==group||r.code!==code||r.scope!==scope||
-     r.mode!=='REAL'||r.status!=='valid'||typeof r.respondentId!=='string'||!r.respondentId||
+     r.mode!==mode||r.status!=='valid'||typeof r.respondentId!=='string'||!r.respondentId||
      !Number.isInteger(r.value)||r.value<1||r.value>4)continue;
-  if(scope==='subject'&&(r.teacher!==teacher||(linguistic&&r.level!==level)))continue;
+  if(scope==='subject'&&(r.teacher!==teacher||((r.level??null)!==(level??null))))continue;
   // Group-level responses must not carry teacher attribution.
   if(scope==='course_group'&&(r.teacher!=null||r.level!=null))continue;
   if(seen.has(r.respondentId)&&seen.get(r.respondentId)!==r.value)conflicts.add(r.respondentId);
