@@ -1,3 +1,4 @@
+import {groupIdentities,subjects} from './configuration.js';
 import {themes} from './voice-demo.js';
 import {d} from './dictionary.js';
 // In-memory TEST repository. No production authorization or persistence.
@@ -10,6 +11,7 @@ export function createTestStore(){
   if(records.some(r=>r.mode!=='TEST'||r.campaign!==campaign||!/^DEMO-[0-9]+$/.test(r.respondentId)||!['subject','course_group'].includes(r.scope)||!Number.isInteger(r.value)||r.value<1||r.value>4||(r.scope==='subject'?!/^DEMO-T[0-9]+$/.test(r.teacher):r.teacher!=null||r.level!=null)))throw Error('Registro no permitido');
   const safe=records.map(r=>Object.fromEntries(['campaign','course','group','mode','respondentId','code','value','status','scope','teacher','level'].filter(k=>Object.hasOwn(r,k)).map(k=>[k,r[k]])));
   if(safe.some(r=>r.status!=='valid'||!r.group||!d.mappings.some(m=>m.Curso===r.course&&m['Código destino']===r.code)))throw Error('Destino o estado inválido');
+  for(const r of safe){const subject=r.code.slice(0,r.code.lastIndexOf('_'));const tutorial=/^TU0[1-5]$/.test(r.code);if(tutorial!==(r.scope==='course_group'))throw Error('Ámbito incompatible');const linguistic=!tutorial&&['ENG','SPE'].includes(subject)&&!r.course.endsWith('P');if(!tutorial&&!subjects(r.course).includes(subject))throw Error('Materia incompatible');if(!linguistic&&r.level!=null)throw Error('Nivel incompatible');if(!groupIdentities(r.course).some(g=>g.GRUPO_REF===r.group&&(!linguistic||(subject==='ENG'?g.ENG_NIVEL:g.SPE_NIVEL)===r.level)))throw Error('Grupo o nivel incompatible');}
   const existing=[...batches.values()].flatMap(b=>b.records);
   const key=r=>JSON.stringify([r.campaign,r.course,r.respondentId]);
   const prior=new Set(existing.map(key));
