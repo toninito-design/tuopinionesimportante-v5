@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {testRow,question} from '../core/dictionary.js';
+import {summarize} from '../core/statistics.js';
+const entries=[['[SOC_PE01]','Mucho / A lot']];
+assert.equal(testRow('1ESO',entries,'TEST').row.HYG_PE01,'Mucho / A lot');
+assert.equal(testRow('1ESO',entries).issues[0].reason,'UNKNOWN_CODE');
+assert.equal(testRow('1BAC',[['[PL03]','x']],'TEST').issues[0].reason,'TEST_REMOVED');
+assert.equal(testRow('2ESO',[['[ART_CL01]','x'],['[ART_CL01]','x']],'TEST').blocked.length,0);
+assert.deepEqual(testRow('2ESO',[['[ART_CL01]','x'],['[ART_CL01]','y']],'TEST').blocked,['ART_CL01']);
+assert.equal(testRow('5P',[['[OR01]','30–59 min']],'TEST').row.OR01,question('5P','OR01').options[1]);
+assert.equal(testRow('5P',[['[OR01]','30–59 min']]).row.OR01,'30–59 min');
+assert.equal(summarize([4,3,2,1,4].map(value=>({status:'valid',value}))).mean,2.8);
+assert.equal(summarize([4,3,2,1,4].map(value=>({status:'valid',value}))).favorable,60);
+console.log('OK: TEST aislado y estadística básica');
