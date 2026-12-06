@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {emptyConfiguration,addCampaign,addAssignment,subjects} from '../core/configuration.js';
+let s=addCampaign(emptyConfiguration(),{id:'DEMO-1',year:'2026/27',label:'Prueba'});
+assert.throws(()=>addCampaign(s,{id:'DEMO-1',year:'2026/27',label:'Prueba'}));
+assert.ok(subjects('2ESO').includes('ENG'));
+const a={campaign:'DEMO-1',course:'2ESO',group:'A',subjectCode:'ENG',level:'A',teacher:'DEMO-T1'};
+s=addAssignment(s,a);
+assert.throws(()=>addAssignment(s,{...a,teacher:'DEMO-T2'}));
+assert.throws(()=>addAssignment(s,{...a,level:null}));
+assert.equal(addAssignment(s,{...a,level:'B'}).assignments.length,2);
+console.log('OK: configuration');
