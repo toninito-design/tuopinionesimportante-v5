@@ -60,3 +60,36 @@ export function importTeacherSheet(state,campaign,[headers,...rows]){
  });
  return {state:issues.length?state:next,added:issues.length?0:added,issues};
 }
+
+export function isTutorSheet([headers = []]){
+ const keys=headers.map(key);
+ return aliases.course.some(name=>keys.includes(name))
+  && aliases.group.some(name=>keys.includes(name))
+  && [...aliases.teacher,'TUTOR','TUTORA'].some(name=>keys.includes(name))
+  && !aliases.subject.some(name=>keys.includes(name));
+}
+
+export function importTutorSheet(state,campaign,data){
+ if(!state.campaigns.some(c=>c.id===campaign))throw Error('Selecciona una convocatoria.');
+ if(!isTutorSheet(data))throw Error('La hoja de tutorías necesita las columnas Curso, Grupo y Docente.');
+ const [headers,...rows]=data;
+ const column=names=>headers.findIndex(h=>names.includes(key(h)));
+ const courseColumn=column(aliases.course),groupColumn=column(aliases.group);
+ const tutorColumn=column([...aliases.teacher,'TUTOR','TUTORA']);
+ const roster=new Map(),issues=[];
+ rows.forEach((row,index)=>{
+  const tutor=String(row[tutorColumn]??'').trim();
+  if(!tutor)return;
+  const course=courses.get(key(row[courseColumn]));
+  const group=groupIdentities(course).find(g=>key(g.GRUPO_REF)===key(row[groupColumn]))?.GRUPO_REF;
+  const id=JSON.stringify([course,group]);
+  if(!group || (roster.has(id)&&roster.get(id).tutor!==tutor)){
+   issues.push({row:index+2,message:group?'Hay más de un tutor indicado para el mismo curso y grupo.':'Curso o grupo no reconocido.'});
+   return;
+  }
+  roster.set(id,{campaign,course,group,tutor});
+ });
+ if(issues.length)return {state,added:0,issues};
+ const kept=(state.tutors??[]).filter(r=>r.campaign!==campaign||!roster.has(JSON.stringify([r.course,r.group])));
+ return {state:{...state,tutors:[...kept,...roster.values()]},added:roster.size,issues};
+}
