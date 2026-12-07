@@ -17,6 +17,17 @@ function renderGroupComparison(out,data){
   byCourse.get(entry.course).set(entry.group,entry.dimensions);
  }
  out.append(el('p','Consulta el mismo indicador lado a lado. «Sin datos» indica que el grupo no tiene registros y «Protegido» que el indicador no alcanza la muestra mínima.'));
+ const legend=el('div'),terms=el('dl');
+ legend.className='analysis-legend';
+ for(const [name,meaning] of [
+  ['Favorabilidad','Porcentaje de valoraciones válidas de 3 o 4.'],
+  ['Media / 4','Promedio de las valoraciones válidas, en una escala de 1 a 4.'],
+  ['Participantes','Personas distintas con al menos una valoración válida para esa dimensión en ese grupo.']
+ ]){
+  terms.append(el('dt',name),el('dd',meaning));
+ }
+ legend.append(el('h4','Cómo leer la tabla'),terms);
+ out.append(legend);
  for(const course of Object.keys(d.courses).filter(code=>byCourse.has(code))){
   const results=byCourse.get(course);
   const groups=[...new Set([...groupIdentities(course).map(g=>g.GRUPO_REF),...results.keys()])].sort();

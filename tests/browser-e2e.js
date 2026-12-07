@@ -119,6 +119,8 @@ export async function runE2E(page){
  await nav('Resultados y dimensiones');
  await sel(0).selectOption('DEMO-E2E-NEXT');
  await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();
+ await root.getByRole('heading',{name:'Cómo leer la tabla',exact:true}).waitFor();
+ assert.equal(await root.locator('.analysis-legend dt').allTextContents().then(x=>x.join('|')),'Favorabilidad|Media / 4|Participantes');
  const resultsTable=root.getByRole('table',{name:course,exact:true});
  const groupHeaders=await resultsTable.locator('thead th[scope=colgroup]').allTextContents();
  assert.deepEqual(groupHeaders,['Grupo A','Grupo B']);

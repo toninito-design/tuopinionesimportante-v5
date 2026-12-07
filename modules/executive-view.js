@@ -12,7 +12,7 @@ const weightingDescriptions={
 
 function chartLegend(weight){
  const legend=el('div'),items=el('dl');
- legend.className='favorability-legend';
+ legend.className='analysis-legend';
  for(const [term,description] of [
   ['Barra morada','Favorabilidad de 0 a 100 %. Son favorables las valoraciones de 3 o 4.'],
   ['Ponderación · '+weights[weight],weightingDescriptions[weight]],
