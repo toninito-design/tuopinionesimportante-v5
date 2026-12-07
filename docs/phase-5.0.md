@@ -24,12 +24,16 @@ El guion de revisión se completó en todos los departamentos con resultado favo
 
 La custodia de las copias corresponde al **cargo DOP**. El plazo de conservación es de **un curso lectivo**. La periodicidad de las copias y el procedimiento de eliminación están pendientes de concretar.
 
-## Condiciones para el piloto con datos reales
+## Autorización de Dirección y comprobación previa
 
-| Pendiente | Responsable propuesto | Evidencia para aceptar |
-| --- | --- | --- |
-| Comprobar alta, baja y acceso de cuentas nominativas | Responsable técnico y Dirección | Acceso personal, registro de descarga y revocación comprobada |
-| Acordar las operaciones de custodia y la eliminación | DOP y responsable de protección de datos | Ubicación de custodia, periodicidad y eliminación documentadas |
-| Autorizar un piloto con datos reales | Dirección | Entorno, alcance, fechas, responsables, criterios de aceptación y autorización registrados |
+Dirección dio el visto bueno al entorno y a las cuentas el 7 de diciembre de 2026 para continuar la preparación del piloto. Los identificadores solicitados son `Dirección`, `DOP`, `DOE`, `CoordPrim`, `CoordSECBAC`, `HabCom`, `Metodologica`, `TIC` e `Innovacion`. Se mantiene el permiso común de consulta y descarga de los seis tipos de informe. Las credenciales operativas se emitirán de forma individual por un canal privado, con sustitución de las contraseñas comunicadas previamente.
 
-Los nueve cargos conservan la misma autorización de consulta y descarga decidida en 4.9. Antes de usar datos reales quedan por validar la capacidad de inferencia al cruzar filtros, la impresión, la identidad corporativa, el servicio autenticado por HTTPS y la gestión de bajas. También queda por aprobar la taxonomía y los umbrales pedagógicos para uso real. Esta fase se ejecuta en TEST, sin publicar datos personales, generar calificaciones oficiales ni desplegar la aplicación.
+| Comprobación previa con datos sintéticos | Evidencia esperada |
+| --- | --- |
+| Identificar el entorno institucional y comprobar HTTPS | URL del entorno, acceso restringido y certificado válido |
+| Alta y baja de las nueve cuentas | Cada identificador asignado a su titular, inicio de sesión comprobado y revocación verificada con una cuenta de prueba |
+| Informes autorizados y auditoría | Consulta, descarga y registro del usuario en el entorno de destino |
+| Copias y recuperación | Ubicación privada, revisión restaurada, periodicidad y eliminación documentadas. Custodia del DOP durante un curso lectivo |
+| Decisión de inicio del piloto real | Convocatoria, fechas, alcance y comprobaciones previas registrados |
+
+El servicio comprobado hasta ahora se ejecuta en TEST local. Queda por identificar el entorno institucional de destino y validar allí el acceso, la auditoría y la restauración. También quedan pendientes la impresión, el riesgo de inferencia al cruzar filtros, la taxonomía y los umbrales pedagógicos para uso real. El visto bueno de Dirección queda registrado. La activación técnica de las cuentas y la carga de datos reales siguen pendientes.
