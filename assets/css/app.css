@@ -263,6 +263,29 @@ progress { accent-color: var(--gse-purple); max-width: 100%; }
   .dimension-chart { break-inside: avoid; }
 }
 
+.subject-result-filters, .subject-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .75rem 1rem;
+}
+#content .subject-result-filters select { display: block; width: 100%; }
+.subject-distribution {
+  padding: .8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+}
+.subject-distribution h4, .subject-distribution p { margin: 0 0 .45rem; }
+.subject-distribution ul { display: grid; gap: .35rem; padding: 0; margin: 0; list-style: none; }
+.subject-distribution li { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr) 4.4rem; align-items: center; gap: .4rem; font-size: .88rem; }
+.subject-distribution li > :last-child { text-align: end; }
+.subject-distribution meter { width: 100%; height: .85rem; }
+.subject-distribution .answer-0 { --answer-color: #AB3D4C; }
+.subject-distribution .answer-1 { --answer-color: #BB8700; }
+.subject-distribution .answer-2 { --answer-color: #366AAB; }
+.subject-distribution .answer-3 { --answer-color: #3F765A; }
+.subject-distribution meter::-webkit-meter-optimum-value { background: var(--answer-color); }
+.subject-distribution meter::-moz-meter-bar { background: var(--answer-color); }
+
 .sidebar[hidden] { display: none; }
 body.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
 .sidebar-hidden main { max-width: none; }

@@ -116,6 +116,16 @@ export async function runE2E(page){
  await root.getByText('Registros preparados: 60',{exact:true}).waitFor();
  await btn('Conservar lote en sesión').click();
  await root.getByText('Lote temporal: 60 registros',{exact:true}).waitFor();
+ await nav('Resultados por materia');
+ await root.getByLabel('Convocatoria').selectOption('DEMO-E2E-NEXT');
+ await root.getByLabel('Etapa').selectOption('ESO');
+ await root.getByLabel('Materia').selectOption('ENG');
+ await root.getByLabel('Dimensión').selectOption('PD01');
+ const much=root.getByRole('meter',{name:course+' · Mucho',exact:true});
+ assert.equal(await much.getAttribute('aria-valuetext'),'80.0 %');
+ await root.getByRole('heading',{name:'ESO',exact:true}).waitFor();
+ await root.getByLabel('Dimensión').selectOption('PD02');
+ assert.equal(await much.count(),0);
  await nav('Mapas de calor');
  await sel(0).selectOption('DEMO-E2E-NEXT');
  const heatTable=root.getByRole('table',{name:'Mapa de calor por indicador, curso y grupo'});
