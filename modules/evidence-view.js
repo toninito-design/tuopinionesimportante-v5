@@ -1,3 +1,4 @@
+import {teacherName} from './configuration-view.js';
 import {userMessage} from './user-message.js';
 import {renderProfessionalPlans} from './professional-plans-view.js';
 import {evcogseEvidence} from '../core/evcogse-evidence.js';
@@ -39,7 +40,7 @@ function liveEvidence(root,section){
  const filters=[...new Map(rows.filter(r=>tutorial?r.scope==='course_group':r.scope==='subject'&&r.teacher!=null).map(r=>{const f={campaign:r.campaign,course:r.course,group:r.group,mode:'TEST',...(tutorial?{}:{teacher:r.teacher,subjectCode:r.code.slice(0,r.code.lastIndexOf('_')),level:r.level??null})};return [JSON.stringify(f),f]})).values()];
  root.append(el('h3','Evidencias importadas'));
  if(!filters.length){root.append(el('p','Sin registros aplicables importados.'));return;}
- const select=el('select'),out=el('div');for(const [i,f] of filters.entries()){const o=el('option',[f.campaign,f.course,f.group,f.teacher,f.subjectCode,f.level].filter(Boolean).join(' · '));o.value=String(i);select.append(o);}root.append(select,out);
+ const select=el('select'),out=el('div');for(const [i,f] of filters.entries()){const o=el('option',[f.campaign,f.course,f.group,teacherName(f.teacher),f.subjectCode,f.level].filter(Boolean).join(' · '));o.value=String(i);select.append(o);}root.append(select,out);
  function draw(){out.replaceChildren();const f=filters[Number(select.value)];try{
  if(tutorial){const r=tutorialIndex(rows,f);out.append(el('p','IAT provisional: '+(r.index===null?'No disponible':r.index.toFixed(1)+' %')),table(['Indicador','Favorabilidad','Participantes'],r.indicators.map(m=>[m.code,m.favorable===null?'Protegido':m.favorable.toFixed(1)+' %',m.n??'—'])));}
  if(section==='Evaluación competencial GSE'){

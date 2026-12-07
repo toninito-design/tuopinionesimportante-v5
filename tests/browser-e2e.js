@@ -12,7 +12,7 @@ export async function runE2E(page){
  const csv=lines.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n');
  const root=page.locator('#content'),nav=async name=>page.locator('#nav').getByRole('button',{name,exact:true}).click(),btn=name=>root.getByRole('button',{name,exact:true}),sel=i=>root.locator('select').nth(i);
  await nav('Convocatorias e incidencias');await root.getByLabel('Código').fill('DEMO-E2E');await root.getByLabel('Curso académico').fill('2026/27');await root.getByLabel('Descripción ficticia').fill('Simulación');await btn('Añadir').click();await root.getByText('Registro añadido.',{exact:true}).waitFor();
- await nav('Configuración docente');await root.getByLabel('Convocatoria').selectOption('DEMO-E2E');await root.getByLabel('Curso',{exact:true}).selectOption(course);await root.getByLabel('Materia').selectOption('ENG');await root.getByLabel('Grupo').fill(id.GRUPO_REF);await root.getByLabel('Nivel').selectOption(id.ENG_NIVEL);await root.getByLabel('Docente ficticio').fill('DEMO-T1');await btn('Añadir').click();await root.getByText('Registro añadido.',{exact:true}).waitFor();
+ await nav('Profesorado');await root.getByLabel('Convocatoria').selectOption('DEMO-E2E');await root.getByLabel('Curso',{exact:true}).selectOption(course);await root.getByLabel('Materia').selectOption('ENG');await root.getByLabel('Grupo').fill(id.GRUPO_REF);await root.getByLabel('Nivel').selectOption(id.ENG_NIVEL);await root.getByLabel('Docente ficticio').fill('DEMO-T1');await btn('Añadir').click();await root.getByText('Registro añadido.',{exact:true}).waitFor();
  await nav('Centro de importaciones');await sel(0).selectOption('DEMO-E2E');await sel(1).selectOption(course);await root.locator('input[type=file]').setInputFiles({name:'demo.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});await btn('Prevalidar archivo').click();await root.getByText('Registros preparados: 60',{exact:true}).waitFor();await sel(1).selectOption('1ESO');assert.equal(await btn('Conservar lote en sesión').count(),0,'Cambiar curso invalida prevalidación');await sel(1).selectOption(course);await btn('Prevalidar archivo').click();await root.getByText('Registros preparados: 60',{exact:true}).waitFor();await btn('Conservar lote en sesión').click();await root.getByText('Lote temporal: 60 registros',{exact:true}).waitFor();
  await nav('Participación');await sel(0).selectOption('DEMO-E2E');await sel(1).selectOption(course);await sel(2).selectOption(id.GRUPO_REF);await root.locator('input[type=number]').fill('20');await btn('Guardar censo').click();await root.getByText('50.0 %',{exact:true}).waitFor();
  await nav('Dashboard ejecutivo');await root.getByText('Acción tutorial: 80.0 %',{exact:true}).waitFor();await root.getByRole('heading',{name:'Práctica docente',exact:true}).waitFor();await sel(2).selectOption('byParticipant');await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();await sel(2).selectOption('byGroup');await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();
@@ -105,6 +105,16 @@ export async function runE2E(page){
  await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();
  await nav('Evaluación individual y comparativas');
  assert.ok(!(await root.innerText()).includes('DEMO-E2E-NEXT'));
+ await nav('Profesorado');
+ await root.getByLabel('Convocatoria').selectOption('DEMO-E2E-NEXT');
+ const teachersCSV=['Curso;Materia;Docente;Grupo;Nivel',
+  [course,'ENG','Docente ficticio B',id.GRUPO_REF,id.ENG_NIVEL].join(';')].join('\n');
+ await root.getByLabel('Excel de profesorado').setInputFiles({name:'profesorado.csv',mimeType:'text/csv',buffer:Buffer.from(teachersCSV)});
+ await btn('Importar profesorado').click();
+ await root.getByRole('status').getByText('1 asignaciones añadidas · 1 lotes de resultados actualizados').waitFor();
+ await nav('Evaluación individual y comparativas');
+ await root.locator('select').first().selectOption({label:['DEMO-E2E-NEXT','Docente ficticio B',course,id.GRUPO_REF,'ENG',id.ENG_NIVEL].join(' · ')});
+ await root.getByText('Favorabilidad: 80.0 % · Media: 3.60 / 4 · n=10',{exact:true}).waitFor();
  await nav('Metas y tendencias');
  await root.getByLabel('Ponderación de materia').selectOption('byParticipant');
  const trendRow=root.getByRole('row').filter({has:page.getByRole('cell',{name:'Explicaciones',exact:true})});

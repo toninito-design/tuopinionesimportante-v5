@@ -16,7 +16,7 @@ export function createTestStore(){
   for(const [key,label] of qualitative){
    if(removed.has(voiceIdentity(label)))qualitative.delete(key);
   }
-  b.records=[];b.submissions=[];b.answerStates=[];
+  b.records=[];b.submissions=[];b.answerStates=[];b.rebuild=null;
   b.summary.status='annulled';b.summary.annulledAt=new Date().toISOString();
   return structuredClone(b.summary);
  }
@@ -48,7 +48,7 @@ export function createTestStore(){
   qualitative.set(key,{...pending,reviewed:true});
  }
 
- function commit({id,campaign,records,issues,source=null,review=[],submissions=null,answerStates=[]}){
+ function commit({id,campaign,records,issues,source=null,review=[],submissions=null,answerStates=[],rebuild=null}){
   if(!/^DEMO-[A-Z0-9-]+$/.test(id)||!/^DEMO-[A-Z0-9-]+$/.test(campaign)||batches.has(id))throw Error('Lote TEST inválido o duplicado');
   if(!Array.isArray(records)||!Array.isArray(issues))throw Error('Lote inválido');
   if(records.some(r=>r.mode!=='TEST'||r.campaign!==campaign||!/^DEMO-[0-9]+$/.test(r.respondentId)||!['subject','course_group'].includes(r.scope)||!Number.isInteger(r.value)||r.value<1||r.value>4||(r.scope==='subject'?!(source?.localForms===true&&r.teacher===null)&&!/^DEMO-T[0-9]+$/.test(r.teacher):r.teacher!=null||r.level!=null)))throw Error('Registro no permitido');
@@ -66,9 +66,28 @@ export function createTestStore(){
   const prior=new Set(existing.map(key));
   if(safeSub.some(r=>prior.has(key(r)))||safe.some(r=>prior.has(key(r))))throw Error('Participante ya importado en otro lote');
   const summary={id,campaign,records:safe.length,participants:new Set(safe.map(key)).size,submitted:new Set(safeSub.map(key)).size,issues:issues.length,mode:'TEST',status:'active',createdAt:new Date().toISOString(),source:source?{hash:source.hash,course:source.course,sheet:source.sheet,...(source.localForms===true?{localForms:true}:{})}:null,review:review.map(r=>({row:r.row,reason:r.reason,code:r.code,action:r.action})),assignments:[...new Map(safe.filter(r=>r.scope==='subject'&&r.teacher!==null).map(r=>{const a={course:r.course,group:r.group,subjectCode:r.code.slice(0,r.code.lastIndexOf('_')),level:r.level??null,teacher:r.teacher};return [JSON.stringify(a),a];})).values()]};
-  batches.set(id,{summary,records:structuredClone(safe),submissions:structuredClone(safeSub),answerStates:structuredClone(safeStates)});
+  batches.set(id,{summary,rebuild,records:structuredClone(safe),submissions:structuredClone(safeSub),answerStates:structuredClone(safeStates)});
   return structuredClone(summary);
  }
- return {commit,annul,answerStates:()=>structuredClone(active().flatMap(b=>b.answerStates)),submissions:()=>structuredClone(submissions()),setCensus,roster:()=>structuredClone([...census.values()]),history:()=>Array.from(batches.values(),b=>structuredClone(b.summary)),addVoice:r=>importVoice([r]),importVoice,reviewVoice,voiceRecords:()=>structuredClone([...qualitative.values()]),records:()=>structuredClone(active().flatMap(b=>b.records)),list:()=>active().map(b=>structuredClone(b.summary)),clear:()=>{batches.clear();qualitative.clear();census.clear();}};
+ function rematch(campaign,assignments){
+  const before=new Map(batches);
+  let count=0;
+  try{
+   for(const [id,batch] of before){
+    if(batch.summary.campaign!==campaign||batch.summary.status!=='active'||!batch.rebuild)continue;
+    const updated=batch.rebuild(assignments);
+    batches.delete(id);
+    commit({...updated,id,campaign,source:batch.summary.source,review:batch.summary.review,rebuild:batch.rebuild});
+    batches.get(id).summary.createdAt=batch.summary.createdAt;
+    count++;
+   }
+   return count;
+  }catch(error){
+   batches.clear();
+   for(const [id,batch] of before)batches.set(id,batch);
+   throw error;
+  }
+ }
+ return {commit,rematch,annul,answerStates:()=>structuredClone(active().flatMap(b=>b.answerStates)),submissions:()=>structuredClone(submissions()),setCensus,roster:()=>structuredClone([...census.values()]),history:()=>Array.from(batches.values(),b=>structuredClone(b.summary)),addVoice:r=>importVoice([r]),importVoice,reviewVoice,voiceRecords:()=>structuredClone([...qualitative.values()]),records:()=>structuredClone(active().flatMap(b=>b.records)),list:()=>active().map(b=>structuredClone(b.summary)),clear:()=>{batches.clear();qualitative.clear();census.clear();}};
 }
 export const testStore=createTestStore();

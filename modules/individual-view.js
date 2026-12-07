@@ -1,3 +1,4 @@
+import {teacherName} from './configuration-view.js';
 import {userMessage} from './user-message.js';
 import {pedagogicalAlerts} from '../core/pedagogical-alerts.js';
 import {attributedCoverage} from '../core/attributed-coverage.js';
@@ -10,7 +11,7 @@ export function renderIndividual(root){
  const records=testStore.records().filter(r=>r.scope==='subject');
  const selections=individualTestContexts(records);
  if(!selections.length){root.append(el('p','Importa primero registros con asignación docente.'));return;}
- const selector=el('select');for(const [i,f] of selections.entries()){const o=el('option',[f.campaign,f.teacher,f.course,f.group,f.subjectCode,f.level].filter(Boolean).join(' · '));o.value=String(i);selector.append(o);}root.append(selector);
+ const selector=el('select');for(const [i,f] of selections.entries()){const o=el('option',[f.campaign,teacherName(f.teacher),f.course,f.group,f.subjectCode,f.level].filter(Boolean).join(' · '));o.value=String(i);selector.append(o);}root.append(selector);
  const reference=el('select');for(const [v,t] of [['subject','Misma materia y nivel en otros grupos'],['history','Mismo docente y contexto en otra convocatoria'],['target','Objetivo pedagógico provisional']]){const o=el('option',t);o.value=v;reference.append(o);}
  const previous=el('select'),target=el('input');target.type='number';target.min='0';target.max='100';target.step='1';target.value='80';
  const label=el('label','Objetivo (%) ');label.append(target);const priorLabel=el('label','Convocatoria de referencia ');priorLabel.append(previous);
