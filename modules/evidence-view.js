@@ -1,3 +1,4 @@
+import {renderProfessionalPlans} from './professional-plans-view.js';
 import {evcogseEvidence} from '../core/evcogse-evidence.js';
 import {testStore} from '../core/test-store.js';
 import {tutorialIndex} from '../core/evidence.js';
@@ -46,11 +47,11 @@ function liveEvidence(root,section){
  const display=(items,label)=>table([label,'Tipo de evidencia','Indicador','Favorabilidad','Cobertura','Interpretación','Limitaciones'],items.flatMap(x=>x.metrics.length?x.metrics.map(m=>[x.id??('Ev'+x.ev),x.evidence,m.code,!m.applicable?'No aplicable':m.favorable==null?'Protegido':m.favorable.toFixed(1)+' %',m.coverage?.coverage==null?'No confirmada':m.coverage.coverage.toFixed(1)+' %',m.assessment?.alerts.map(a=>a.label).join('; ')??'—',x.limitations]):[[x.id??('Ev'+x.ev),x.evidence,'—','—','—','Sin evidencia específica',x.limitations]]));
  out.append(el('h4','Comportamientos competenciales'),display(e.competencies,'Comportamiento'),el('h4','Responsabilidades profesionales'),display(e.responsibilities,'Responsabilidad'),el('p','Indicadores compartidos no constituyen evidencias independientes. Sin calificación oficial ni puntuación global.'));return;
  }
+ if(section==='Planes de acción'){renderProfessionalPlans(out,{records:rows,states:testStore.answerStates(),submissions:testStore.submissions()},{...f,scope:'subject',role:'docencia'});return;}
  const scope=tutorial?'course_group':'subject',role=tutorial?'tutoria_docencia':'docencia';
  const activities=matrix.activities.filter(a=>a.role===role&&a.links.some(l=>l.scope===scope));
  const result=activities.map(a=>qualifiedDptEvidence({records:rows,states:testStore.answerStates(),submissions:testStore.submissions()},{...f,role,ref:a.ref,scope}));
- if(section==='Planes de acción'){const seen=new Set();for(const r of result)for(const p of r.suggestions){const k=JSON.stringify([p.action,p.followUp]);if(seen.has(k))continue;seen.add(k);out.append(el('h4',p.suggestedLevel+' (propuesta)'),el('p',p.action),el('p',p.followUp));}out.append(el('p','Solo se muestran borradores con evidencia suficiente y cobertura confirmada. Borradores sin aprobación ni persistencia. Liderazgo requiere evidencia independiente.'));}
- else out.append(table(['Actividad DPT','Indicador','Favorabilidad','Evidencia','Cobertura','Interpretación','Límites y contraste'],result.flatMap(r=>r.evidence.metrics.filter(m=>m.applicable).map(m=>[r.evidence.id,m.code,m.favorable===null?'Protegido':m.favorable.toFixed(1)+' %',r.evidence.evidence,m.coverage?.coverage==null?'No confirmada':m.coverage.coverage.toFixed(1)+' %',m.assessment?.alerts.map(a=>a.label).join('; ')??'—',r.evidence.limitations+' '+r.evidence.complementarySources.join('; ')]))));
+ out.append(table(['Actividad DPT','Indicador','Favorabilidad','Evidencia','Cobertura','Interpretación','Límites y contraste'],result.flatMap(r=>r.evidence.metrics.filter(m=>m.applicable).map(m=>[r.evidence.id,m.code,m.favorable===null?'Protegido':m.favorable.toFixed(1)+' %',r.evidence.evidence,m.coverage?.coverage==null?'No confirmada':m.coverage.coverage.toFixed(1)+' %',m.assessment?.alerts.map(a=>a.label).join('; ')??'—',r.evidence.limitations+' '+r.evidence.complementarySources.join('; ')]))));
  }catch(e){out.append(el('p','Consulta no disponible: '+e.message));}}
  select.onchange=draw;draw();
 }
