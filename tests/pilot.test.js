@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {previous,current,stage,assignment,pilotSnapshot} from '../fixtures/pilot-scenario.js';
 import {openTestRepository} from '../server/test-repository.js';
+import {copyTestDatabase} from '../server/test-copy.js';
 import {createTestHTTP} from '../server/test-http.js';
 import {makeTestVerifier,reportTypes,roles} from '../server/test-access.js';
 
@@ -60,6 +61,26 @@ try{
  audit.close();
  assert.equal(downloaded,roles.length*reportTypes.length);
  assert.equal(denied,roles.length);
+ const backup=join(folder,'copy.sqlite');
+ const restored=join(folder,'restored.sqlite');
+ assert.deepEqual(await copyTestDatabase(path,backup),{revision:1,events:1+downloaded+denied});
+ // A later event in the original must stay outside the restored checkpoint.
+ repository.record('CLI-TEST','pilot.after-backup',{});
+ assert.deepEqual(await copyTestDatabase(backup,restored),{revision:1,events:1+downloaded+denied});
+ await assert.rejects(copyTestDatabase(backup,restored),{code:'EEXIST'});
+ const corrupt=join(folder,'corrupt.sqlite'),rejected=join(folder,'rejected.sqlite');
+ await writeFile(corrupt,'archivo inválido');
+ await assert.rejects(copyTestDatabase(corrupt,rejected));
+ const recovered=openTestRepository(restored);
+ try{assert.deepEqual(recovered.read(),repository.read());}
+ finally{recovered.close();}
+ function auditEntries(file){
+  const database=new DatabaseSync(file,{readOnly:true});
+  try{return database.prepare('SELECT * FROM test_audit ORDER BY id').all();}
+  finally{database.close();}
+ }
+ assert.deepEqual(auditEntries(restored),auditEntries(path).slice(0,-1));
+ console.log('PASS: TEST backup and independent restoration preserve snapshot and historical audit');
  console.log('PASS: pilot TEST, 2 CSV campaigns, SQLite restart, 9 roles, 54 audited downloads, 9 isolated denials');
 }finally{
  if(server?.listening)await new Promise(resolve=>server.close(resolve));

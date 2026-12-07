@@ -2,6 +2,7 @@ import {randomBytes} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {makeTestVerifier,roles} from './test-access.js';
 import {createTestHTTP} from './test-http.js';
+import {copyTestDatabase} from './test-copy.js';
 import {openTestRepository} from './test-repository.js';
 
 process.umask(0o077);
@@ -16,6 +17,9 @@ if(command==='account'&&path&&roles.includes(input)){
  const repository=openTestRepository(path);
  try{console.log('Revisión TEST: '+repository.replace(snapshot,Number(revision)));}
  finally{repository.close();}
+}else if(['backup','restore'].includes(command)&&path&&input){
+ const {revision,events}=await copyTestDatabase(path,input);
+ console.log('Copia TEST verificada · revisión '+revision+' · eventos de auditoría '+events);
 }else if(command==='serve'&&path&&input){
  const config=JSON.parse(await readFile(input,'utf8'));
  const repository=openTestRepository(path);
@@ -23,6 +27,6 @@ if(command==='account'&&path&&roles.includes(input)){
  server.on('close',()=>repository.close());
  server.listen(0,'127.0.0.1',()=>console.log(`Informes TEST: http://127.0.0.1:${server.address().port}/`));
 }else{
- console.error('Uso: account cuentas.json cargo | load test.sqlite lote.json revisión | serve test.sqlite cuentas.json');
+ console.error('Uso: account cuentas.json cargo | load test.sqlite lote.json revisión | backup test.sqlite copia.sqlite | restore copia.sqlite destino.sqlite | serve test.sqlite cuentas.json');
  process.exitCode=1;
 }

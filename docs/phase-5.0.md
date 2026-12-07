@@ -16,6 +16,8 @@ Se partió de `55e877d` en la rama `feature/321-evidence-hardening`. La prueba `
 
 El escenario forma parte de `npm test`. La suite de navegador verifica navegación, carga de CSV/XLSX, revisión de incidencias, supresión por muestra, voz del alumnado, exportaciones, anulación y descarga autenticada. El piloto automatizado cubre un curso y un grupo ficticios. Queda por realizar la validación humana de comprensión y utilidad de los informes.
 
+El [ensayo de copia y restauración TEST](test-backup-restore.md) verifica la recuperación de la revisión y de la auditoría en una base independiente.
+
 ## Guion de validación institucional propuesto
 
 El [material de revisión con el equipo](pilot-review/README.md) reúne los seis informes TEST, las tareas, las respuestas de referencia y el registro de la sesión.
