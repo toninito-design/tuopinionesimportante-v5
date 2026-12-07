@@ -7,7 +7,7 @@ assert.equal(a.dimensions[0].n,20);
 assert.equal(a.globalIndex,null);
 assert.equal(a.tutorial.length,5);
 assert.deepEqual(executiveDemo([...rows,...rows],filter),a);
-assert.equal(executiveDemo(rows,{campaign:'UNKNOWN'}).iat,null);
+assert.equal(executiveDemo(rows,{campaign:'DEMO-UNKNOWN'}).iat,null);
 assert.throws(()=>executiveDemo([{...rows[0],mode:'REAL'}],filter));
 assert.equal(executiveDemo(rows.filter(r=>r.respondentId==='DEMO-0'),filter).dimensions[0].favorable,null);
 console.log('OK: executive synthetic aggregation');

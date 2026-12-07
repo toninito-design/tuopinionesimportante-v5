@@ -42,7 +42,7 @@ assert.equal(tutorialIndex(rows,tf).index,80);
 assert.equal(activityPlan(rows,{...f,role:'docencia',ref:'2.1',scope:'subject'}).suggestions.length,1);
 assert.equal(executiveDemo(rows,{campaign:f.campaign,stage:'ESO'}).dimensions.find(x=>x.code==='PD01').favorable,80);
 const r=reportDemo({type:'executive',campaign:f.campaign,stage:'ESO',rows,roster:[]});
-assert.equal(r.body[0][1],80);assert.ok(reportCSV(r).includes('"80"'));
+assert.equal(r.body[0][3],80);assert.ok(reportCSV(r).includes('"80"'));
 assert.equal(trends(rows,{previous:'DEMO-1',current:'DEMO-2',stage:'ESO'}).dimensions.find(x=>x.code==='PD01').change,20);
 assert.equal(indicator(rows,{...f,scope:'subject',code:'ENG_PD01',mode:'REAL'}).n,null);
 console.log('OK: CSV to store, evidence, tutorial, trends and report');

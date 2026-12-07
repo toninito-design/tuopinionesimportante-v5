@@ -5,7 +5,7 @@ const r=trends(rows,filter),m=r.dimensions.find(x=>x.code==='PD01');
 assert.equal(m.previous,65);assert.equal(m.current,70);assert.equal(m.change,5);assert.equal(m.gap,-10);assert.equal(m.achieved,false);
 assert.equal(r.dimensions.find(x=>x.code==='PD02').target,null);
 assert.equal(trends(rows,{...filter,targets:{PD01:70}}).dimensions[0].achieved,true);
-assert.equal(trends(rows,{...filter,current:'UNKNOWN'}).dimensions[0].change,null);
+assert.equal(trends(rows,{...filter,current:'DEMO-UNKNOWN'}).dimensions[0].change,null);
 assert.throws(()=>trends(rows,{...filter,targets:{PD01:101}}));
 assert.throws(()=>trends(rows,{...filter,current:filter.previous}));
 assert.throws(()=>trends([{...rows[0],mode:'REAL'}],filter));

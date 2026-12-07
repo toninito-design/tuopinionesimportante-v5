@@ -31,3 +31,25 @@ assert.ok(executiveIndicators(rows,{campaign,stage:'Primaria'}).every(m=>m.favor
 assert.ok(executiveIndicators(rows.slice(0,9),{campaign}).every(m=>m.favorable===null));
 assert.throws(()=>executiveIndicators([...rows,{...rows[0],mode:'REAL'}],{campaign}));
 console.log('OK: shared executive calculation, unequal weights, stage filters and suppression');
+
+import {trends} from '../core/trends-demo.js';
+import {heatmap} from '../core/analysis-demo.js';
+const previous='DEMO-BASE';
+const earlier=rows.map(r=>({...r,campaign:previous,value:2}));
+const history=[...rows,...earlier];
+for(const weight of ['byRating','byParticipant','byGroup']){
+ const report=reportDemo({type:'trends',campaign,previous,stage:'ESO',weight,rows:history});
+ const trend=trends(history,{previous,current:campaign,stage:'ESO',weight});
+ const metric=executiveIndicators(history,{campaign,stage:'ESO',weight}).find(m=>m.code==='PD01');
+ assert.equal(trend.dimensions.find(r=>r.code==='PD01').current,metric.favorable);
+ assert.deepEqual(report.body,[...trend.dimensions,trend.tutorial].map(r=>[r.label,r.previous,r.current,r.change]));
+ const csv=reportCSV(report);
+ assert.ok(csv.includes('"Convocatoria anterior";"DEMO-BASE"'));
+ assert.ok(csv.includes('"Ponderación";"'+weight+'"'));
+}
+const defaultReport=reportDemo({type:'executive',campaign,stage:'ESO',rows});
+assert.deepEqual(defaultReport,reportDemo({type:'executive',campaign,stage:'ESO',rows,weight:'byRating'}));
+assert.ok(heatmap(rows,campaign).every(group=>{
+ const expected=executiveIndicators(rows.filter(r=>r.group===group.group),{campaign});
+ return group.dimensions.every(row=>row.favorable===expected.find(m=>m.code===row.code).favorable);
+}));
