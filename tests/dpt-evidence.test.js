@@ -89,7 +89,7 @@ assert.equal(plans.length,1);
 assert.equal(plans[0].code,'ENG_PD01');
 assert.equal(plans[0].baseline.coverage,100);
 assert.equal(plans[0].baseline.n,10);
-assert.ok(plans[0].activities.length>1);
+assert.deepEqual(plans[0].activities.map(a=>a.id).sort(),matrix.activities.filter(a=>a.role==='docencia'&&a.links.some(l=>l.scope==='subject'&&l.indicators.includes('PD01'))).map(a=>a.id).sort());
 assert.equal(new Set(plans[0].activities.map(a=>a.id)).size,plans[0].activities.length);
 assert.ok(plans[0].competencies.includes('E02.1'));
 assert.equal(plans[0].officialGrade,null);
