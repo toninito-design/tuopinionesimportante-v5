@@ -18,6 +18,8 @@ El escenario forma parte de `npm test`. La suite de navegador verifica navegaci�
 
 ## Guion de validación institucional propuesto
 
+El [material de revisión con el equipo](pilot-review/README.md) reúne los seis informes TEST, las tareas, las respuestas de referencia y el registro de la sesión.
+
 | Paso | Responsable propuesto | Evidencia para aceptar |
 | --- | --- | --- |
 | Revisar una convocatoria de ejemplo y sus cifras de referencia | Dirección y DOP | Validación de denominadores, reglas de agregación e interpretación |
