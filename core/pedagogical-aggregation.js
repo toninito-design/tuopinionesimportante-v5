@@ -21,11 +21,29 @@ export function subjectDistribution(rows,filters){
  const {subjectCode,minDistinct=10}=filters;
  if(!subjectCode)throw Error('Selecciona una materia');
  const entries=indicatorValues(rows,{...filters,minDistinct});
+ return distribution(entries,minDistinct);
+}
+
+function distribution(entries,minDistinct){
  const participants=new Set(entries.map(r=>JSON.stringify([r.course,r.respondentId]))).size;
  if(participants<minDistinct)return null;
  const counts=[0,0,0,0];
  for(const row of entries)counts[row.value-1]++;
  return {participants,ratings:entries.length,counts};
+}
+
+export function subjectDistributionsByTeacher(rows,filters){
+ const {subjectCode,minDistinct=10,level}=filters;
+ if(!subjectCode)throw Error('Selecciona una materia');
+ const entries=indicatorValues(rows,{...filters,minDistinct});
+ const buckets=new Map();
+ for(const row of entries){
+  if(level&&row.level!==level)continue;
+  const key=row.teacher??JSON.stringify([row.course,row.group]);
+  if(!buckets.has(key))buckets.set(key,{teacher:row.teacher,course:row.course,group:row.group,entries:[]});
+  buckets.get(key).entries.push(row);
+ }
+ return [...buckets.values()].map(({entries,...context})=>({...context,result:distribution(entries,minDistinct)}));
 }
 
 export function aggregateIndicator(rows,{campaign,code,course,group,minDistinct=10}){
