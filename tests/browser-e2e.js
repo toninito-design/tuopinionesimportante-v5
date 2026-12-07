@@ -89,15 +89,6 @@ export async function runE2E(page){
  await root.getByLabel('Descripción ficticia').fill('Simulación siguiente');
  await btn('Añadir').click();
  await root.getByText('Registro añadido.',{exact:true}).waitFor();
- await nav('Configuración docente');
- await root.getByLabel('Convocatoria').selectOption('DEMO-E2E-NEXT');
- await root.getByLabel('Curso',{exact:true}).selectOption(course);
- await root.getByLabel('Materia').selectOption('ENG');
- await root.getByLabel('Grupo').fill(id.GRUPO_REF);
- await root.getByLabel('Nivel').selectOption(id.ENG_NIVEL);
- await root.getByLabel('Docente ficticio').fill('DEMO-T1');
- await btn('Añadir').click();
- await root.getByText('Registro añadido.',{exact:true}).waitFor();
  await nav('Centro de importaciones');
  await sel(0).selectOption('DEMO-E2E-NEXT');
  await sel(1).selectOption(course);
@@ -109,6 +100,11 @@ export async function runE2E(page){
  await root.getByText('Registros preparados: 60',{exact:true}).waitFor();
  await btn('Conservar lote en sesión').click();
  await root.getByText('Lote temporal: 60 registros',{exact:true}).waitFor();
+ await nav('Resultados y dimensiones');
+ await sel(0).selectOption('DEMO-E2E-NEXT');
+ await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();
+ await nav('Evaluación individual y comparativas');
+ assert.ok(!(await root.innerText()).includes('DEMO-E2E-NEXT'));
  await nav('Metas y tendencias');
  await root.getByLabel('Ponderación de materia').selectOption('byParticipant');
  const trendRow=root.getByRole('row').filter({has:page.getByRole('cell',{name:'Explicaciones',exact:true})});

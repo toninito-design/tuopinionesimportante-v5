@@ -27,6 +27,11 @@ jobs:
           mkdir _site
           cp index.html _site/
           cp -r assets modules core config _site/
+          # Use a unique directory so browsers load all modules from the same release.
+          release="v-${GITHUB_SHA}"
+          mkdir "_site/$release"
+          cp -r assets modules core config "_site/$release/"
+          sed -i "s|assets/|$release/assets/|g; s|modules/|$release/modules/|g" _site/index.html
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

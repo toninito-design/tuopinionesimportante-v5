@@ -9,7 +9,7 @@ export function aggregateIndicator(rows,{campaign,code,course,group,minDistinct=
  const identities=new Map(),bad=new Set(),seen=new Map(),conflicts=new Set();
  for(const r of rows.filter(r=>r.campaign===campaign&&r.status==='valid')){const k=JSON.stringify([r.course,r.respondentId]);if(identities.has(k)&&identities.get(k)!==r.group)bad.add(k);identities.set(k,r.group);}
  for(const r of selected){
- if(!d.mappings.some(m=>m.Curso===r.course&&m['Código destino']===r.code)||!Number.isInteger(r.value)||r.value<1||r.value>4||!/^DEMO-T[0-9]+$/.test(r.teacher))throw Error('Valoración incompatible');
+ if(!d.mappings.some(m=>m.Curso===r.course&&m['Código destino']===r.code)||!Number.isInteger(r.value)||r.value<1||r.value>4||(r.teacher!==null&&!/^DEMO-T[0-9]+$/.test(r.teacher)))throw Error('Valoración incompatible');
  const person=JSON.stringify([r.course,r.respondentId]);if(bad.has(person))continue;
  const k=JSON.stringify([person,r.code]);const old=seen.get(k);
  if(old&&(old.value!==r.value||old.teacher!==r.teacher||(old.level??null)!==(r.level??null)))conflicts.add(k);else seen.set(k,r);

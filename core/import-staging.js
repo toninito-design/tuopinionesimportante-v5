@@ -21,7 +21,7 @@ export function resolveTeacher(assignments,key){
  return matches.length===1&&typeof matches[0].teacher==='string'&&matches[0].teacher.trim()?matches[0].teacher:null;
 }
 // Staging only. No persistence or promotion to production.
-export function stageImport({course,campaign,mode,headers,rows,assignments=[],participantColumn=0}){
+export function stageImport({course,campaign,mode,headers,rows,assignments=[],participantColumn=0,localForms=false}){
  if(!d.courses[course]||!campaign||!['TEST','REAL'].includes(mode))throw Error('Contexto inválido');
  if(!Number.isInteger(participantColumn)||participantColumn<0||participantColumn>=headers.length)throw Error('Columna de identificador inválida');
  const records=[],issues=[],submissions=[],answerStates=[];
@@ -62,7 +62,7 @@ export function stageImport({course,campaign,mode,headers,rows,assignments=[],pa
  const level=subjectCode==='ENG'?identity.ENG_NIVEL:subjectCode==='SPE'?identity.SPE_NIVEL:null;
  if(['ENG','SPE'].includes(subjectCode)&&!course.endsWith('P')&&!['A','B','C'].includes(level)){issue('LEVEL_REVIEW',code);continue;}
  const teacher=resolveTeacher(assignments,{campaign,course,group,subjectCode,level});
- if(!teacher){issue('ASSIGNMENT_REVIEW',code);continue;}
+ if(!teacher&&!(localForms&&mode==='TEST')){issue('ASSIGNMENT_REVIEW',code);continue;}
  records.push({...base,scope:'subject',teacher,level});
  }
  }

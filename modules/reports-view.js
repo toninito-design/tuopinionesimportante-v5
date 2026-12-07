@@ -3,7 +3,7 @@ import {testStore} from '../core/test-store.js';
 import {reportDemo,reportCSV,reportContextRows} from '../core/reports-demo.js';
 import {stages,weights} from '../core/executive-indicators.js';
 import {individualTestContexts} from '../core/individual-panel.js';
-import {getConfiguration} from './configuration-view.js?v=etiquetas-1';
+import {getConfiguration} from './configuration-view.js';
 const el=(tag,t)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;return n};
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 export function renderReports(root){

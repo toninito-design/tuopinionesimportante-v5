@@ -1,12 +1,12 @@
-import {renderReports} from './reports-view.js?v=etiquetas-1';
-import {renderTrends} from './trends-view.js?v=etiquetas-1';
-import {renderVoice} from './voice-view.js?v=etiquetas-1';
-import {renderAnalysis} from './analysis-view.js?v=etiquetas-1';
-import {renderExecutive} from './executive-view.js?v=etiquetas-1';
-import {renderConfiguration} from './configuration-view.js?v=etiquetas-1';
-import {renderImports} from './import-view.js?v=etiquetas-1';
-import {renderIndividual} from './individual-view.js?v=etiquetas-1';
-import {renderEvidence} from './evidence-view.js?v=etiquetas-1';
+import {renderReports} from './reports-view.js';
+import {renderTrends} from './trends-view.js';
+import {renderVoice} from './voice-view.js';
+import {renderAnalysis} from './analysis-view.js';
+import {renderExecutive} from './executive-view.js';
+import {renderConfiguration} from './configuration-view.js';
+import {renderImports} from './import-view.js';
+import {renderIndividual} from './individual-view.js';
+import {renderEvidence} from './evidence-view.js';
 import {d} from '../core/dictionary.js';
 const groups=[
  ['Datos y configuración',['Centro de importaciones','Diccionario V5','Convocatorias e incidencias','Configuración docente']],

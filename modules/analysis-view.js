@@ -1,5 +1,5 @@
 import {userMessage} from './user-message.js';
-import {getConfiguration} from './configuration-view.js?v=etiquetas-1';
+import {getConfiguration} from './configuration-view.js';
 import {groupIdentities} from '../core/configuration.js';
 import {d} from '../core/dictionary.js';
 import {testStore} from '../core/test-store.js';

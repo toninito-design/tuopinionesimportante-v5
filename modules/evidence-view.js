@@ -1,5 +1,5 @@
 import {userMessage} from './user-message.js';
-import {renderProfessionalPlans} from './professional-plans-view.js?v=etiquetas-1';
+import {renderProfessionalPlans} from './professional-plans-view.js';
 import {evcogseEvidence} from '../core/evcogse-evidence.js';
 import {testStore} from '../core/test-store.js';
 import {tutorialIndex} from '../core/evidence.js';
@@ -36,7 +36,7 @@ export function renderEvidence(root,section){
 
 function liveEvidence(root,section){
  const rows=testStore.records(),tutorial=section==='Acción tutorial';
- const filters=[...new Map(rows.filter(r=>r.scope===(tutorial?'course_group':'subject')).map(r=>{const f={campaign:r.campaign,course:r.course,group:r.group,mode:'TEST',...(tutorial?{}:{teacher:r.teacher,subjectCode:r.code.slice(0,r.code.lastIndexOf('_')),level:r.level??null})};return [JSON.stringify(f),f]})).values()];
+ const filters=[...new Map(rows.filter(r=>tutorial?r.scope==='course_group':r.scope==='subject'&&r.teacher!=null).map(r=>{const f={campaign:r.campaign,course:r.course,group:r.group,mode:'TEST',...(tutorial?{}:{teacher:r.teacher,subjectCode:r.code.slice(0,r.code.lastIndexOf('_')),level:r.level??null})};return [JSON.stringify(f),f]})).values()];
  root.append(el('h3','Evidencias importadas'));
  if(!filters.length){root.append(el('p','Sin registros aplicables importados.'));return;}
  const select=el('select'),out=el('div');for(const [i,f] of filters.entries()){const o=el('option',[f.campaign,f.course,f.group,f.teacher,f.subjectCode,f.level].filter(Boolean).join(' · '));o.value=String(i);select.append(o);}root.append(select,out);
