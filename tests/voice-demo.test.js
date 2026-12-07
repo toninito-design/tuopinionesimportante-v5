@@ -14,3 +14,9 @@ assert.equal(b.n,23);assert.equal(b.reviewRequired,true);
 assert.equal(voiceSummary(rows.filter(r=>r.respondentId==='DEMO-0'),filter).n,null);
 assert.equal(a.officialGrade,null);
 console.log('OK: qualitative TEST isolation and suppression');
+
+import {reviewVoiceLabels} from '../core/voice-review.js';
+assert.equal(reviewVoiceLabels([...rows,...rows],rows).labels.length,rows.length);
+assert.throws(()=>reviewVoiceLabels([{...rows[0],comment:'DEMO texto'}],rows));
+assert.throws(()=>reviewVoiceLabels(rows,[]));
+assert.equal(reviewVoiceLabels([sensitive],rows).reviewRequired,true);
