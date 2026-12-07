@@ -16,6 +16,16 @@ export async function runE2E(page){
  await nav('Centro de importaciones');await sel(0).selectOption('DEMO-E2E');await sel(1).selectOption(course);await root.locator('input[type=file]').setInputFiles({name:'demo.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});await btn('Prevalidar archivo').click();await root.getByText('Registros preparados: 60',{exact:true}).waitFor();await sel(1).selectOption('1ESO');assert.equal(await btn('Conservar lote en sesión').count(),0,'Cambiar curso invalida prevalidación');await sel(1).selectOption(course);await btn('Prevalidar archivo').click();await root.getByText('Registros preparados: 60',{exact:true}).waitFor();await btn('Conservar lote en sesión').click();await root.getByText('Lote temporal: 60 registros',{exact:true}).waitFor();
  await nav('Participación');await sel(0).selectOption('DEMO-E2E');await sel(1).selectOption(course);await sel(2).selectOption(id.GRUPO_REF);await root.locator('input[type=number]').fill('20');await btn('Guardar censo').click();await root.getByText('50.0 %',{exact:true}).waitFor();
  await nav('Dashboard ejecutivo');await root.getByText('Acción tutorial: 80.0 %',{exact:true}).waitFor();await root.getByRole('heading',{name:'Práctica docente',exact:true}).waitFor();await sel(2).selectOption('byParticipant');await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();await sel(2).selectOption('byGroup');await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();
+ const chart=root.getByRole('region',{name:'Favorabilidad por indicador'});
+ const bar=chart.getByRole('meter',{name:/^PD01/});
+ assert.equal(await bar.getAttribute('aria-valuetext'),'80.0 %');
+ assert.equal(await chart.getByRole('meter',{name:/^PD02/}).count(),0);
+ await sel(1).selectOption('Primaria');
+ await chart.getByText('No hay indicadores de materia disponibles con estos filtros.').waitFor();
+ assert.equal(await chart.getByRole('meter').count(),0);
+ await sel(1).selectOption('ESO');
+ await bar.waitFor();
+ assert.equal(await bar.getAttribute('aria-valuetext'),'80.0 %');
  await nav('Evaluación individual y comparativas');await root.getByText('Favorabilidad: 80.0 % · Media: 3.60 / 4 · n=10',{exact:true}).waitFor();await root.getByText('Comparativa: evidencia insuficiente',{exact:true}).first().waitFor();await sel(1).selectOption('target');await root.getByText('Referencia: 80.0 % · Diferencia: 0.0 pp',{exact:true}).waitFor();await root.locator('input[type=number]').fill('90');await root.locator('input[type=number]').press('Tab');await root.getByText('Referencia: 90.0 % · Diferencia: -10.0 pp',{exact:true}).waitFor();await root.getByText('Cobertura atribuida: 100.0 %',{exact:true}).waitFor();await root.getByText('Fortaleza percibida',{exact:true}).waitFor();await root.getByText('Desviación del objetivo',{exact:true}).waitFor();
  await nav('La voz del alumnado');
  await root.getByLabel('Ámbito').selectOption('subject');

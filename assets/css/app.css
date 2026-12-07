@@ -196,6 +196,49 @@ progress { accent-color: var(--gse-purple); max-width: 100%; }
 }
 .import-setup p { margin: 0; }
 
+.favorability-chart {
+  --indicator-label: 16rem;
+  --indicator-track: minmax(0, 1fr);
+  --indicator-value: 4.25rem;
+  --indicator-gap: .75rem;
+}
+.favorability-chart ul { display: grid; gap: .55rem; margin: .45rem 0 0; padding: 0; list-style: none; }
+.favorability-chart li {
+  display: grid;
+  grid-template-columns: var(--indicator-label) var(--indicator-track) var(--indicator-value);
+  align-items: center;
+  gap: var(--indicator-gap);
+}
+.favorability-chart li > :last-child { text-align: end; font: .82rem var(--number); }
+.favorability-chart li > :first-child { overflow-wrap: anywhere; font-size: .9rem; }
+.favorability-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-inline: calc(16rem + var(--indicator-gap)) calc(var(--indicator-value) + var(--indicator-gap));
+  color: var(--muted);
+  font-size: .75rem;
+}
+.favorability-chart meter {
+  display: block;
+  width: 100%;
+  height: .75rem;
+  appearance: none;
+  border: 0;
+  background: var(--gse-mist);
+  border-radius: .4rem;
+  overflow: hidden;
+}
+.favorability-chart meter::-webkit-meter-bar { background: var(--gse-mist); border: 0; border-radius: .4rem; }
+.favorability-chart meter::-webkit-meter-optimum-value { background: var(--gse-purple); }
+.favorability-chart meter::-moz-meter-bar { background: var(--gse-purple); }
+.favorability-chart p { margin-bottom: 0; color: var(--muted); font-size: .9rem; }
+
+@media (max-width: 900px) {
+  .favorability-chart .favorability-axis { margin-inline: 0; }
+  .favorability-chart li { grid-template-columns: var(--indicator-track) var(--indicator-value); gap: .25rem var(--indicator-gap); }
+  .favorability-chart li > :first-child { grid-column: 1 / -1; }
+}
+
 @media (max-width: 760px) {
   body { display: block; }
   .sidebar { position: static; max-height: none; padding: .6rem 1rem; border-inline-end: 0; border-bottom: 1px solid var(--line); }
