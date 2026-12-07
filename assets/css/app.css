@@ -286,6 +286,10 @@ progress { accent-color: var(--gse-purple); max-width: 100%; }
 .subject-distribution meter::-webkit-meter-optimum-value { background: var(--answer-color); }
 .subject-distribution meter::-moz-meter-bar { background: var(--answer-color); }
 
+.forms-comment-list { list-style: none; padding: 0; display: grid; gap: .6rem; }
+.forms-comment-list li { padding: .65rem .85rem; border: 1px solid var(--line); border-radius: .5rem; }
+.forms-comment-list p { white-space: pre-wrap; overflow-wrap: anywhere; margin: .25rem 0 .45rem; }
+
 .sidebar[hidden] { display: none; }
 body.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
 .sidebar-hidden main { max-width: none; }

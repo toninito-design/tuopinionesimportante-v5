@@ -1,3 +1,4 @@
+import {collectFormsComments} from '../core/forms-comments.js';
 import {campaignCode} from '../core/configuration.js';
 import {userMessage} from './user-message.js';
 import {prepareLocalForms} from '../core/forms-local.js';
@@ -89,5 +90,6 @@ export function renderImports(root,openCampaigns){
   const retained=r=>keep.has(r.respondentId);
   return {...updated,records:updated.records.filter(retained),submissions:updated.submissions.filter(retained),answerStates:updated.answerStates.filter(retained)};
  }:null;
- const summary=testStore.commit({rebuild,id:'DEMO-'+crypto.randomUUID().toUpperCase(),campaign:selectedCampaign,records:review.preview().records,issues:result.issues,source,review:review.preview().review,submissions:review.preview().submissions,answerStates:review.preview().answerStates});out.append(el('p','Lote temporal: '+summary.records+' registros'));save.disabled=true;refresh();}catch(e){out.append(el('p',userMessage(e)));}};}catch(e){if(token===revision)out.append(el('p','No se ha completado la prevalidación: '+userMessage(e)));}finally{b.disabled=false;}};
+ const comments=localForms?collectFormsComments(headers,rows,approved.submissions):[];
+ const summary=testStore.commit({comments,rebuild,id:'DEMO-'+crypto.randomUUID().toUpperCase(),campaign:selectedCampaign,records:review.preview().records,issues:result.issues,source,review:review.preview().review,submissions:review.preview().submissions,answerStates:review.preview().answerStates});out.append(el('p','Lote temporal: '+summary.records+' registros'));if(comments.length)out.append(el('p',comments.length+' aportaciones disponibles en La voz del alumnado.'));save.disabled=true;refresh();}catch(e){out.append(el('p',userMessage(e)));}};}catch(e){if(token===revision)out.append(el('p','No se ha completado la prevalidación: '+userMessage(e)));}finally{b.disabled=false;}};
 }

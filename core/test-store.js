@@ -1,3 +1,5 @@
+import {voiceQuestions} from './forms-comments.js';
+import {taxonomy} from '../config/voice-taxonomy.js';
 import {groupIdentities,subjects} from './configuration.js';
 import {reviewVoiceLabels, voiceIdentity} from './voice-review.js';
 import {d} from './dictionary.js';
@@ -16,7 +18,7 @@ export function createTestStore(){
   for(const [key,label] of qualitative){
    if(removed.has(voiceIdentity(label)))qualitative.delete(key);
   }
-  b.records=[];b.submissions=[];b.answerStates=[];b.rebuild=null;
+  b.records=[];b.submissions=[];b.answerStates=[];b.comments=[];b.rebuild=null;
   b.summary.status='annulled';b.summary.annulledAt=new Date().toISOString();
   return structuredClone(b.summary);
  }
@@ -48,7 +50,7 @@ export function createTestStore(){
   qualitative.set(key,{...pending,reviewed:true});
  }
 
- function commit({id,campaign,records,issues,source=null,review=[],submissions=null,answerStates=[],rebuild=null}){
+ function commit({id,campaign,records,issues,source=null,review=[],submissions=null,answerStates=[],rebuild=null,comments=[]}){
   if(!/^DEMO-[A-Z0-9-]+$/.test(id)||!/^DEMO-[A-Z0-9-]+$/.test(campaign)||batches.has(id))throw Error('Lote TEST inválido o duplicado');
   if(!Array.isArray(records)||!Array.isArray(issues))throw Error('Lote inválido');
   if(records.some(r=>r.mode!=='TEST'||r.campaign!==campaign||!/^DEMO-[0-9]+$/.test(r.respondentId)||!['subject','course_group'].includes(r.scope)||!Number.isInteger(r.value)||r.value<1||r.value>4||(r.scope==='subject'?!(source?.localForms===true&&r.teacher===null)&&!/^DEMO-T[0-9]+$/.test(r.teacher):r.teacher!=null||r.level!=null)))throw Error('Registro no permitido');
@@ -66,7 +68,21 @@ export function createTestStore(){
   const prior=new Set(existing.map(key));
   if(safeSub.some(r=>prior.has(key(r)))||safe.some(r=>prior.has(key(r))))throw Error('Participante ya importado en otro lote');
   const summary={id,campaign,records:safe.length,participants:new Set(safe.map(key)).size,submitted:new Set(safeSub.map(key)).size,issues:issues.length,mode:'TEST',status:'active',createdAt:new Date().toISOString(),source:source?{hash:source.hash,course:source.course,sheet:source.sheet,...(source.localForms===true?{localForms:true}:{})}:null,review:review.map(r=>({row:r.row,reason:r.reason,code:r.code,action:r.action})),assignments:[...new Map(safe.filter(r=>r.scope==='subject'&&r.teacher!==null).map(r=>{const a={course:r.course,group:r.group,subjectCode:r.code.slice(0,r.code.lastIndexOf('_')),level:r.level??null,teacher:r.teacher};return [JSON.stringify(a),a];})).values()]};
-  batches.set(id,{summary,rebuild,records:structuredClone(safe),submissions:structuredClone(safeSub),answerStates:structuredClone(safeStates)});
+  const safeComments=[],commentKeys=new Set();
+  for(const entry of comments){
+   const {campaign:entryCampaign,course,group,respondentId,code,text,theme=null}=entry;
+   const key=JSON.stringify([course,group,respondentId,code]);
+   if(!source?.localForms||entryCampaign!==campaign||!Object.hasOwn(voiceQuestions,code)||
+      !identities.has(JSON.stringify([campaign,course,respondentId]))||
+      identities.get(JSON.stringify([campaign,course,respondentId]))!==group||
+      commentKeys.has(key)||typeof text!=='string'||!text.trim()||
+      (theme!==null&&theme!=='Otros'&&!taxonomy.some(item=>item.theme===theme))){
+    throw Error('Aportación de Forms inválida');
+   }
+   commentKeys.add(key);
+   safeComments.push({id:id+'-'+safeComments.length,campaign,course,group,respondentId,code,text,theme});
+  }
+  batches.set(id,{summary,rebuild,comments:safeComments,records:structuredClone(safe),submissions:structuredClone(safeSub),answerStates:structuredClone(safeStates)});
   return structuredClone(summary);
  }
  function rematch(campaign,assignments){
@@ -77,7 +93,7 @@ export function createTestStore(){
     if(batch.summary.campaign!==campaign||batch.summary.status!=='active'||!batch.rebuild)continue;
     const updated=batch.rebuild(assignments);
     batches.delete(id);
-    commit({...updated,id,campaign,source:batch.summary.source,review:batch.summary.review,rebuild:batch.rebuild});
+    commit({...updated,id,campaign,comments:batch.comments,source:batch.summary.source,review:batch.summary.review,rebuild:batch.rebuild});
     batches.get(id).summary.createdAt=batch.summary.createdAt;
     count++;
    }
@@ -88,6 +104,12 @@ export function createTestStore(){
    throw error;
   }
  }
- return {commit,rematch,annul,answerStates:()=>structuredClone(active().flatMap(b=>b.answerStates)),submissions:()=>structuredClone(submissions()),setCensus,roster:()=>structuredClone([...census.values()]),history:()=>Array.from(batches.values(),b=>structuredClone(b.summary)),addVoice:r=>importVoice([r]),importVoice,reviewVoice,voiceRecords:()=>structuredClone([...qualitative.values()]),records:()=>structuredClone(active().flatMap(b=>b.records)),list:()=>active().map(b=>structuredClone(b.summary)),clear:()=>{batches.clear();qualitative.clear();census.clear();}};
+ function classifyComment(id,theme){
+  if(theme!==null&&theme!=='Otros'&&!taxonomy.some(item=>item.theme===theme))throw Error('Tema no válido');
+  const comment=active().flatMap(batch=>batch.comments).find(entry=>entry.id===id);
+  if(!comment)throw Error('La aportación ya no está disponible');
+  comment.theme=theme;
+ }
+ return {commit,rematch,annul,classifyComment,formsComments:()=>active().flatMap(batch=>batch.comments).map(({id,campaign,course,code,text,theme})=>({id,campaign,course,code,text,theme})),answerStates:()=>structuredClone(active().flatMap(b=>b.answerStates)),submissions:()=>structuredClone(submissions()),setCensus,roster:()=>structuredClone([...census.values()]),history:()=>Array.from(batches.values(),b=>structuredClone(b.summary)),addVoice:r=>importVoice([r]),importVoice,reviewVoice,voiceRecords:()=>structuredClone([...qualitative.values()]),records:()=>structuredClone(active().flatMap(b=>b.records)),list:()=>active().map(b=>structuredClone(b.summary)),clear:()=>{batches.clear();qualitative.clear();census.clear();}};
 }
 export const testStore=createTestStore();

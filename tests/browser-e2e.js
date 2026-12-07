@@ -58,7 +58,7 @@ export async function runE2E(page){
  await btn('Aprobar etiqueta').click();
  await root.getByText('Explicaciones · 10 participantes',{exact:true}).waitFor();
  await root.getByText('PD01 · 80.0 % favorable · n=10',{exact:true}).waitFor();
- assert.ok(!(await root.locator('section').innerText()).includes('DEMO-0'));
+ assert.ok(!(await root.getByRole('region',{name:'Resultados de etiquetas'}).innerText()).includes('DEMO-0'));
  await root.getByLabel('Ámbito').selectOption('course_group');
  await root.getByText('Participantes con etiquetas revisadas: Protegido',{exact:true}).waitFor();
  assert.equal(await root.getByText('PD01',{exact:false}).count(),0);
@@ -109,13 +109,29 @@ export async function runE2E(page){
  await sel(0).selectOption('DEMO-E2E-NEXT');
  await sel(1).selectOption(course);
  const formsRows=lines.map((row,index)=>index?
-  [String(index),'Alumno ficticio '+index,...row.slice(1)]:['ID','Nombre',...row.slice(1)]);
+  [String(index),'Alumno ficticio '+index,...row.slice(1),index===1?'Me ayudan los ejemplos.':'',index===1?'Haría más actividades en equipo.':'']:
+  ['ID','Nombre',...row.slice(1),'[VA01]','[VA02]']);
  const formsCSV=formsRows.map(row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(';')).join('\n');
  await root.locator('input[type=file]').setInputFiles({name:'next.csv',mimeType:'text/csv',buffer:Buffer.from(formsCSV)});
  await btn('Prevalidar archivo').click();
  await root.getByText('Registros preparados: 60',{exact:true}).waitFor();
  await btn('Conservar lote en sesión').click();
  await root.getByText('Lote temporal: 60 registros',{exact:true}).waitFor();
+ await nav('La voz del alumnado');
+ const comments=root.getByRole('region',{name:'Respuestas abiertas de Forms'});
+ await comments.getByText('Me ayudan los ejemplos.',{exact:true}).waitFor();
+ await comments.getByRole('combobox',{name:'Ver aportaciones por'}).selectOption('stage');
+ await comments.getByRole('combobox',{name:'Etapa',exact:true}).selectOption('Primaria');
+ assert.equal(await comments.getByText('Me ayudan los ejemplos.',{exact:true}).count(),0);
+ await comments.getByRole('combobox',{name:'Etapa',exact:true}).selectOption('ESO');
+ await comments.getByRole('combobox',{name:'Ver aportaciones por'}).selectOption('course');
+ await comments.getByRole('combobox',{name:'Curso',exact:true}).selectOption(course);
+ await comments.getByRole('combobox',{name:'Pregunta',exact:true}).selectOption('VA01');
+ await comments.getByRole('combobox',{name:'Clasificar por tema'}).selectOption('Explicaciones');
+ await comments.getByRole('combobox',{name:'Tema',exact:true}).selectOption('Explicaciones');
+ await comments.getByText('Me ayudan los ejemplos.',{exact:true}).waitFor();
+ assert.equal(await comments.getByText('Haría más actividades en equipo.',{exact:true}).count(),0);
+ assert.ok(!(await comments.innerText()).includes('Alumno ficticio'));
  await nav('Resultados por materia');
  await root.getByLabel('Convocatoria').selectOption('DEMO-E2E-NEXT');
  await root.getByLabel('Etapa').selectOption('ESO');
@@ -174,6 +190,9 @@ export async function runE2E(page){
  await nav('Evaluación individual y comparativas');
  await root.locator('select').first().selectOption({label:['DEMO-E2E-NEXT','Docente ficticio B',course,id.GRUPO_REF,'ENG',id.ENG_NIVEL].join(' · ')});
  await root.getByText('Favorabilidad: 80.0 % · Media: 3.60 / 4 · n=10',{exact:true}).waitFor();
+ await nav('La voz del alumnado');
+ await comments.getByRole('combobox',{name:'Tema',exact:true}).selectOption('Explicaciones');
+ await comments.getByText('Me ayudan los ejemplos.',{exact:true}).waitFor();
  await nav('Metas y tendencias');
  await root.getByLabel('Ponderación de materia').selectOption('byParticipant');
  const trendRow=root.getByRole('row').filter({has:page.getByRole('cell',{name:'Explicaciones',exact:true})});
