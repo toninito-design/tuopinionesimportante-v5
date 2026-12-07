@@ -25,4 +25,6 @@ Los comandos muestran la revisión y el número de eventos de auditoría. Compru
 | Informe de control | Convocatoria, tipo de informe y resultado comparado |
 | Resultado | Aceptado, repetir o bloquear, con las incidencias observadas |
 
-El ensayo se hace exclusivamente en TEST. Dirección y el responsable de protección de datos deben validar la custodia, periodicidad, conservación y eliminación de copias antes de utilizar datos reales.
+## Custodia y conservación acordadas
+
+El cargo DOP custodia las copias. Se conservan durante un curso lectivo. La periodicidad, la ubicación de custodia y el procedimiento de eliminación se concretarán antes de utilizar datos reales. El ensayo y los comandos de este documento operan exclusivamente en TEST.
