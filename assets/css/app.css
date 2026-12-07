@@ -176,6 +176,26 @@ tr:nth-child(even) td { background: var(--canvas); }
 td, input[type="number"] { font-family: var(--number); font-size: .83rem; font-variant-numeric: tabular-nums; }
 progress { accent-color: var(--gse-purple); max-width: 100%; }
 
+.import-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .75rem 1rem;
+  margin-bottom: .85rem;
+}
+.import-fields label { min-width: 0; font-weight: 700; }
+#content .import-fields :is(input, select) { display: block; width: 100%; margin: .25rem 0 0; font-weight: 400; }
+.import-setup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding: .65rem 1rem;
+  border-radius: .6rem;
+  background: var(--gse-mist);
+}
+.import-setup p { margin: 0; }
+
 @media (max-width: 760px) {
   body { display: block; }
   .sidebar { position: static; max-height: none; padding: .6rem 1rem; border-inline-end: 0; border-bottom: 1px solid var(--line); }
