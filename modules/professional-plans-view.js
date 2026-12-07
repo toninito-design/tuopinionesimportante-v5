@@ -10,13 +10,13 @@ export function renderProfessionalPlans(root,input,f){
  function draw(){
  const d=drafts[Number(picker.value)];out.replaceChildren(el('h4',d.code),el('p',d.evidence),el('p','Cobertura: '+d.baseline.coverage.toFixed(1)+' %'),el('p','DPT: '+d.activities.map(a=>a.id).join(', ')),el('p','EvCoGSE: '+[...d.competencies,...d.responsibilities.map(x=>'Ev'+x)].join(', ')),el('p',d.activities.map(a=>a.limitations+' '+a.sources.join('; ')).join(' | ')));
  const controls={};
- function field(key,title,tag='input',type='text',value=''){const l=el('label',title+' '),n=el(tag);if(tag==='input')n.type=type;n.value=value;l.append(n);out.append(l);controls[key]=n;return n;}
+ function field(key,title,tag='input',type='text',value=''){const l=el('label',title+' '),n=el(tag);if(tag==='input')n.type=type;n.value=value;n.setAttribute('aria-label',title);l.append(n);out.append(l);controls[key]=n;return n;}
  const level=field('level','Nivel','select');for(const v of ['Consolidación','Desarrollo','Liderazgo'])level.append(el('option',v));level.value=d.suggestedLevel;
  field('objective','Objetivo','textarea');field('action','Actuación','textarea','text',d.action);field('successIndicator','Indicador de éxito','textarea');field('owner','Responsable TEST','input','text',f.teacher);field('dueDate','Fecha de cumplimiento','input','date');field('reviewDate','Fecha de revisión','input','date');
  const transfer=field('transferEvidence','Evidencia independiente de transferencia','textarea');const toggle=()=>{transfer.parentElement.hidden=level.value!=='Liderazgo';};level.onchange=toggle;toggle();
  const confirm=field('reviewConfirmed','Confirmo el contraste profesional','input','checkbox');
  const save=el('button','Revisar borrador'),status=el('p');status.setAttribute('role','status');out.append(save,status);
- const invalidate=()=>{status.textContent='Cambios pendientes de revisión';};out.addEventListener('input',invalidate);
+ const invalidate=()=>{status.textContent='Cambios pendientes de revisión';};out.oninput=invalidate;out.onchange=invalidate;
  save.onclick=()=>{try{const fields=Object.fromEntries(Object.entries(controls).map(([k,n])=>[k,k==='reviewConfirmed'?confirm.checked:n.value]));const reviewed=reviewProfessionalDraft(d,fields);status.textContent='Borrador revisado · '+reviewed.planLevel+' · revisión '+reviewed.reviewDate+' · No guardado';}catch(e){status.textContent=e.message;}};
  }
  picker.onchange=draw;draw();
