@@ -89,7 +89,7 @@ export function renderStaffResults(root,byTutorial){
   const groupRows=courseRows.filter(row=>!group.value||row.group===group.value);
   let rows=groupRows;
   if(byTutorial){
-   setOptions(dimension,questions.map(q=>[q.code,q.code+' · '+q.es]));
+   setOptions(dimension,[...questions.map(q=>[q.code,q.code+' · '+q.es]),['all','Todas']]);
   }else{
    const levels=[...new Set(groupRows.map(row=>row.level).filter(Boolean))].sort();
    setOptions(level,[['','Todos los niveles'],...levels.map(name=>[name,name])]);
@@ -115,7 +115,8 @@ export function renderStaffResults(root,byTutorial){
    out.append(el('p','No hay valoraciones con los filtros seleccionados.'));
    return;
   }
-  const codes=dimension.value==='all'?applicable.map(item=>item.Código):[dimension.value];
+  const availableCodes=byTutorial?questions.map(q=>q.code):applicable.map(item=>item.Código);
+  const codes=dimension.value==='all'?availableCodes:[dimension.value];
   const legend=el('ul');
   legend.className='staff-legend';
   answers.forEach((answer,i)=>{
@@ -134,7 +135,7 @@ export function renderStaffResults(root,byTutorial){
   const item=indicators.find(indicator=>indicator.Código===code);
   const heading=byTutorial?questions.find(q=>q.code===code).es:item.Pregunta;
   const section=el('section'),grid=el('div');
-  if(item&&!byTutorial)section.setAttribute('aria-label',item.Dimensión);
+  section.setAttribute('aria-label',byTutorial?code:item.Dimensión);
   grid.className='staff-chart-grid';
   section.append(el('h3',heading),grid);
   out.append(section);

@@ -142,6 +142,9 @@ export async function runE2E(page){
  await root.getByLabel('Convocatoria').selectOption('DEMO-E2E-NEXT');
  await root.getByLabel('Pregunta de tutoría').selectOption('TU03');
  await root.getByRole('img',{name:course+' · Grupo '+id.GRUPO_REF+' · Mucho · 80.0 %',exact:true}).waitFor();
+ await root.getByLabel('Pregunta de tutoría').selectOption({label:'Todas'});
+ assert.deepEqual(await root.locator('section[aria-label^="TU"]').evaluateAll(list=>list.map(node=>node.getAttribute('aria-label'))),['TU01','TU02','TU03','TU04','TU05']);
+ await root.getByRole('region',{name:'TU03',exact:true}).getByRole('img',{name:course+' · Grupo '+id.GRUPO_REF+' · Mucho · 80.0 %',exact:true}).waitFor();
  assert.equal(await root.getByLabel('Nivel lingüístico').count(),0);
  await nav('Resultados por materia');
  await root.getByLabel('Convocatoria').selectOption('DEMO-E2E-NEXT');
