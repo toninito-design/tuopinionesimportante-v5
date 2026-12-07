@@ -252,6 +252,17 @@ progress { accent-color: var(--gse-purple); max-width: 100%; }
   .favorability-chart li > :first-child { grid-column: 1 / -1; }
 }
 
+.dimension-chart { --indicator-label: 6rem; }
+.dimension-chart .favorability-axis { margin-inline-start: calc(var(--indicator-label) + var(--indicator-gap)); }
+.dimension-chart h4 { margin: .85rem 0 .25rem; }
+.dimension-chart .dimension-unavailable { grid-column: span 2; justify-self: start; color: var(--muted); }
+@media (max-width: 900px) {
+  .dimension-chart .favorability-axis { margin-inline-start: 0; }
+}
+@media print {
+  .dimension-chart { break-inside: avoid; }
+}
+
 .sidebar[hidden] { display: none; }
 body.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
 .sidebar-hidden main { max-width: none; }

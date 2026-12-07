@@ -6,6 +6,55 @@ import {d} from '../core/dictionary.js';
 import {testStore} from '../core/test-store.js';
 import {participation,heatmap} from '../core/analysis-demo.js';
 const el=(tag,t)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;return n};
+const displayFavorability=metric=>metric?metric.suppressed?'Protegido':metric.favorable.toFixed(1)+' %':'Sin datos';
+
+function renderDimensionChart(out,courses){
+ const panel=el('section'),heading=el('h3','Favorabilidad por dimensión');
+ heading.id='dimension-chart-title';
+ panel.className='favorability-chart dimension-chart';
+ panel.setAttribute('aria-labelledby',heading.id);
+ const label=el('label','Dimensión '),select=el('select'),chart=el('div');
+ const dimensions=courses[0].dimensions;
+ const defaultDimension=dimensions.find(({code})=>courses.some(({metricsByGroup})=>
+  [...metricsByGroup.values()].some(metrics=>metrics.get(code)?.suppressed===false)));
+ for(const {code,label:name} of dimensions)select.append(new Option(name,code));
+ select.value=defaultDimension?.code??dimensions[0].code;
+ label.append(select);
+ const axis=el('div');
+ axis.className='favorability-axis';
+ axis.setAttribute('aria-hidden','true');
+ for(const tick of [0,25,50,75,100])axis.append(el('span',tick+' %'));
+ panel.append(heading,label,axis,chart);
+ const draw=()=>{
+  chart.replaceChildren();
+  for(const {course,groups,metricsByGroup} of courses){
+   const list=el('ul');
+   list.setAttribute('aria-label',course);
+   for(const group of groups){
+    const row=el('li'),metric=metricsByGroup.get(group)?.get(select.value),value=displayFavorability(metric);
+    row.append(el('span','Grupo '+group));
+    if(metric&&!metric.suppressed){
+     const bar=el('meter');
+     bar.max=100;
+     bar.value=metric.favorable;
+     bar.setAttribute('aria-label',course+' · Grupo '+group);
+     bar.setAttribute('aria-valuetext',value);
+     row.append(bar,el('span',value));
+    }else{
+     const status=el('span',value);
+     status.className='dimension-unavailable';
+     row.append(status);
+    }
+    list.append(row);
+   }
+   chart.append(el('h4',course),list);
+  }
+ };
+ select.onchange=draw;
+ draw();
+ out.append(panel);
+}
+
 function renderGroupComparison(out,data){
  if(!data.length){
   out.append(el('p','Importa y conserva un lote de esta convocatoria para ver los resultados.'));
@@ -28,11 +77,15 @@ function renderGroupComparison(out,data){
  }
  legend.append(el('h4','Cómo leer la tabla'),terms);
  out.append(legend);
- for(const course of Object.keys(d.courses).filter(code=>byCourse.has(code))){
+ const courses=Object.keys(d.courses).filter(code=>byCourse.has(code)).map(course=>{
   const results=byCourse.get(course);
   const groups=[...new Set([...groupIdentities(course).map(g=>g.GRUPO_REF),...results.keys()])].sort();
   const dimensions=[...results.values()][0];
   const metricsByGroup=new Map([...results].map(([group,metrics])=>[group,new Map(metrics.map(m=>[m.code,m]))]));
+  return {course,groups,dimensions,metricsByGroup};
+ });
+ renderDimensionChart(out,courses);
+ for(const {course,groups,dimensions,metricsByGroup} of courses){
   const table=el('table');
   table.className='group-comparison';
   table.setAttribute('aria-label',course);
@@ -59,7 +112,7 @@ function renderGroupComparison(out,data){
    row.append(label);
    for(const group of groups){
     const metric=metricsByGroup.get(group)?.get(dimension.code);
-    const favorable=metric?metric.suppressed?'Protegido':metric.favorable.toFixed(1)+' %':'Sin datos';
+    const favorable=displayFavorability(metric);
     for(const value of [favorable,metric?.mean?.toFixed(2)??'—',metric?.n??'—']){
      row.insertCell().textContent=value;
     }

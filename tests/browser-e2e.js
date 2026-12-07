@@ -121,6 +121,17 @@ export async function runE2E(page){
  await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();
  await root.getByRole('heading',{name:'Cómo leer la tabla',exact:true}).waitFor();
  assert.equal(await root.locator('.analysis-legend dt').allTextContents().then(x=>x.join('|')),'Favorabilidad|Media / 4|Participantes');
+ const dimensionChart=root.getByRole('region',{name:'Favorabilidad por dimensión'});
+ const metricSelect=dimensionChart.getByLabel('Dimensión');
+ assert.equal(await metricSelect.inputValue(),'PD01');
+ const groupBar=dimensionChart.getByRole('meter',{name:/Grupo A/});
+ assert.equal(await groupBar.getAttribute('aria-valuetext'),'80.0 %');
+ await dimensionChart.getByText('Sin datos',{exact:true}).waitFor();
+ await metricSelect.selectOption('PD02');
+ assert.equal(await dimensionChart.getByRole('meter').count(),0);
+ await dimensionChart.getByText('Protegido',{exact:true}).waitFor();
+ await metricSelect.selectOption('PD01');
+ await groupBar.waitFor();
  const resultsTable=root.getByRole('table',{name:course,exact:true});
  const groupHeaders=await resultsTable.locator('thead th[scope=colgroup]').allTextContents();
  assert.deepEqual(groupHeaders,['Grupo A','Grupo B']);
