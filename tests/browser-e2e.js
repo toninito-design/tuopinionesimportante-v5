@@ -124,4 +124,14 @@ export async function runE2E(page){
  assert.ok(trendText.split(/\r?\n/).some(line=>line.endsWith(';"80";"80";"0"')));
  console.log('PASS: trend dashboard and CSV share the same weighting');
  console.log('PASS: interactive review and stale file protection');
+ const logo=page.getByRole('img',{name:'Grupo Sorolla Schools'});
+ assert.equal(await logo.evaluate(img=>img.complete&&img.naturalWidth===1181),true);
+ await page.setViewportSize({width:390,height:844});
+ const reportLink=page.locator('#nav').getByRole('button',{name:'Informes y copias',exact:true});
+ await reportLink.click();
+ assert.equal(await reportLink.getAttribute('aria-current'),'page');
+ assert.equal(await page.locator('#nav [aria-current]').count(),1);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+ assert.ok(await page.locator('#nav').evaluate(nav=>nav.scrollWidth>nav.clientWidth));
+ console.log('PASS: corporate logo, active navigation and mobile layout');
 }
