@@ -32,7 +32,7 @@ function select(root,title,options){
 }
 
 export function renderVoice(root){
- root.append(el('p','TEST · Aportaciones sintéticas codificadas mediante etiquetas. El panel reúne todos los cursos y grupos de la convocatoria para el ámbito seleccionado.'));
+ root.append(el('p','Aportaciones sintéticas codificadas mediante etiquetas. El panel reúne todos los cursos y grupos de la convocatoria para el ámbito seleccionado.'));
  const campaigns=[...new Set(testStore.list().map(batch=>batch.campaign))];
  const campaign=select(root,'Convocatoria',campaigns.map(value=>[value,value]));
  const scope=select(root,'Ámbito',scopes);
@@ -40,15 +40,15 @@ export function renderVoice(root){
  root.append(out);
 
  const editor=el('details');
- editor.append(el('summary','Importar y revisar etiquetas TEST'));
+ editor.append(el('summary','Importar y revisar etiquetas'));
  root.append(editor);
  const status=el('p');
  status.setAttribute('role','status');
- const file=field(editor,'Archivo JSON de etiquetas TEST',el('input'));
+ const file=field(editor,'Archivo JSON de etiquetas',el('input'));
  file.type='file';
  file.accept='.json,application/json';
- const prevalidate=el('button','Prevalidar etiquetas TEST');
- const save=el('button','Conservar etiquetas TEST');
+ const prevalidate=el('button','Prevalidar etiquetas');
+ const save=el('button','Conservar etiquetas');
  save.disabled=true;
  editor.append(prevalidate,save,el('p','El archivo debe ser un array de etiquetas estructuradas. Marca reviewed como false para revisar una etiqueta en esta pantalla.'),status);
  const person=select(editor,'Participante ficticio',[]);
@@ -81,7 +81,7 @@ export function renderVoice(root){
    status.textContent='Etiquetas estructuradas preparadas: '+staged.length;
    save.disabled=false;
   }catch{
-   if(version===readVersion)status.textContent='Archivo de etiquetas TEST inválido para esta convocatoria.';
+   if(version===readVersion)status.textContent='Archivo de etiquetas inválido para esta convocatoria.';
   }
  };
 
@@ -94,7 +94,7 @@ export function renderVoice(root){
    draw();
   }catch{
    resetImport();
-   status.textContent='Las etiquetas ya no corresponden a un lote TEST activo.';
+   status.textContent='Las etiquetas ya no corresponden a un lote activo.';
   }
  };
  add.onclick=()=>{
@@ -134,7 +134,7 @@ export function renderVoice(root){
 
  function draw(){
   if(!campaign.value){
-   out.replaceChildren(el('p','Importa primero un lote TEST.'));
+   out.replaceChildren(el('p','Importa primero un lote.'));
    return;
   }
   const labels=testStore.voiceRecords();

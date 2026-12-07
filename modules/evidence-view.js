@@ -1,4 +1,5 @@
-import {renderProfessionalPlans} from './professional-plans-view.js';
+import {userMessage} from './user-message.js';
+import {renderProfessionalPlans} from './professional-plans-view.js?v=etiquetas-1';
 import {evcogseEvidence} from '../core/evcogse-evidence.js';
 import {testStore} from '../core/test-store.js';
 import {tutorialIndex} from '../core/evidence.js';
@@ -9,7 +10,7 @@ import {templates} from '../core/action-proposals.js';
 const el=(tag,value)=>{const n=document.createElement(tag);if(value!=null)n.textContent=value;return n};
 function table(headers,rows){const t=el('table'),head=t.createTHead().insertRow();for(const h of headers)head.append(el('th',h));const body=t.createTBody();for(const row of rows){const tr=body.insertRow();for(const v of row)tr.append(el('td',v));}return t;}
 export function renderEvidence(root,section){
- root.append(el('p','Versión de revisión documental. Correspondencias provisionales; no constituye una evaluación oficial. Solo registros sintéticos TEST.'));
+ root.append(el('p','Correspondencias provisionales para revisión documental, sin calificación oficial.'));
  liveEvidence(root,section);
  if(section==='Planes de acción'){
   root.append(el('h3','Plantillas de actuación'));
@@ -36,7 +37,7 @@ export function renderEvidence(root,section){
 function liveEvidence(root,section){
  const rows=testStore.records(),tutorial=section==='Acción tutorial';
  const filters=[...new Map(rows.filter(r=>r.scope===(tutorial?'course_group':'subject')).map(r=>{const f={campaign:r.campaign,course:r.course,group:r.group,mode:'TEST',...(tutorial?{}:{teacher:r.teacher,subjectCode:r.code.slice(0,r.code.lastIndexOf('_')),level:r.level??null})};return [JSON.stringify(f),f]})).values()];
- root.append(el('h3','Evidencias importadas TEST'));
+ root.append(el('h3','Evidencias importadas'));
  if(!filters.length){root.append(el('p','Sin registros aplicables importados.'));return;}
  const select=el('select'),out=el('div');for(const [i,f] of filters.entries()){const o=el('option',[f.campaign,f.course,f.group,f.teacher,f.subjectCode,f.level].filter(Boolean).join(' · '));o.value=String(i);select.append(o);}root.append(select,out);
  function draw(){out.replaceChildren();const f=filters[Number(select.value)];try{
@@ -52,6 +53,6 @@ function liveEvidence(root,section){
  const activities=matrix.activities.filter(a=>a.role===role&&a.links.some(l=>l.scope===scope));
  const result=activities.map(a=>qualifiedDptEvidence({records:rows,states:testStore.answerStates(),submissions:testStore.submissions()},{...f,role,ref:a.ref,scope}));
  out.append(table(['Actividad DPT','Indicador','Favorabilidad','Evidencia','Cobertura','Interpretación','Límites y contraste'],result.flatMap(r=>r.evidence.metrics.filter(m=>m.applicable).map(m=>[r.evidence.id,m.code,m.favorable===null?'Protegido':m.favorable.toFixed(1)+' %',r.evidence.evidence,m.coverage?.coverage==null?'No confirmada':m.coverage.coverage.toFixed(1)+' %',m.assessment?.alerts.map(a=>a.label).join('; ')??'—',r.evidence.limitations+' '+r.evidence.complementarySources.join('; ')]))));
- }catch(e){out.append(el('p','Consulta no disponible: '+e.message));}}
+ }catch(e){out.append(el('p','Consulta no disponible: '+userMessage(e)));}}
  select.onchange=draw;draw();
 }
