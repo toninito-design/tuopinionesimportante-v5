@@ -1,3 +1,4 @@
+import {campaignCode} from '../core/configuration.js';
 import {userMessage} from './user-message.js';
 import {prepareLocalForms} from '../core/forms-local.js';
 import {createReview} from '../core/import-review.js';
@@ -18,7 +19,7 @@ export function renderImports(root,openCampaigns){
  root.append(el('p','Carga un Excel de Forms con códigos V5. Los archivos se procesan en esta pestaña y los lotes se pierden al recargar.'));
  const config=getConfiguration();
  const campaign=el('select');
- for(const c of config.campaigns)campaign.append(new Option(c.id,c.id));
+ for(const c of config.campaigns)campaign.append(new Option(campaignCode(c.id),c.id));
  if(!campaign.options.length)campaign.append(new Option('Sin convocatorias',''));
  const course=el('select');
  for(const c of Object.keys(d.courses))course.append(new Option(c,c));
@@ -58,7 +59,7 @@ export function renderImports(root,openCampaigns){
   batches.hidden=!entries.length;
   for(const x of entries){
    const line=el('div');
-   line.append(el('p',[x.id,x.campaign,x.source?.course,x.createdAt,x.status,x.participants+' participantes',x.records+' registros',x.issues+' incidencias'].filter(Boolean).join(' · ')));
+   line.append(el('p',[x.id,campaignCode(x.campaign),x.source?.course,x.createdAt,x.status,x.participants+' participantes',x.records+' registros',x.issues+' incidencias'].filter(Boolean).join(' · ')));
    const detail=el('details');
    detail.append(el('summary','Trazabilidad del lote'),el('pre',JSON.stringify({source:x.source,review:x.review,assignments:x.assignments,annulledAt:x.annulledAt},null,2)));
    line.append(detail);

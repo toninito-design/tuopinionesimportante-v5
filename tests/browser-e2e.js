@@ -136,6 +136,14 @@ export async function runE2E(page){
  assert.ok(trendText.split(/\r?\n/).some(line=>line.endsWith(';"80";"80";"0"')));
  console.log('PASS: trend dashboard and CSV share the same weighting');
  console.log('PASS: interactive review and stale file protection');
+ await nav('Convocatorias e incidencias');
+ await root.getByLabel('Código').fill('diciembre 2026-1');
+ await root.getByLabel('Curso académico').fill('2026/27');
+ await root.getByLabel('Descripción ficticia').fill('Recogida de diciembre');
+ await btn('Añadir').click();
+ await root.getByRole('cell',{name:'DICIEMBRE-2026',exact:true}).waitFor();
+ await nav('Centro de importaciones');
+ await sel(0).selectOption({label:'DICIEMBRE-2026'});
  const logo=page.getByRole('img',{name:'Grupo Sorolla Schools'});
  assert.equal(await logo.evaluate(img=>img.complete&&img.naturalWidth===1181),true);
  await page.setViewportSize({width:390,height:844});

@@ -1,3 +1,4 @@
+import {campaignCode} from '../core/configuration.js';
 import {teacherName} from './configuration-view.js';
 import {userMessage} from './user-message.js';
 import {pedagogicalAlerts} from '../core/pedagogical-alerts.js';
@@ -11,12 +12,12 @@ export function renderIndividual(root){
  const records=testStore.records().filter(r=>r.scope==='subject');
  const selections=individualTestContexts(records);
  if(!selections.length){root.append(el('p','Importa primero registros con asignación docente.'));return;}
- const selector=el('select');for(const [i,f] of selections.entries()){const o=el('option',[f.campaign,teacherName(f.teacher),f.course,f.group,f.subjectCode,f.level].filter(Boolean).join(' · '));o.value=String(i);selector.append(o);}root.append(selector);
+ const selector=el('select');for(const [i,f] of selections.entries()){const o=el('option',[campaignCode(f.campaign),teacherName(f.teacher),f.course,f.group,f.subjectCode,f.level].filter(Boolean).join(' · '));o.value=String(i);selector.append(o);}root.append(selector);
  const reference=el('select');for(const [v,t] of [['subject','Misma materia y nivel en otros grupos'],['history','Mismo docente y contexto en otra convocatoria'],['target','Objetivo pedagógico provisional']]){const o=el('option',t);o.value=v;reference.append(o);}
  const previous=el('select'),target=el('input');target.type='number';target.min='0';target.max='100';target.step='1';target.value='80';
  const label=el('label','Objetivo (%) ');label.append(target);const priorLabel=el('label','Convocatoria de referencia ');priorLabel.append(previous);
  const output=el('div');root.append(el('p','Referencia descriptiva'),reference,priorLabel,label,output);
- function updateControls(){const f=selections[Number(selector.value)];previous.replaceChildren();for(const c of [...new Set(records.filter(r=>r.campaign!==f.campaign&&r.teacher===f.teacher&&r.course===f.course&&r.group===f.group&&r.code.slice(0,r.code.lastIndexOf('_'))===f.subjectCode&&(r.level??null)===f.level).map(r=>r.campaign))])previous.append(el('option',c));priorLabel.hidden=reference.value!=='history';label.hidden=reference.value!=='target';}
+ function updateControls(){const f=selections[Number(selector.value)];previous.replaceChildren();for(const c of [...new Set(records.filter(r=>r.campaign!==f.campaign&&r.teacher===f.teacher&&r.course===f.course&&r.group===f.group&&r.code.slice(0,r.code.lastIndexOf('_'))===f.subjectCode&&(r.level??null)===f.level).map(r=>r.campaign))])previous.append(new Option(campaignCode(c),c));priorLabel.hidden=reference.value!=='history';label.hidden=reference.value!=='target';}
 
  function draw(){
   const filter=selections[Number(selector.value)];

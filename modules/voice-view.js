@@ -1,3 +1,4 @@
+import {campaignCode} from '../core/configuration.js';
 import {testStore} from '../core/test-store.js';
 import {reviewVoiceLabels} from '../core/voice-review.js';
 import {voiceEvidence} from '../core/voice-evidence.js';
@@ -34,7 +35,7 @@ function select(root,title,options){
 export function renderVoice(root){
  root.append(el('p','Aportaciones sintéticas codificadas mediante etiquetas. El panel reúne todos los cursos y grupos de la convocatoria para el ámbito seleccionado.'));
  const campaigns=[...new Set(testStore.list().map(batch=>batch.campaign))];
- const campaign=select(root,'Convocatoria',campaigns.map(value=>[value,value]));
+ const campaign=select(root,'Convocatoria',campaigns.map(value=>[value,campaignCode(value)]));
  const scope=select(root,'Ámbito',scopes);
  const out=el('section');
  root.append(out);

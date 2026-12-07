@@ -4,11 +4,15 @@ export function subjects(course){
  return [...new Set(d.mappings.filter(m=>m.Curso===course).map(m=>m['Código destino']).filter(c=>typeof c==='string'&&c.includes('_')&&Object.hasOwn(templates,c.split('_').at(-1))).map(c=>c.slice(0,c.lastIndexOf('_'))))].sort();
 }
 export function groupIdentities(course){return (d.courses[course]?.find(q=>q.code==='GRUPO')?.options??[]).map(v=>identity(course,v)).filter(Boolean);}
+const monthCode=/^(?:DEMO-)?((?:ENERO|FEBRERO|MARZO|ABRIL|MAYO|JUNIO|JULIO|AGOSTO|SEPTIEMBRE|OCTUBRE|NOVIEMBRE|DICIEMBRE)-[0-9]{4})(?:-[0-9]+)?$/;
+export const campaignCode=id=>monthCode.exec(id)?.[1]??id;
+
 export function addCampaign(state,c){
  const raw=String(c.id??'').trim();
  const slug=raw.normalize('NFD').replace(/\p{Diacritic}/gu,'').toUpperCase()
   .replace(/[^A-Z0-9-]+/g,'-').replace(/^-+|-+$/g,'');
- const id=/^DEMO-[A-Z0-9-]+$/.test(raw)?raw:slug.startsWith('DEMO-')?slug:'DEMO-'+slug;
+ const month=monthCode.exec(slug);
+ const id=month?'DEMO-'+month[1]:/^DEMO-[A-Z0-9-]+$/.test(raw)?raw:slug.startsWith('DEMO-')?slug:'DEMO-'+slug;
  if(!/[A-Z0-9]/.test(id.slice(5)))throw Error('Escribe un código para la convocatoria.');
  const year=String(c.year??'').trim().replace(/^(\d{4})\s*[-–/]\s*(?:20)?(\d{2})$/,'$1/$2');
  if(!/^\d{4}\/\d{2}$/.test(year))throw Error('Escribe el curso académico, por ejemplo 2026/27.');
