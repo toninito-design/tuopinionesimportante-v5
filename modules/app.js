@@ -4,7 +4,7 @@ import {renderVoice} from './voice-view.js';
 import {renderAnalysis} from './analysis-view.js';
 import {renderExecutive} from './executive-view.js';
 import {renderConfiguration} from './configuration-view.js';
-import {renderImports} from './import-view.js';
+import {renderImports} from './import-view.js?v=d5d8b90';
 import {renderIndividual} from './individual-view.js';
 import {renderEvidence} from './evidence-view.js';
 import {d} from '../core/dictionary.js';
