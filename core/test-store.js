@@ -1,15 +1,53 @@
 import {groupIdentities,subjects} from './configuration.js';
-import {themes} from './voice-demo.js';
+import {reviewVoiceLabels, voiceIdentity} from './voice-review.js';
 import {d} from './dictionary.js';
 // In-memory TEST repository. No production authorization or persistence.
 export function createTestStore(){
- const batches=new Map(), qualitative=[], census=new Map();
+ const batches=new Map(), qualitative=new Map(), census=new Map();
  function setCensus({campaign,course,group,expected}){if(!/^DEMO-[A-Z0-9-]+$/.test(campaign)||!groupIdentities(course).some(g=>g.GRUPO_REF===group)||!Number.isInteger(expected)||expected<1||expected>1000)throw Error('Censo TEST inválido');census.set(JSON.stringify([campaign,course,group]),{campaign,course,group,expected});}
 
  const active=()=>[...batches.values()].filter(b=>b.summary.status==='active');
- function annul(id){const b=batches.get(id);if(!b||b.summary.status!=='active')throw Error('Lote no activo');const keys=new Set(b.records.map(r=>JSON.stringify([r.campaign,r.course,r.group,r.respondentId])));for(let i=qualitative.length-1;i>=0;i--)if(keys.has(JSON.stringify([qualitative[i].campaign,qualitative[i].course,qualitative[i].group,qualitative[i].respondentId])))qualitative.splice(i,1);b.records=[];b.submissions=[];b.answerStates=[];b.summary.status='annulled';b.summary.annulledAt=new Date().toISOString();return structuredClone(b.summary);}
+ const submissions=()=>active().flatMap(b=>b.submissions);
 
- function addVoice(r){if(r.mode!=='TEST'||!/^DEMO-[0-9]+$/.test(r.respondentId)||!/^DEMO-[A-Z0-9-]+$/.test(r.campaign)||!d.courses[r.course]||!r.group||!['institutional','subject','course_group'].includes(r.scope)||!themes.includes(r.theme)||!['strength','improvement','suggestion'].includes(r.kind)||typeof r.reviewed!=='boolean'||typeof r.sensitive!=='boolean')throw Error('Etiqueta TEST inválida');if(!active().some(b=>b.records.some(x=>x.campaign===r.campaign&&x.course===r.course&&x.group===r.group&&x.respondentId===r.respondentId)))throw Error('Participante TEST no importado');qualitative.push(Object.fromEntries(['mode','respondentId','campaign','course','group','scope','theme','kind','reviewed','sensitive'].map(k=>[k,r[k]])));}
+ function annul(id){
+  const b=batches.get(id);
+  if(!b||b.summary.status!=='active')throw Error('Lote no activo');
+  const removed=new Set(b.submissions.map(voiceIdentity));
+  for(const [key,label] of qualitative){
+   if(removed.has(voiceIdentity(label)))qualitative.delete(key);
+  }
+  b.records=[];b.submissions=[];b.answerStates=[];
+  b.summary.status='annulled';b.summary.annulledAt=new Date().toISOString();
+  return structuredClone(b.summary);
+ }
+
+ function importVoice(rows){
+  const result=reviewVoiceLabels(rows,submissions());
+  for(const label of result.labels){
+   const key=JSON.stringify([voiceIdentity(label),label.scope,label.theme,label.kind]);
+   const previous=qualitative.get(key);
+   if(previous){
+    // Reimporting a label cannot release a pending or sensitive record.
+    label.reviewed=previous.reviewed&&label.reviewed;
+    label.sensitive=previous.sensitive||label.sensitive;
+   }
+   qualitative.set(key,label);
+  }
+  return {labels:result.labels.length,reviewRequired:result.labels.some(r=>!r.reviewed||r.sensitive)};
+ }
+
+ function reviewVoice(label){
+  const candidate=reviewVoiceLabels([label],submissions()).labels[0];
+  const key=JSON.stringify([voiceIdentity(candidate),candidate.scope,candidate.theme,candidate.kind]);
+  const pending=qualitative.get(key);
+  if(!pending||pending.sensitive||pending.reviewed)throw Error('Etiqueta no disponible para revisión');
+  if(!candidate.reviewed){
+   qualitative.delete(key);
+   return;
+  }
+  qualitative.set(key,{...pending,reviewed:true});
+ }
+
  function commit({id,campaign,records,issues,source=null,review=[],submissions=null,answerStates=[]}){
   if(!/^DEMO-[A-Z0-9-]+$/.test(id)||!/^DEMO-[A-Z0-9-]+$/.test(campaign)||batches.has(id))throw Error('Lote TEST inválido o duplicado');
   if(!Array.isArray(records)||!Array.isArray(issues))throw Error('Lote inválido');
@@ -31,6 +69,6 @@ export function createTestStore(){
   batches.set(id,{summary,records:structuredClone(safe),submissions:structuredClone(safeSub),answerStates:structuredClone(safeStates)});
   return structuredClone(summary);
  }
- return {commit,annul,answerStates:()=>structuredClone(active().flatMap(b=>b.answerStates)),submissions:()=>structuredClone(active().flatMap(b=>b.submissions)),setCensus,roster:()=>structuredClone([...census.values()]),history:()=>Array.from(batches.values(),b=>structuredClone(b.summary)),addVoice,voiceRecords:()=>structuredClone(qualitative),records:()=>structuredClone(active().flatMap(b=>b.records)),list:()=>active().map(b=>structuredClone(b.summary)),clear:()=>{batches.clear();qualitative.length=0;census.clear();}};
+ return {commit,annul,answerStates:()=>structuredClone(active().flatMap(b=>b.answerStates)),submissions:()=>structuredClone(submissions()),setCensus,roster:()=>structuredClone([...census.values()]),history:()=>Array.from(batches.values(),b=>structuredClone(b.summary)),addVoice:r=>importVoice([r]),importVoice,reviewVoice,voiceRecords:()=>structuredClone([...qualitative.values()]),records:()=>structuredClone(active().flatMap(b=>b.records)),list:()=>active().map(b=>structuredClone(b.summary)),clear:()=>{batches.clear();qualitative.clear();census.clear();}};
 }
 export const testStore=createTestStore();

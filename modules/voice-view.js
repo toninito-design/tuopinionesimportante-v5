@@ -1,20 +1,169 @@
 import {testStore} from '../core/test-store.js';
-import {voiceSummary,themes} from '../core/voice-demo.js';
-const el=(tag,t)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;return n};
-export function renderVoice(root){
- root.append(el('p','DEMOSTRACIÓN TEST: etiquetas temáticas TEST vinculadas a registros importados, sin comentarios originales ni análisis automático de texto.'));
- const campaign=el('select'),scope=el('select'),out=el('div');
- for(const v of [...new Set(testStore.list().map(x=>x.campaign))])campaign.append(el('option',v));
- for(const [v,t] of [['institutional','Centro'],['subject','Materia'],['course_group','Acción tutorial']]){const o=el('option',t);o.value=v;scope.append(o);}
- root.append(el('p','Convocatoria'),campaign,el('p','Ámbito'),scope,out);
- const person=el('select'),theme=el('select'),kind=el('select');for(const t of themes)theme.append(el('option',t));for(const k of ['strength','improvement','suggestion'])kind.append(el('option',k));const add=el('button','Añadir etiqueta sintética revisada');root.append(el('p','Codificación manual TEST (sin texto original)'),person,theme,kind,add);let people=[];function refresh(){people=[...new Map(testStore.records().filter(r=>r.campaign===campaign.value).map(r=>[JSON.stringify([r.course,r.group,r.respondentId]),r])).values()];person.replaceChildren();for(const [i,r] of people.entries()){const o=el('option',[r.course,r.group,r.respondentId].join(' · '));o.value=String(i);person.append(o);}add.disabled=!people.length;}add.onclick=()=>{const r=people[Number(person.value)];if(!r)return;testStore.addVoice({...r,scope:scope.value,theme:theme.value,kind:kind.value,reviewed:true,sensitive:false});draw();};
- function draw(){if(!campaign.value){out.replaceChildren(el('p','Importa primero un lote TEST.'));return;}const result=voiceSummary(testStore.voiceRecords(),{campaign:campaign.value,scope:scope.value});out.replaceChildren(el('p','Participantes con etiquetas revisadas: '+(result.n??'Protegido')));
- for(const [kind,title] of [['strength','Fortalezas percibidas'],['improvement','Necesidades de mejora'],['suggestion','Propuestas']]){
- out.append(el('h3',title));const visible=result.counts.filter(x=>x.kind===kind&&x.count!==null).sort((a,b)=>b.count-a.count);
- if(!visible.length)out.append(el('p','Sin temas publicables.'));
- for(const x of visible){const p=el('p',x.theme+' · '+x.count+' participantes');const bar=el('progress');bar.max=result.n;bar.value=x.count;out.append(p,bar);}
+import {reviewVoiceLabels} from '../core/voice-review.js';
+import {voiceEvidence} from '../core/voice-evidence.js';
+import {taxonomy,voiceKinds} from '../config/voice-taxonomy.js';
+
+const scopes=[['institutional','Centro'],['subject','Materia'],['course_group','Acción tutorial']];
+const kinds={
+ strength:'Fortalezas percibidas',improvement:'Necesidades de mejora',suggestion:'Propuestas'
+};
+
+function el(tag,text){
+ const node=document.createElement(tag);
+ if(text!=null)node.textContent=text;
+ return node;
+}
+
+function field(root,title,input){
+ const label=el('label',title+' ');
+ label.append(input);
+ root.append(label);
+ return input;
+}
+
+function select(root,title,options){
+ const input=el('select');
+ for(const [value,name] of options){
+  const option=el('option',name);
+  option.value=value;
+  input.append(option);
  }
- if(result.reviewRequired)out.append(el('p','Existen registros pendientes de revisión; no se muestran.'));
- out.append(el('p','Los temas pueden solaparse. Contrastar con otras evidencias antes de formular acuerdos. No se generan valoraciones nominales.'));}
- campaign.onchange=()=>{refresh();draw();};scope.onchange=draw;refresh();draw();
+ return field(root,title,input);
+}
+
+export function renderVoice(root){
+ root.append(el('p','TEST · Aportaciones sintéticas codificadas mediante etiquetas. El panel reúne todos los cursos y grupos de la convocatoria para el ámbito seleccionado.'));
+ const campaigns=[...new Set(testStore.list().map(batch=>batch.campaign))];
+ const campaign=select(root,'Convocatoria',campaigns.map(value=>[value,value]));
+ const scope=select(root,'Ámbito',scopes);
+ const out=el('section');
+ root.append(out);
+
+ const editor=el('details');
+ editor.append(el('summary','Importar y revisar etiquetas TEST'));
+ root.append(editor);
+ const status=el('p');
+ status.setAttribute('role','status');
+ const file=field(editor,'Archivo JSON de etiquetas TEST',el('input'));
+ file.type='file';
+ file.accept='.json,application/json';
+ const prevalidate=el('button','Prevalidar etiquetas TEST');
+ const save=el('button','Conservar etiquetas TEST');
+ save.disabled=true;
+ editor.append(prevalidate,save,el('p','El archivo debe ser un array de etiquetas estructuradas. Marca reviewed como false para revisar una etiqueta en esta pantalla.'),status);
+ const person=select(editor,'Participante ficticio',[]);
+ const theme=select(editor,'Tema',taxonomy.map(({theme})=>[theme,theme]));
+ const kind=select(editor,'Tipo de aportación',voiceKinds.map(value=>[value,kinds[value]]));
+ const add=el('button','Añadir etiqueta sintética revisada');
+ const pending=el('div');
+ editor.append(add,pending);
+
+ let staged,readVersion=0,people=[];
+ function resetImport(){
+  readVersion++;
+  staged=null;
+  save.disabled=true;
+  status.textContent='';
+ }
+
+ file.onchange=resetImport;
+ prevalidate.onclick=async()=>{
+  resetImport();
+  const version=readVersion;
+  const source=file.files[0];
+  const target=campaign.value;
+  try{
+   if(!source||source.size>5_000_000)throw Error();
+   const rows=JSON.parse(await source.text());
+   if(version!==readVersion)return;
+   if(!Array.isArray(rows)||!rows.length||rows.some(row=>row?.campaign!==target))throw Error();
+   staged=reviewVoiceLabels(rows,testStore.submissions()).labels;
+   status.textContent='Etiquetas estructuradas preparadas: '+staged.length;
+   save.disabled=false;
+  }catch{
+   if(version===readVersion)status.textContent='Archivo de etiquetas TEST inválido para esta convocatoria.';
+  }
+ };
+
+ save.onclick=()=>{
+  if(!staged)return;
+  try{
+   const result=testStore.importVoice(staged);
+   resetImport();
+   status.textContent='Etiquetas conservadas en sesión: '+result.labels;
+   draw();
+  }catch{
+   resetImport();
+   status.textContent='Las etiquetas ya no corresponden a un lote TEST activo.';
+  }
+ };
+ add.onclick=()=>{
+  const submission=people[Number(person.value)];
+  if(!submission)return;
+  testStore.addVoice({...submission,scope:scope.value,theme:theme.value,kind:kind.value,reviewed:true,sensitive:false});
+  draw();
+ };
+
+ function refreshPeople(){
+  people=testStore.submissions().filter(row=>row.campaign===campaign.value);
+  person.replaceChildren();
+  people.forEach((row,index)=>{
+   const option=el('option',[row.course,row.group,row.respondentId].join(' · '));
+   option.value=String(index);
+   person.append(option);
+  });
+  add.disabled=!people.length;
+  prevalidate.disabled=!people.length;
+ }
+
+ function drawPending(labels){
+  pending.replaceChildren();
+  for(const label of labels.filter(row=>row.campaign===campaign.value&&row.scope===scope.value&&!row.reviewed&&!row.sensitive)){
+   const row=el('p',[label.course,label.group,label.respondentId,label.theme,kinds[label.kind]].join(' · '));
+   for(const [reviewed,name] of [[true,'Aprobar etiqueta'],[false,'Excluir etiqueta']]){
+    const button=el('button',name);
+    button.onclick=()=>{
+     testStore.reviewVoice({...label,reviewed});
+     draw();
+    };
+    row.append(button);
+   }
+   pending.append(row);
+  }
+ }
+
+ function draw(){
+  if(!campaign.value){
+   out.replaceChildren(el('p','Importa primero un lote TEST.'));
+   return;
+  }
+  const labels=testStore.voiceRecords();
+  const result=voiceEvidence(labels,testStore.records(),{campaign:campaign.value,scope:scope.value});
+  out.replaceChildren(el('p','Participantes con etiquetas revisadas: '+(result.n??'Protegido')));
+  for(const [value,title] of Object.entries(kinds)){
+   out.append(el('h3',title));
+   const visible=result.themes.filter(row=>row.kind===value).sort((a,b)=>b.count-a.count);
+   if(!visible.length)out.append(el('p','Sin temas publicables.'));
+   for(const row of visible){
+    const text=row.theme+' · '+row.count+' participantes';
+    const bar=el('progress');
+    bar.setAttribute('aria-label',text);
+    bar.max=result.n;
+    bar.value=row.count;
+    out.append(el('p',text),bar);
+    for(const indicator of row.related){
+     const metric=indicator.favorable===null?'evidencia insuficiente':indicator.favorable.toFixed(1)+' % favorable · n='+indicator.participants;
+     out.append(el('p',indicator.code+' · '+metric));
+    }
+   }
+  }
+  if(result.reviewRequired)out.append(el('p','Hay aportaciones pendientes o retenidas.'));
+  out.append(el('p','Los temas pueden solaparse. Los indicadores vinculados corresponden a la misma convocatoria, pueden tener otra base de participantes y se muestran con el mismo peso por participante. Taxonomía '+result.taxonomyVersion+'.'));
+  drawPending(labels);
+ }
+
+ campaign.onchange=()=>{resetImport();file.value='';refreshPeople();draw();};
+ scope.onchange=draw;
+ refreshPeople();
+ draw();
 }
