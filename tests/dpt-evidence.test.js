@@ -81,3 +81,17 @@ assert.throws(()=>reviewProfessionalDraft(draft,{...fields,reviewConfirmed:false
 assert.throws(()=>reviewProfessionalDraft(draft,{...fields,level:'Liderazgo'}));
 assert.throws(()=>reviewProfessionalDraft(draft,{...fields,dueDate:'2027-02-30'}));
 assert.equal(reviewProfessionalDraft(draft,{...fields,level:'Liderazgo',transferEvidence:'DEMO registro independiente'}).officialGrade,null);
+
+const src=d.mappings.find(m=>m.Curso===ef.course&&m['Código destino']==='ENG_PD01')['Código Forms'];
+const qualifiedInput={...ei,states:er.map(r=>({...r,code:src,state:'valid',present:true,attribution:[{code:r.code,teacher:r.teacher,level:r.level,state:'valid'}]}))};
+const plans=professionalDrafts(qualifiedInput,ef);
+assert.equal(plans.length,1);
+assert.equal(plans[0].code,'ENG_PD01');
+assert.equal(plans[0].baseline.coverage,100);
+assert.equal(plans[0].baseline.n,10);
+assert.ok(plans[0].activities.length>1);
+assert.equal(new Set(plans[0].activities.map(a=>a.id)).size,plans[0].activities.length);
+assert.ok(plans[0].competencies.includes('E02.1'));
+assert.equal(plans[0].officialGrade,null);
+assert.deepEqual(professionalDrafts({...qualifiedInput,states:qualifiedInput.states.slice(1)},ef),[]);
+assert.equal(reviewProfessionalDraft(plans[0],fields).status,'reviewed_draft');
