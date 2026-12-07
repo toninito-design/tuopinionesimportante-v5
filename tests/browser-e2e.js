@@ -116,6 +116,13 @@ export async function runE2E(page){
  await root.getByText('Registros preparados: 60',{exact:true}).waitFor();
  await btn('Conservar lote en sesión').click();
  await root.getByText('Lote temporal: 60 registros',{exact:true}).waitFor();
+ await nav('Mapas de calor');
+ await sel(0).selectOption('DEMO-E2E-NEXT');
+ const heatTable=root.getByRole('table',{name:'Mapa de calor por indicador, curso y grupo'});
+ await heatTable.getByRole('columnheader',{name:course,exact:true}).waitFor();
+ assert.deepEqual(await heatTable.locator('thead tr').last().getByRole('columnheader').allTextContents(),['A','B']);
+ const heatRow=heatTable.getByRole('row').filter({has:page.getByRole('rowheader',{name:'PD01 · Explicaciones',exact:true})});
+ assert.deepEqual(await heatRow.getByRole('cell').allTextContents(),['80.0 %','Sin datos']);
  await nav('Resultados y dimensiones');
  await sel(0).selectOption('DEMO-E2E-NEXT');
  await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();

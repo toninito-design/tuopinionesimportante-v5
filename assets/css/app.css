@@ -269,6 +269,23 @@ body.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
 .page-tools { display: grid; justify-items: end; gap: .55rem; }
 #sidebar-toggle { background: var(--paper); color: var(--gse-purple); border-color: var(--gse-rose); }
 .analysis-table-scroll { max-width: 100%; overflow-x: auto; }
+.heatmap-table th, .heatmap-table td { text-align: center; white-space: nowrap; }
+.heatmap-table tbody th, .heatmap-table thead th[rowspan] {
+  position: sticky;
+  inset-inline-start: 0;
+  text-align: start;
+  z-index: 1;
+}
+.heatmap-table tbody th { background: var(--paper); }
+.heatmap-table tbody tr:nth-child(even) th { background: var(--canvas); }
+.heatmap-table td { min-width: 5.25rem; }
+.heatmap-legend { display: flex; flex-wrap: wrap; gap: .45rem; }
+.heatmap-legend span { padding: .2rem .55rem; border-radius: .35rem; font-size: .85rem; }
+.heatmap-table td.heatmap-high, .heatmap-high { background: #c5e8d4; }
+.heatmap-table td.heatmap-middle, .heatmap-middle { background: #f8e6ad; }
+.heatmap-table td.heatmap-low, .heatmap-low { background: #f3c3c3; }
+.heatmap-table td.heatmap-missing, .heatmap-missing { background: #e5e7eb; }
+
 .group-comparison { min-width: 51rem; }
 .group-comparison thead tr:first-child th[scope="colgroup"] { text-align: center; color: var(--gse-purple); border-inline-start: 1px solid var(--gse-rose); }
 .group-comparison thead tr:nth-child(2) th { font-size: .82rem; }
