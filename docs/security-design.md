@@ -6,4 +6,4 @@ Production requires authenticated server-side authorization scoped by school, ac
 
 Separate TEST and REAL storage and credentials. Use immutable assignment snapshots for published campaigns, transactional batch promotion, import fingerprints, conflict review and pseudonymous participant keys. Define retention, deletion, audit, backup and incident procedures with the data protection officer. Apply disclosure controls to intersecting filters and exports; minimum n=10 alone is insufficient. No production deployment until authorization, privacy and integration tests pass.
 
-Current implementation is volatile TEST memory only; it is not an authentication or production security boundary.
+The static demo uses volatile TEST memory. The separate [local TEST report service](phase-4.9.md) implements scoped authentication and SQLite persistence for synthetic reports and audit records. Production requirements above remain open.

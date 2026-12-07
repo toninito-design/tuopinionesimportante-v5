@@ -2,3 +2,5 @@
 Base de desarrollo 3.2, independiente del histórico. Configuración extraída del Excel maestro V5; no contiene respuestas ni nombres. Los módulos de configuración son JavaScript estático para permitir una CSP sin conexiones fetch. Ejecutar `npm test` con Node. Para visualizar, servir la carpeta por HTTP local o GitHub Pages; no abrir index.html mediante file:// (módulos ES).
 
 Implementado: catálogo de preguntas, correspondencias y reglas originales, identificación de grupos/niveles, normalización estricta de etiquetas, auditoría de cabeceras, estadística básica y esquema IndexedDB separado. Pendiente: ejecutar las condiciones curriculares y destinos, resolver alias de exportaciones TEST, importador XLSX, persistencia transaccional, matriz DPT/EvCoGSE, módulos analíticos y PDF, pruebas funcionales y publicación. No usar con datos reales todavía. Los módulos visibles pendientes son marcadores, no funcionalidades operativas.
+
+El [servicio local de informes con permisos TEST](docs/phase-4.9.md) incorpora inicio de sesión, consulta, descarga autorizada y persistencia SQLite para instantáneas y auditoría sintéticas. La demostración estática se ejecuta por separado.
