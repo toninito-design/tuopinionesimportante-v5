@@ -17,6 +17,12 @@ export async function runE2E(page){
  await nav('Participación');await sel(0).selectOption('DEMO-E2E');await sel(1).selectOption(course);await sel(2).selectOption(id.GRUPO_REF);await root.locator('input[type=number]').fill('20');await btn('Guardar censo').click();await root.getByText('50.0 %',{exact:true}).waitFor();
  await nav('Dashboard ejecutivo');await root.getByText('Acción tutorial: 80.0 %',{exact:true}).waitFor();await root.getByRole('heading',{name:'Práctica docente',exact:true}).waitFor();await sel(2).selectOption('byParticipant');await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();await sel(2).selectOption('byGroup');await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();
  const chart=root.getByRole('region',{name:'Favorabilidad por indicador'});
+ await chart.getByRole('heading',{name:'Cómo leer el gráfico'}).waitFor();
+ await chart.getByText('Cada grupo cuenta por igual, aunque tenga más valoraciones que otro.').waitFor();
+ await sel(2).selectOption('byParticipant');
+ await chart.getByText('Cada participante cuenta por igual, aunque haya valorado varias materias.').waitFor();
+ await sel(2).selectOption('byRating');
+ await chart.getByText('Cada valoración válida cuenta por igual.').waitFor();
  const bar=chart.getByRole('meter',{name:/^PD01/});
  assert.equal(await bar.getAttribute('aria-valuetext'),'80.0 %');
  assert.equal(await chart.getByRole('meter',{name:/^PD02/}).count(),0);
