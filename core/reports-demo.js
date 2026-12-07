@@ -2,7 +2,38 @@ import {executiveIndicators,stageMatches,stages} from './executive-indicators.js
 import {executiveTutorial,demoRows} from './executive-demo.js';
 import {participation,demoRoster} from './analysis-demo.js';
 import {trends} from './trends-demo.js';
-export function reportDemo({type,campaign='DEMO-2',stage='Todas',rows=demoRows(),roster=demoRoster(),previous='DEMO-1',submissions=rows,weight='byRating'}){
+import {individualPanel,individualTestContexts} from './individual-panel.js';
+import {attributedCoverage} from './attributed-coverage.js';
+
+function individualReport(rows,submissions,answerStates,campaign,selection){
+ if(!/^DEMO-[A-Z0-9-]+$/.test(campaign)||selection?.mode!=='TEST'||
+    [...rows,...submissions,...answerStates].some(r=>r.mode!=='TEST'||!/^DEMO-[0-9]+$/.test(r.respondentId))){
+  throw Error('Solo datos sintéticos TEST');
+ }
+ const context=individualTestContexts(rows).find(f=>f.campaign===campaign&&
+  Object.keys(f).every(key=>f[key]===selection[key]));
+ if(!context)throw Error('Selecciona una asignación docente TEST activa.');
+ const body=individualPanel(rows,context).map(({metric})=>{
+  const coverage=metric.suppressed?null:attributedCoverage(answerStates,submissions,rows,{...context,code:metric.code}).coverage;
+  return [metric.code,metric.suppressed?'Evidencia insuficiente':'Disponible',metric.favorable,metric.mean,metric.n,coverage];
+ });
+ const {teacher,course,group,subjectCode,level}=context;
+ return {
+  version:1,mode:'TEST',type:'individual',campaign,stage:null,
+  context:{teacher,course,group,subjectCode,level},
+  notice:'Datos sintéticos. Informe descriptivo por materia, sin calificación oficial EvCoGSE.',
+  headers:['Indicador','Disponibilidad','Favorabilidad %','Media / 4','Participantes','Cobertura atribuida %'],body
+ };
+}
+
+export function reportContextRows(report){
+ const context=report.context;
+ if(!context)return [];
+ return [['Docente ficticio',context.teacher],['Curso',context.course],['Grupo',context.group],
+  ['Materia',context.subjectCode],...(context.level?[['Nivel lingüístico',context.level]]:[])];
+}
+export function reportDemo({type,campaign='DEMO-2',stage='Todas',rows=demoRows(),roster=demoRoster(),previous='DEMO-1',submissions=rows,weight='byRating',selection,answerStates=[]}){
+ if(type==='individual')return individualReport(rows,submissions,answerStates,campaign,selection);
  if(!(type==='participation'?[...rows,...roster,...submissions]:rows).some(r=>r.campaign===campaign)||!stages.includes(stage))throw Error('Filtro TEST inválido');
  let headers,body;
  if(type==='executive'||type==='stage'){
@@ -22,5 +53,5 @@ export function reportDemo({type,campaign='DEMO-2',stage='Todas',rows=demoRows()
 export function reportCSV(r){
  if(r.mode!=='TEST')throw Error('Solo TEST');
  const cell=v=>{let s=v==null?'':String(v);if(typeof v==='string'&&/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
- return '\uFEFF'+[[r.notice],['Convocatoria',r.campaign],['Etapa',r.stage],...(r.previous?[['Convocatoria anterior',r.previous]]:[]),...(r.weight?[['Ponderación',r.weight]]:[]),r.headers,...r.body].map(row=>row.map(cell).join(';')).join('\r\n');
+ return '\uFEFF'+[[r.notice],['Convocatoria',r.campaign],...(r.stage?[['Etapa',r.stage]]:[]),...reportContextRows(r),...(r.previous?[['Convocatoria anterior',r.previous]]:[]),...(r.weight?[['Ponderación',r.weight]]:[]),r.headers,...r.body].map(row=>row.map(cell).join(';')).join('\r\n');
 }

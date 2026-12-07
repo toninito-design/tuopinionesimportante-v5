@@ -2,12 +2,12 @@ import {pedagogicalAlerts} from '../core/pedagogical-alerts.js';
 import {attributedCoverage} from '../core/attributed-coverage.js';
 import {comparePedagogy} from '../core/pedagogical-comparisons.js';
 import {testStore} from '../core/test-store.js';
-import {individualPanel} from '../core/individual-panel.js';
+import {individualPanel,individualTestContexts} from '../core/individual-panel.js';
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
 export function renderIndividual(root){
  root.append(el('p','REGISTROS IMPORTADOS TEST — no contiene resultados reales ni calificaciones profesionales.'));
  const records=testStore.records().filter(r=>r.scope==='subject');
- const selections=[...new Map(records.map(r=>{const f={campaign:r.campaign,teacher:r.teacher,course:r.course,group:r.group,subjectCode:r.code.slice(0,r.code.lastIndexOf('_')),level:r.level??null,mode:'TEST'};return [JSON.stringify(f),f]})).values()];
+ const selections=individualTestContexts(records);
  if(!selections.length){root.append(el('p','Importa primero registros TEST con asignación docente.'));return;}
  const selector=el('select');for(const [i,f] of selections.entries()){const o=el('option',[f.campaign,f.teacher,f.course,f.group,f.subjectCode,f.level].filter(Boolean).join(' · '));o.value=String(i);selector.append(o);}root.append(selector);
  const reference=el('select');for(const [v,t] of [['subject','Misma materia y nivel en otros grupos'],['history','Mismo docente y contexto en otra convocatoria'],['target','Objetivo pedagógico provisional']]){const o=el('option',t);o.value=v;reference.append(o);}

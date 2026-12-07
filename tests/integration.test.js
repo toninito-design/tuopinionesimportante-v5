@@ -58,5 +58,19 @@ const ix=review.issues.findIndex(r=>r.code===sourceCode&&r.reason==='invalid');a
 const af={...f,code:'ENG_PD01'};
 assert.equal(attributedCoverage(store.answerStates(),store.submissions(),store.records(),af).coverage,100);
 assert.equal(attributedCoverage([],store.submissions(),store.records(),af).coverage,null);
+const reportOptions={type:'individual',campaign:f.campaign,selection:{...f,level:f.level??null},
+ rows,submissions:store.submissions(),answerStates:store.answerStates()};
+const individual=reportDemo(reportOptions);
+assert.deepEqual(individual.body.find(row=>row[0]==='ENG_PD01'),['ENG_PD01','Disponible',80,3.6,10,100]);
+assert.ok(individual.body.every(row=>row[0].startsWith('ENG_')));
+assert.ok(!/respondentId|DEMO-0"/.test(reportCSV(individual)));
+const reduced=reportDemo({...reportOptions,rows:rows.filter(r=>r.respondentId!=='DEMO-0')});
+assert.deepEqual(reduced.body.find(row=>row[0]==='ENG_PD01'),['ENG_PD01','Evidencia insuficiente',null,null,null,null]);
+for(const selection of [{...f,teacher:'DEMO-T2'},{...f,level:'Z'},{...f,mode:'REAL'}]){
+ assert.throws(()=>reportDemo({...reportOptions,selection}));
+}
+assert.throws(()=>reportDemo({...reportOptions,rows:[...rows,{...rows[0],mode:'REAL'}]}));
 store.annul('DEMO-1-B1');assert.equal(store.answerStates().filter(r=>r.campaign===f.campaign).length,0);assert.equal(formsCoverage(store.answerStates(),store.submissions(),coverageFilter).status,'insufficient');
 console.log('OK: semantic import, coverage, review and annulment');
+
+assert.throws(()=>reportDemo({...reportOptions,rows:store.records()}));

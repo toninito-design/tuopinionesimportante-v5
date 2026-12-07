@@ -3,6 +3,17 @@ import {proposal} from './action-proposals.js';
 import matrix from '../config/dpt-activities.js';
 import ev from '../config/evidencias-dpt.js';
 import {d} from './dictionary.js';
+export function individualTestContexts(records){
+ const contexts=new Map();
+ for(const r of records){
+  if(r.scope!=='subject'||r.status!=='valid'||r.mode!=='TEST'||!/^DEMO-T[0-9]+$/.test(r.teacher))continue;
+  const filter={campaign:r.campaign,teacher:r.teacher,course:r.course,group:r.group,
+   subjectCode:r.code.slice(0,r.code.lastIndexOf('_')),level:r.level??null,mode:'TEST'};
+  contexts.set(JSON.stringify(filter),filter);
+ }
+ return [...contexts.values()];
+}
+
 export function individualPanel(records,filter){
  const {campaign,teacher,course,group,subjectCode,level}=filter;
  if(!campaign||!teacher||!course||!group||!subjectCode)throw Error('Selección incompleta');
