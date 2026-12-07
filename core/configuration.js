@@ -5,10 +5,18 @@ export function subjects(course){
 }
 export function groupIdentities(course){return (d.courses[course]?.find(q=>q.code==='GRUPO')?.options??[]).map(v=>identity(course,v)).filter(Boolean);}
 export function addCampaign(state,c){
- if(!/^DEMO-[A-Z0-9-]+$/.test(c.id)||!/^\d{4}\/\d{2}$/.test(c.year)||!c.label?.trim())throw Error('Convocatoria sintética inválida');
- if(Number(c.year.slice(0,4))+1!==2000+Number(c.year.slice(-2)))throw Error('Curso académico incoherente');
- if(state.campaigns.some(x=>x.id===c.id))throw Error('Convocatoria duplicada');
- return {...state,campaigns:[...state.campaigns,{id:c.id,year:c.year,label:c.label,mode:'TEST'}]};
+ const raw=String(c.id??'').trim();
+ const slug=raw.normalize('NFD').replace(/\p{Diacritic}/gu,'').toUpperCase()
+  .replace(/[^A-Z0-9-]+/g,'-').replace(/^-+|-+$/g,'');
+ const id=/^DEMO-[A-Z0-9-]+$/.test(raw)?raw:slug.startsWith('DEMO-')?slug:'DEMO-'+slug;
+ if(!/[A-Z0-9]/.test(id.slice(5)))throw Error('Escribe un código para la convocatoria.');
+ const year=String(c.year??'').trim().replace(/^(\d{4})\s*[-–/]\s*(?:20)?(\d{2})$/,'$1/$2');
+ if(!/^\d{4}\/\d{2}$/.test(year))throw Error('Escribe el curso académico, por ejemplo 2026/27.');
+ if((Number(year.slice(0,4))+1)%100!==Number(year.slice(-2)))throw Error('Los dos años del curso académico deben ser consecutivos.');
+ const label=c.label?.trim();
+ if(!label)throw Error('Escribe una descripción para la convocatoria.');
+ if(state.campaigns.some(x=>x.id===id))throw Error('Ya existe una convocatoria con ese código.');
+ return {...state,campaigns:[...state.campaigns,{id,year,label,mode:'TEST'}]};
 }
 export function addAssignment(state,a){
  if(!state.campaigns.some(c=>c.id===a.campaign)||!/^DEMO-T[0-9]+$/.test(a.teacher)||!subjects(a.course).includes(a.subjectCode))throw Error('Asignación inválida');
