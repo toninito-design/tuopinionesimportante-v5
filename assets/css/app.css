@@ -252,6 +252,19 @@ progress { accent-color: var(--gse-purple); max-width: 100%; }
   .favorability-chart li > :first-child { grid-column: 1 / -1; }
 }
 
+.sidebar[hidden] { display: none; }
+body.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
+.sidebar-hidden main { max-width: none; }
+.page-tools { display: grid; justify-items: end; gap: .55rem; }
+#sidebar-toggle { background: var(--paper); color: var(--gse-purple); border-color: var(--gse-rose); }
+.analysis-table-scroll { max-width: 100%; overflow-x: auto; }
+.group-comparison { min-width: 51rem; }
+.group-comparison thead tr:first-child th[scope="colgroup"] { text-align: center; color: var(--gse-purple); border-inline-start: 1px solid var(--gse-rose); }
+.group-comparison thead tr:nth-child(2) th { font-size: .82rem; }
+.group-comparison tbody th { background: var(--paper); }
+.group-comparison tbody tr:nth-child(even) th { background: var(--canvas); }
+.group-comparison tbody td:nth-child(3n+2), .group-comparison thead tr:nth-child(2) th:nth-child(3n+1) { border-inline-start: 1px solid var(--line); }
+
 @media (max-width: 760px) {
   .favorability-legend dl { grid-template-columns: 1fr; }
   .favorability-legend dd:not(:last-child) { margin-bottom: .35rem; }
@@ -268,7 +281,7 @@ progress { accent-color: var(--gse-purple); max-width: 100%; }
 
 @media print {
   body { display: block; background: white; }
-  .sidebar, #content button, #content select { display: none; }
+  .sidebar, #sidebar-toggle, #content button, #content select { display: none; }
   main, #content { padding: 0; border: 0; }
   #content { overflow: visible; }
   .page-header { padding: .6rem 0; border: 0; background: none; }

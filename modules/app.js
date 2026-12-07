@@ -15,6 +15,14 @@ const groups=[
  ['Exportación',['Informes y copias']]
 ];
 const content=document.querySelector('#content');function show(name){content.replaceChildren();const h=document.createElement('h2');h.id='module-title';h.textContent=name;content.append(h);if(['Profesorado','Convocatorias e incidencias'].includes(name)){renderConfiguration(content,name);return;}if(['Participación','Resultados y dimensiones','Mapas de calor'].includes(name)){renderAnalysis(content,name);return;}if(name==='La voz del alumnado'){renderVoice(content);return;}if(name==='Metas y tendencias'){renderTrends(content);return;}if(name==='Informes y copias'){renderReports(content);return;}if(name==='Dashboard ejecutivo'){renderExecutive(content);return;}if(name==='Centro de importaciones'){renderImports(content,()=>navButtons.get('Convocatorias e incidencias').click());return;}if(name==='Evaluación individual y comparativas'){renderIndividual(content);return;}if(['Evaluación competencial GSE','Acción tutorial','Planes de acción'].includes(name)){renderEvidence(content,name);return;}if(name!=='Diccionario V5'){const p=document.createElement('p');p.textContent='Módulo previsto. Pendiente de implementación y validación en su fase correspondiente.';content.append(p);return;}const p=document.createElement('p');p.textContent=`${Object.values(d.courses).flat().length} preguntas · ${d.mappings.length} correspondencias`;content.append(p);const table=document.createElement('table');for(const [c,qs] of Object.entries(d.courses)){const tr=table.insertRow();tr.insertCell().textContent=c;tr.insertCell().textContent=qs.length+' preguntas';}content.append(table);}
+const sidebar=document.querySelector('#app-sidebar');
+const sidebarToggle=document.querySelector('#sidebar-toggle');
+sidebarToggle.onclick=()=>{
+ sidebar.hidden=!sidebar.hidden;
+ document.body.classList.toggle('sidebar-hidden',sidebar.hidden);
+ sidebarToggle.setAttribute('aria-expanded',String(!sidebar.hidden));
+ sidebarToggle.textContent=sidebar.hidden?'Mostrar menú':'Ocultar menú';
+};
 const nav=document.querySelector('#nav');
 const navButtons=new Map();
 for(const [title,modules] of groups){

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body>
-  <aside class="sidebar">
+  <aside class="sidebar" id="app-sidebar">
     <div class="brand">
       <img src="assets/img/grupo-sorolla-schools.webp" alt="Grupo Sorolla Schools" width="1181" height="802">
     </div>
@@ -21,7 +21,10 @@
         <p class="school">Julio Verne School</p>
         <h1>Tu opinión es importante</h1>
       </div>
-      <p class="environment">V5 · Sesión local</p>
+      <div class="page-tools">
+        <p class="environment">V5 · Sesión local</p>
+        <button id="sidebar-toggle" type="button" aria-controls="app-sidebar" aria-expanded="true">Ocultar menú</button>
+      </div>
     </header>
     <section id="content" aria-labelledby="module-title"></section>
   </main>
