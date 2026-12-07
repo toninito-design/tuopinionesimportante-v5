@@ -151,6 +151,12 @@ export async function runE2E(page){
  const much=root.getByRole('meter',{name:course+' · Mucho',exact:true});
  assert.equal(await much.getAttribute('aria-valuetext'),'80.0 %');
  await root.getByRole('heading',{name:'ESO',exact:true}).waitFor();
+ await root.getByLabel('Dimensión').selectOption({label:'Todas'});
+ const explanations=root.getByRole('region',{name:'Explicaciones',exact:true});
+ const doubts=root.getByRole('region',{name:'Dudas',exact:true});
+ assert.equal(await explanations.getByRole('meter',{name:course+' · Mucho',exact:true}).getAttribute('aria-valuetext'),'80.0 %');
+ await doubts.getByText('Evidencia insuficiente',{exact:true}).first().waitFor();
+ assert.equal(await root.getByRole('heading',{name:'Primaria',exact:true}).count(),0);
  await root.getByLabel('Dimensión').selectOption('PD02');
  assert.equal(await much.count(),0);
  await nav('Mapas de calor');

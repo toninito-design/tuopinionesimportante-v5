@@ -63,6 +63,7 @@ export function renderSubjectResults(root){
  for(const name of stages)stage.append(new Option(name,name));
  root.append(filters,el('p','Distribución de valoraciones válidas de todos los grupos. Se necesitan al menos 10 participantes distintos para mostrar un resultado.'),out);
  const rows=testStore.records();
+ let availableDimensions=[];
  const allowedCourses=()=>Object.keys(d.courses).filter(course=>stageMatches(course,stage.value));
 
  function refreshSubjects(){
@@ -80,30 +81,50 @@ export function renderSubjectResults(root){
   const previous=dimension.value;
   const courses=allowedCourses(),prefix=subject.value+'_';
   const codes=new Set(d.mappings.filter(m=>courses.includes(m.Curso)&&m['Código destino'].startsWith(prefix)).map(m=>m['Código destino'].slice(prefix.length)));
-  const options=indicators.filter(item=>codes.has(item.Código));
-  dimension.replaceChildren(...options.map(item=>new Option(item.Dimensión,item.Código)));
-  if(options.some(item=>item.Código===previous))dimension.value=previous;
+  availableDimensions=indicators.filter(item=>codes.has(item.Código));
+  dimension.replaceChildren(...(availableDimensions.length?[
+   ...availableDimensions.map(item=>new Option(item.Dimensión,item.Código)),
+   new Option('Todas','all')
+  ]:[]));
+  if(availableDimensions.length&&(previous==='all'||availableDimensions.some(item=>item.Código===previous)))dimension.value=previous;
   draw();
  }
 
  function draw(){
   out.replaceChildren();
-  if(!subject.value||!dimension.value)return;
-  const filters={campaign:campaign.value,subjectCode:subject.value,code:dimension.value};
-  const destination=filters.subjectCode+'_'+filters.code;
-  const courses=allowedCourses().filter(course=>d.mappings.some(m=>m.Curso===course&&m['Código destino']===destination));
+  if(!subject.value||!dimension.value){
+   out.append(el('p','No hay dimensiones para los filtros seleccionados.'));
+   return;
+  }
   const selected=rows.filter(row=>stageMatches(row.course,stage.value));
-  out.append(card('Conjunto de la selección',subjectDistribution(selected,filters)));
+  const all=dimension.value==='all';
+  const dimensions=all?availableDimensions:availableDimensions.filter(item=>item.Código===dimension.value);
+  for(const item of dimensions){
+   const output=all?el('section'):out;
+   if(all){
+    output.setAttribute('aria-label',item.Dimensión);
+    output.append(el('h3',item.Dimensión));
+    out.append(output);
+   }
+   renderDimension(output,selected,item.Código,all);
+  }
+ }
+
+ function renderDimension(output,selected,code,all){
+  const filters={campaign:campaign.value,subjectCode:subject.value,code};
+  const destination=filters.subjectCode+'_'+code;
+  const courses=allowedCourses().filter(course=>d.mappings.some(m=>m.Curso===course&&m['Código destino']===destination));
+  output.append(card('Conjunto de la selección',subjectDistribution(selected,filters)));
   for(const name of stages.slice(1)){
    const stageCourses=courses.filter(course=>stageMatches(course,name));
    if(!stageCourses.length)continue;
-   const section=el('section'),grid=el('div');
+   const section=el(all?'div':'section'),grid=el('div');
    grid.className='subject-results-grid';
    for(const course of stageCourses){
     grid.append(card(course,subjectDistribution(selected,{...filters,course})));
    }
-   section.append(el('h3',name),grid);
-   out.append(section);
+   section.append(el(all?'h4':'h3',name),grid);
+   output.append(section);
   }
  }
  campaign.onchange=draw;
