@@ -101,7 +101,10 @@ export async function runE2E(page){
  await nav('Centro de importaciones');
  await sel(0).selectOption('DEMO-E2E-NEXT');
  await sel(1).selectOption(course);
- await root.locator('input[type=file]').setInputFiles({name:'next.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+ const formsRows=lines.map((row,index)=>index?
+  [String(index),'Alumno ficticio '+index,...row.slice(1)]:['ID','Nombre',...row.slice(1)]);
+ const formsCSV=formsRows.map(row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(';')).join('\n');
+ await root.locator('input[type=file]').setInputFiles({name:'next.csv',mimeType:'text/csv',buffer:Buffer.from(formsCSV)});
  await btn('Prevalidar archivo TEST').click();
  await root.getByText('Registros preparados: 60',{exact:true}).waitFor();
  await btn('Conservar lote TEST en sesión').click();
@@ -118,7 +121,10 @@ export async function runE2E(page){
  await root.getByLabel('Ponderación de materia').selectOption('byParticipant');
  const trendDownload=page.waitForEvent('download');
  await btn('Exportar CSV').click();
- const trendText=await readFile(await (await trendDownload).path(),'utf8');
+ const trendFile=await trendDownload;
+ assert.equal(trendFile.suggestedFilename(),'V5-LOCAL-trends.csv');
+ const trendText=await readFile(await trendFile.path(),'utf8');
+ assert.ok(!trendText.includes('Alumno ficticio'));
  assert.ok(trendText.includes('"Convocatoria anterior";"DEMO-E2E"'));
  assert.ok(trendText.includes('"Ponderación";"byParticipant"'));
  assert.ok(trendText.split(/\r?\n/).some(line=>line.endsWith(';"80";"80";"0"')));
