@@ -1,5 +1,6 @@
 // Synthetic qualitative coding only. No raw comments, NLP or production privacy guarantees.
-export const themes=['Explicaciones','Cooperativo','Pensamiento','Evaluación','Personalización','Convivencia','Tecnología','Organización','Escucha'];
+import {taxonomy} from '../config/voice-taxonomy.js';
+export const themes=Object.freeze(taxonomy.map(t=>t.theme));
 export function voiceSummary(rows,{campaign,scope,minDistinct=10}){
  if(!campaign||!['institutional','subject','course_group'].includes(scope)||!Number.isInteger(minDistinct)||minDistinct<10)throw Error('Filtro inválido');
  if(rows.some(r=>r.mode!=='TEST'||!/^DEMO-[0-9]+$/.test(r.respondentId)))throw Error('Solo TEST');
