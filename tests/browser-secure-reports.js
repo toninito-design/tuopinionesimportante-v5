@@ -16,13 +16,14 @@ export async function runSecureReports(page){
  const password=randomBytes(24).toString('base64url');
  const account={id:'DEMO-USER-1',role:'DOP',verifier:await makeTestVerifier(password),
   grants:[{type:'tutorial',campaign,stage:'ESO',download:true}]};
- const server=createTestHTTP({repository,config:{mode:'TEST',accounts:[account]}});
+ const server=createTestHTTP({repository,config:{mode:'TEST',allReportsCampaigns:[campaign],accounts:[account]}});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  try{
   await page.goto('http://127.0.0.1:'+server.address().port);
   await page.getByLabel('Cuenta ficticia').fill(account.id);
   await page.getByLabel('Credencial TEST').fill(password);
   await page.getByRole('button',{name:'Iniciar sesión'}).click();
+  await page.getByLabel('Permiso de consulta').selectOption({label:campaign+' · Todas · tutorial'});
   await page.getByRole('button',{name:'Consultar'}).click();
   await page.getByRole('cell',{name:'TU03',exact:true}).waitFor();
   const download=page.waitForEvent('download');

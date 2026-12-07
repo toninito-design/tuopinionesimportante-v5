@@ -20,15 +20,21 @@ export async function makeTestVerifier(password){
 
 export function loadTestAccounts(config){
  if(config?.mode!=='TEST'||!Array.isArray(config.accounts))throw Error('Configuración TEST inválida');
+ const campaigns=config.allReportsCampaigns;
+ if(campaigns!==undefined&&(!Array.isArray(campaigns)||campaigns.some(c=>typeof c!=='string'||!campaignPattern.test(c)))){
+  throw Error('Convocatorias de acceso general TEST inválidas');
+ }
+ const standardGrants=campaigns===undefined?null:[...new Set(campaigns)].flatMap(campaign=>
+  ['Todas',...stageNames].flatMap(stage=>reportTypes.map(type=>({campaign,stage,type,download:true}))));
  const accounts=new Map();
  for(const user of config.accounts){
   const {id,role,verifier,grants}=user;
   if(!demoAccount.test(id)||accounts.has(id)||!roles.includes(role)||!verifierPattern.test(verifier)||
-     !Array.isArray(grants)||grants.some(g=>!campaignPattern.test(g.campaign)||
-      !stageNames.includes(g.stage)||!reportTypes.includes(g.type)||typeof g.download!=='boolean')){
+     standardGrants===null&&(!Array.isArray(grants)||grants.some(g=>!campaignPattern.test(g.campaign)||
+      !stageNames.includes(g.stage)||!reportTypes.includes(g.type)||typeof g.download!=='boolean'))){
    throw Error('Cuenta o permiso TEST inválido');
   }
-  accounts.set(id,{id,role,verifier,grants:structuredClone(grants)});
+  accounts.set(id,{id,role,verifier,grants:structuredClone(standardGrants??grants)});
  }
  return accounts;
 }

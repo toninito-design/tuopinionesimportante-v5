@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {openTestRepository} from '../server/test-repository.js';
-import {makeTestVerifier} from '../server/test-access.js';
+import {allows,loadTestAccounts,makeTestVerifier,reportTypes,roles} from '../server/test-access.js';
 import {createTestHTTP} from '../server/test-http.js';
 import {groupIdentities} from '../core/configuration.js';
 
@@ -30,6 +30,15 @@ try{
  assert.equal(repo.read().rows.length,10);
  const password=randomBytes(24).toString('base64url');
  const verifier=await makeTestVerifier(password);
+ const shared=loadTestAccounts({mode:'TEST',allReportsCampaigns:[campaign,'DEMO-PREV'],accounts:
+  roles.map((role,i)=>({id:'DEMO-USER-'+i,role,verifier}))
+ });
+ for(const user of shared.values()){
+  for(const type of reportTypes){
+   assert.ok(allows(user,{type,campaign,stage:'Todas',previous:'DEMO-PREV'},true));
+   assert.ok(!allows(user,{type,campaign:'DEMO-OTHER',stage:'Todas',previous:'DEMO-PREV'},true));
+  }
+ }
  const grant={type:'tutorial',campaign,stage:'ESO',download:false};
  const accounts=[
   {id:'DEMO-USER-1',role:'CoordSECBAC',verifier,grants:[grant]},

@@ -9,7 +9,7 @@ const [command,path,input,revision]=process.argv.slice(2);
 if(command==='account'&&path&&roles.includes(input)){
  const password=randomBytes(24).toString('base64url');
  const account={id:'DEMO-USER-1',role:input,verifier:await makeTestVerifier(password),grants:[]};
- await writeFile(path,JSON.stringify({mode:'TEST',accounts:[account]},null,2),{flag:'wx',mode:0o600});
+ await writeFile(path,JSON.stringify({mode:'TEST',allReportsCampaigns:[],accounts:[account]},null,2),{flag:'wx',mode:0o600});
  console.log('Usuario TEST: '+account.id+'\nCredencial TEST: '+password);
 }else if(command==='load'&&path&&input&&/^[0-9]+$/.test(revision)){
  const snapshot=JSON.parse(await readFile(input,'utf8'));

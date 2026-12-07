@@ -18,11 +18,13 @@ node server/test-service.js load /ruta/privada/informes-test.sqlite /ruta/privad
 node server/test-service.js serve /ruta/privada/informes-test.sqlite /ruta/privada/cuentas-test.json
 ```
 
-El primer comando genera una credencial TEST y un archivo con una cuenta sin permisos. Añade a `grants` una entrada por contexto autorizado. Ejemplo para una convocatoria ficticia presente en la instantánea:
+El primer comando genera una credencial TEST y un archivo con una cuenta. Añade a `allReportsCampaigns` las convocatorias TEST que quieras habilitar. Todos los cargos con una cuenta configurada podrán consultar y descargar los seis tipos de informe de esas convocatorias, para todas las etapas juntas o por separado.
 
 ```json
-{"campaign":"DEMO-PILOTO","stage":"ESO","type":"tutorial","download":true}
+{"allReportsCampaigns":["DEMO-PILOTO"]}
 ```
+
+La política de acceso general se aplica a la configuración completa. Los archivos TEST anteriores que carezcan de `allReportsCampaigns` conservan sus permisos explícitos hasta que se añada ese campo.
 
 La instantánea usa `{"mode":"TEST","batches":[...],"roster":[...]}`. Cada lote lleva `id`, `campaign`, `records` y, cuando estén disponibles, `submissions` y `answerStates` con el esquema normalizado de V5. Usa la revisión indicada por el comando de carga para la sustitución siguiente. La URL local aparece al iniciar el servicio. Las pruebas generan sus propias cuentas, permisos y lotes sintéticos.
 
@@ -30,4 +32,4 @@ La instantánea usa `{"mode":"TEST","batches":[...],"roster":[...]}`. Cada lote 
 
 La V5 estática sigue siendo un banco de pruebas con datos sintéticos. Sus botones de exportación sirven a la demostración local. El flujo con permisos está en el servicio de informes y cubre los informes persistidos y su auditoría. Los planes, las metas, la voz del alumnado y la configuración editorial de la demo siguen en memoria.
 
-La matriz real de lectura y exportación por cargo, el tratamiento de la impresión, la identidad corporativa con cuentas nominativas, HTTPS, la gestión de bajas y la política de retención y copias requieren una decisión institucional antes de un piloto con datos reales. También queda pendiente probar el riesgo de inferencia al cruzar filtros de informes.
+La autorización de consulta y descarga es común a los nueve cargos. El tratamiento de la impresión, la identidad corporativa con cuentas nominativas, HTTPS, la gestión de bajas y la política de retención y copias requieren una decisión institucional antes de un piloto con datos reales. También queda pendiente probar el riesgo de inferencia al cruzar filtros de informes.
