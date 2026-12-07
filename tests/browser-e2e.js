@@ -213,6 +213,10 @@ export async function runE2E(page){
  await root.getByLabel('Materia').selectOption('ENG');
  await root.getByLabel('Dimensión').selectOption('PD01');
  await root.getByRole('img',{name:'Docente ficticio B · Mucho · 80.0 %',exact:true}).waitFor();
+ await root.getByLabel('Dimensión').selectOption({label:'Todas'});
+ await root.getByRole('region',{name:'Explicaciones',exact:true}).getByRole('img',{name:'Docente ficticio B · Mucho · 80.0 %',exact:true}).waitFor();
+ await root.getByRole('region',{name:'Dudas',exact:true}).getByText('No hay valoraciones de esta dimensión con los filtros seleccionados.').waitFor();
+
  await nav('La voz del alumnado');
  await comments.getByRole('combobox',{name:'Tema',exact:true}).selectOption('Explicaciones');
  await comments.getByText('Me ayudan los ejemplos.',{exact:true}).waitFor();

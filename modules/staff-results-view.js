@@ -77,6 +77,7 @@ export function renderStaffResults(root,byTutorial){
  setOptions(campaign,campaigns.map(id=>[id,campaignCode(id)]));
  setOptions(stage,stages.map(name=>[name,name]));
  root.append(filter,out);
+ let applicable=[];
 
  function refresh(){
   const source=all.filter(row=>row.campaign===campaign.value&&row.scope===(byTutorial?'course_group':'subject')&&stageMatches(row.course,stage.value));
@@ -96,8 +97,14 @@ export function renderStaffResults(root,byTutorial){
    const subjects=[...new Set(rows.map(row=>row.code.slice(0,row.code.lastIndexOf('_'))))];
    const options=subjects.map(code=>[code,curriculumNames.get(code)??code]).sort((a,b)=>a[1].localeCompare(b[1],'es'));
    setOptions(subject,options);
-   const applicable=indicators.filter(item=>rows.some(row=>row.code===subject.value+'_'+item.Código));
-   setOptions(dimension,applicable.map(item=>[item.Código,item.Dimensión]));
+   const prefix=subject.value+'_';
+   const scopeCourses=course.value?[course.value]:courses;
+   const mappedCodes=new Set(d.mappings.filter(m=>scopeCourses.includes(m.Curso)&&m['Código destino'].startsWith(prefix))
+    .map(m=>m['Código destino'].slice(prefix.length)));
+   applicable=indicators.filter(item=>mappedCodes.has(item.Código));
+   const dataCodes=new Set(rows.filter(row=>row.code.startsWith(prefix)).map(row=>row.code.slice(prefix.length)));
+   const ordered=[...applicable.filter(item=>dataCodes.has(item.Código)),...applicable.filter(item=>!dataCodes.has(item.Código))];
+   setOptions(dimension,[...ordered.map(item=>[item.Código,item.Dimensión]),...(ordered.length?[['all','Todas']]:[])]);
   }
   draw(rows);
  }
@@ -108,28 +115,38 @@ export function renderStaffResults(root,byTutorial){
    out.append(el('p','No hay valoraciones con los filtros seleccionados.'));
    return;
   }
-  const heading=byTutorial?questions.find(q=>q.code===dimension.value)?.es:
-   indicators.find(item=>item.Código===dimension.value)?.Pregunta;
-  const legend=el('ul'),grid=el('div');
+  const codes=dimension.value==='all'?applicable.map(item=>item.Código):[dimension.value];
+  const legend=el('ul');
   legend.className='staff-legend';
-  grid.className='staff-chart-grid';
   answers.forEach((answer,i)=>{
    const item=el('li',answer),swatch=el('span');
    swatch.className='staff-answer-'+i;
    item.prepend(swatch);
    legend.append(item);
   });
-  out.append(el('h3',heading),el('p','Porcentaje de respuestas válidas, de 0 a 100 %. Se necesitan al menos diez participantes por resultado.'),legend,
+  out.append(el('p','Porcentaje de respuestas válidas, de 0 a 100 %. Se necesitan al menos diez participantes por resultado.'),legend,
    el('p',byTutorial?'Resultados de las preguntas del bloque común de tutoría por curso y grupo.':
-    'Las respuestas sin asignación docente se muestran por curso y grupo.'),grid);
+    'Las respuestas sin asignación docente se muestran por curso y grupo.'));
+  for(const code of codes)renderDimension(rows,code);
+ }
+
+ function renderDimension(rows,code){
+  const item=indicators.find(indicator=>indicator.Código===code);
+  const heading=byTutorial?questions.find(q=>q.code===code).es:item.Pregunta;
+  const section=el('section'),grid=el('div');
+  if(item&&!byTutorial)section.setAttribute('aria-label',item.Dimensión);
+  grid.className='staff-chart-grid';
+  section.append(el('h3',heading),grid);
+  out.append(section);
   if(byTutorial){
    const contexts=new Map(rows.map(row=>[JSON.stringify([row.course,row.group]),row]));
    for(const {course,group} of contexts.values()){
-    const m=indicator(rows,{campaign:campaign.value,course,group,code:dimension.value,mode:'TEST',scope:'course_group'});
+    const m=indicator(rows,{campaign:campaign.value,course,group,code,mode:'TEST',scope:'course_group'});
     grid.append(resultCard(course+' · Grupo '+group,m.n?{counts:m.distribution,ratings:m.n,participants:m.n}:null));
    }
   }else{
-   const distributions=subjectDistributionsByTeacher(rows,{campaign:campaign.value,subjectCode:subject.value,code:dimension.value});
+   const distributions=subjectDistributionsByTeacher(rows,{campaign:campaign.value,subjectCode:subject.value,code});
+   if(!distributions.length)grid.append(el('p','No hay valoraciones de esta dimensión con los filtros seleccionados.'));
    for(const entry of distributions){
     const name=entry.teacher?teacherName(entry.teacher):entry.course+' · Grupo '+entry.group+' · Sin docente identificado';
     grid.append(resultCard(name,entry.result));
