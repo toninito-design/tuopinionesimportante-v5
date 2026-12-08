@@ -82,7 +82,7 @@ export async function runE2E(page){
  await root.getByText('Participantes con etiquetas revisadas: Protegido',{exact:true}).waitFor();
  assert.equal(await root.getByText('PD01',{exact:false}).count(),0);
  console.log('PASS: E2E structured voice import, review, suppression and triangulation');
- await nav('Planes de acción');await root.getByText('Cobertura: 100.0 %',{exact:true}).waitFor();await btn('Revisar borrador').click();await root.getByText('Revisión humana obligatoria',{exact:true}).waitFor();await root.getByLabel('Objetivo',{exact:true}).fill('DEMO objetivo');await root.getByLabel('Indicador de éxito',{exact:true}).fill('DEMO indicador');await root.getByLabel('Fecha de cumplimiento').fill('2027-01-20');await root.getByLabel('Fecha de revisión').fill('2027-01-30');await root.getByLabel('Confirmo el contraste profesional').check();await root.getByLabel('Nivel',{exact:true}).selectOption('Liderazgo');await btn('Revisar borrador').click();await root.getByText('Evidencia independiente obligatoria',{exact:true}).waitFor();await root.getByLabel('Evidencia independiente de transferencia').fill('DEMO formación');await btn('Revisar borrador').click();await root.getByText('Borrador revisado · Liderazgo · revisión 2027-01-30 · No guardado',{exact:true}).waitFor();
+ await nav('Planes de acción');await root.getByText('Borradores por materia y plantillas',{exact:true}).click();await root.getByText('Cobertura: 100.0 %',{exact:true}).waitFor();await btn('Revisar borrador').click();await root.getByText('Revisión humana obligatoria',{exact:true}).waitFor();await root.getByLabel('Objetivo',{exact:true}).fill('DEMO objetivo');await root.getByLabel('Indicador de éxito',{exact:true}).fill('DEMO indicador');await root.getByLabel('Fecha de cumplimiento').fill('2027-01-20');await root.getByLabel('Fecha de revisión').fill('2027-01-30');await root.getByLabel('Confirmo el contraste profesional').check();await root.getByLabel('Nivel',{exact:true}).selectOption('Liderazgo');await btn('Revisar borrador').click();await root.getByText('Evidencia independiente obligatoria',{exact:true}).waitFor();await root.getByLabel('Evidencia independiente de transferencia').fill('DEMO formación');await btn('Revisar borrador').click();await root.getByText('Borrador revisado · Liderazgo · revisión 2027-01-30 · No guardado',{exact:true}).waitFor();
  await nav('Informes y copias');await sel(0).selectOption('executive');await sel(1).selectOption('DEMO-E2E');await sel(4).selectOption('byParticipant');const executiveDownload=page.waitForEvent('download');await btn('Exportar CSV').click();const executiveText=await readFile(await (await executiveDownload).path(),'utf8');assert.ok(executiveText.includes('"Ponderación";"byParticipant"'));assert.ok(executiveText.split(/\r?\n/).some(line=>line.includes('"PD01"')&&line.endsWith('"80";"3.6";"10";"10"')),'CSV ejecutivo debe coincidir con dashboard');await sel(0).selectOption('participation');await sel(1).selectOption('DEMO-E2E');const download=page.waitForEvent('download');await btn('Exportar CSV').click();const exported=await download;assert.equal(exported.suggestedFilename(),'V5-LOCAL-participation.csv');const exportedText=await readFile(await exported.path(),'utf8');assert.ok(exportedText.includes(['2ESO',id.GRUPO_REF,20,10,10,50,'—'].map(v=>'"'+v+'"').join(';')),'CSV debe reflejar censo y participación');
  await sel(0).selectOption('individual');
  await root.getByLabel('Asignación docente').waitFor();
@@ -331,6 +331,11 @@ export async function runE2E(page){
  assert.match(interview,/Docente ficticio B/);
  assert.match(interview,/Meta 85 %/);
  assert.equal((interview.match(/80 % favorable/g)??[]).length,1);
+ await root.getByRole('button',{name:'Crear borrador para Explicaciones',exact:true}).first().click();
+ await root.getByRole('heading',{name:'Explicaciones',exact:true}).waitFor();
+ await root.getByText('80 % favorable · Meta 85 % · -5 pp · 10 participantes',{exact:true}).waitFor();
+ await btn('Guardar borrador').click();
+ await root.getByText('Borrador registrado.',{exact:true}).waitFor();
 
  await nav('Profesorado');
  await root.getByLabel('Convocatoria').selectOption('DEMO-E2E-NEXT');
@@ -359,6 +364,25 @@ export async function runE2E(page){
  assert.match(tutorialPdf,/Meta 84 %/);
  assert.match(tutorialPdf,/DPT 3.7/);
  assert.match(tutorialPdf,/EV03/);
+ await root.getByRole('button',{name:'Crear borrador para Escucha y confianza',exact:true}).click();
+ await root.getByRole('heading',{name:'Planes de acción',exact:true}).waitFor();
+ await root.getByText(/80 % favorable · 10 participantes · Meta 84 % · -4 pp/).waitFor();
+ await root.getByLabel('Tipo de plan',{exact:true}).selectOption('Desarrollo');
+ await root.getByLabel('Objetivo del acuerdo',{exact:true}).fill('Facilitar las peticiones de ayuda');
+ await root.getByLabel('Actuación acordada',{exact:true}).fill('Abrir un espacio semanal de escucha');
+ await root.getByLabel('Fecha prevista',{exact:true}).fill('2027-01-20');
+ await root.getByLabel('Fecha de revisión del acuerdo',{exact:true}).fill('2027-01-30');
+ await btn('Guardar acuerdo').click();
+ await root.getByText('Acuerdo registrado.',{exact:true}).waitFor();
+ await page.locator('#archive-status').getByText('Cambios guardados en este navegador').waitFor();
+ await page.reload();
+ await nav('Planes de acción');
+ const savedPlan=root.getByLabel('Planes guardados',{exact:true});
+ await savedPlan.selectOption({label:'Acuerdo · Docente ficticio B · Escucha y confianza · DEMO-E2E-NEXT'});
+ assert.equal(await root.getByLabel('Actuación acordada',{exact:true}).inputValue(),'Abrir un espacio semanal de escucha');
+ await root.getByLabel('Qué se observó en la revisión',{exact:true}).fill('Se revisó el registro de tutoría.');
+ await btn('Guardar acuerdo').click();
+ await root.getByText('Acuerdo y revisión registrados.',{exact:true}).waitFor();
  await nav('La voz del alumnado');
  await comments.getByRole('combobox',{name:'Tema',exact:true}).selectOption('Explicaciones');
  await comments.getByText('Me ayudan los ejemplos.',{exact:true}).waitFor();

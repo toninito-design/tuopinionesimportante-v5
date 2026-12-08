@@ -32,3 +32,5 @@ Las metas de favorabilidad del perfil EvCoGSE se editan por indicador, docente y
 **Descargar PDF**, dentro del perfil EvCoGSE, genera en el navegador un resumen A4 para la entrevista del docente seleccionado. Incluye hasta dos indicadores distintos por apartado, prioriza la cobertura confirmada y muestra la meta vigente, participantes y una frase de contraste. El documento se genera a partir del informe local.
 
 **Acción tutorial** reúne cuatro aspectos observables y sus referencias DPT en un informe por convocatoria, tutor, curso y grupo. Los resultados docentes solo se contrastan con valoraciones atribuidas a esa persona en ese mismo grupo. Las metas se guardan por tutoría y convocatoria y se incluyen con los resultados y la cobertura en el PDF para la entrevista.
+
+En **Evaluación competencial GSE** y **Acción tutorial** se puede iniciar un plan desde la evidencia. **Planes de acción** conserva borradores y acuerdos en el navegador, con punto de partida, objetivo, actuación, responsable, fechas, evidencia y notas de revisión. Liderazgo exige evidencia independiente de transferencia. Los borradores por materia siguen disponibles en una sección desplegable.

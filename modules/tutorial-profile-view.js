@@ -90,7 +90,7 @@ function resultChart(label,score,target){
  return chart;
 }
 
-export function renderTutorialProfile(root){
+export function renderTutorialProfile(root,openPlan){
  const configuration=getConfiguration(),tutors=configuration.tutors??[];
  const filters=el('div'),out=el('div');
  filters.className='subject-result-filters';
@@ -172,7 +172,14 @@ export function renderTutorialProfile(root){
      card.append(el('p',entry.reading));
      grid.append(card);
     }
-    section.append(el('h3',aspect.title),el('p',aspect.dpt),grid,el('p',aspect.prompt));
+    const create=el('button','Crear borrador de plan');
+    create.setAttribute('aria-label','Crear borrador para '+aspect.title);
+    create.onclick=()=>openPlan({kind:'tutoría',campaign:id,key:JSON.stringify([selection,aspect.title]),
+     person:name,context:courseGroup,title:aspect.title,data:aspect.findings[0].data,
+     reading:aspect.findings[0].reading,references:aspect.dpt,suggestedEvidence:aspect.prompt,
+     contrast:aspect.findings.slice(1).map(entry=>entry.title+' · '+entry.data+' · '+entry.reading)
+    });
+    section.append(el('h3',aspect.title),el('p',aspect.dpt),grid,el('p',aspect.prompt),create);
     return section;
    }));
   }

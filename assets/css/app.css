@@ -475,3 +475,12 @@ body.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
   box-shadow: 0 0 0 1px var(--paper);
 }
 .tutorial-chart-axis { display: flex; justify-content: space-between; margin-top: .35rem; font-size: .75rem; color: var(--muted); }
+
+.action-agreement-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .55rem 1rem;
+}
+.action-agreement-fields h4 { grid-column: 1 / -1; margin: 0; }
+#content .action-agreement-fields :is(input, select, textarea) { box-sizing: border-box; display: block; width: 100%; }
+#content .action-agreement-fields textarea { min-height: 4.5rem; resize: vertical; }

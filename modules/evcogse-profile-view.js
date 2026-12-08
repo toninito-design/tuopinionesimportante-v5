@@ -103,7 +103,7 @@ export function targetEditor(evidence,targets,save,description='Las metas empiez
  return details;
 }
 
-function reportSection(title,items,metric,targets){
+function reportSection(title,items,metric,targets,openPlan){
  const section=el('section');
  section.append(el('h3',title));
  for(const item of items){
@@ -115,7 +115,7 @@ function reportSection(title,items,metric,targets){
   if(item.codes.length){
    const wrap=el('div'),table=el('table'),head=table.createTHead().insertRow(),body=table.createTBody();
    wrap.className='analysis-table-scroll';
-   for(const name of ['Indicador del Forms','Favorabilidad','Media / 4','Participantes','Meta','Diferencia','Lectura de la meta','Cobertura por contexto']){
+   for(const name of ['Indicador del Forms','Favorabilidad','Media / 4','Participantes','Meta','Diferencia','Lectura de la meta','Cobertura por contexto','Plan']){
     const cell=el('th',name);
     cell.scope='col';
     head.append(cell);
@@ -142,6 +142,13 @@ function reportSection(title,items,metric,targets){
     row.insertCell().textContent=m.contexts
      ?m.confirmed+'/'+m.contexts+' confirmados · '+m.adequate+' con ≥80 %'
      :'—';
+    const action=row.insertCell();
+    if(m.result?.byParticipant){
+     const button=el('button','Crear borrador');
+     button.setAttribute('aria-label','Crear borrador para '+m.label);
+     button.onclick=()=>openPlan(m,target,assessment,item);
+     action.append(button);
+    }
    }
    wrap.append(table);
    card.append(wrap);
@@ -151,7 +158,7 @@ function reportSection(title,items,metric,targets){
  return section;
 }
 
-export function renderEvcogseProfile(root){
+export function renderEvcogseProfile(root,openPlan){
  const campaigns=getConfiguration().campaigns;
  const filters=el('div'),out=el('div');
  filters.className='subject-result-filters';
@@ -193,10 +200,19 @@ export function renderEvcogseProfile(root){
   const targetCampaign=campaign.value,targetTeacher=teacher.value;
   const targets={...getConfiguration().evcogseTargets?.[targetCampaign]?.[targetTeacher]};
   const report=el('div');
+  function fromIndicator(metric,target,assessment,item){
+   openPlan({kind:'docencia',campaign:targetCampaign,key:JSON.stringify([targetTeacher,metric.code]),
+    person:teacherName(targetTeacher),context:subjects.size+' materias · '+groups.size+' grupos con valoraciones',
+    title:metric.label,
+    data:percentage.format(metric.result.byParticipant.favorable)+' % favorable · Meta '+target+' % · '+assessment.difference+' · '+metric.result.participants+' participantes',
+    reading:assessment.status+' · '+metric.confirmed+' de '+metric.contexts+' contextos confirmados · '+metric.adequate+' con al menos 80 % de cobertura',
+    references:item.title+' · '+metric.code+' · '+item.note
+   });
+  }
   function drawReport(){
-   report.replaceChildren(reportSection('1. Competencias y comportamientos',competencyItems,measure,targets),
-    reportSection('2. Responsabilidades EvCoGSE',responsibilityItems,measure,targets),
-    reportSection('3. Actividades DPT',activityItems,measure,targets));
+   report.replaceChildren(reportSection('1. Competencias y comportamientos',competencyItems,measure,targets,fromIndicator),
+    reportSection('2. Responsabilidades EvCoGSE',responsibilityItems,measure,targets,fromIndicator),
+    reportSection('3. Actividades DPT',activityItems,measure,targets,fromIndicator));
   }
   const download=el('button','Descargar PDF');
   download.onclick=()=>downloadInterview({
