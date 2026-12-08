@@ -13,3 +13,10 @@ const teacherFilter={...f,subjectCode:codes[0].slice(0,-5),teacher:'DEMO-T1'};
 assert.deepEqual(subjectDistribution(assigned,teacherFilter)?.counts,[0,10,0,10]);
 assert.deepEqual(subjectDistribution(assigned,{...teacherFilter,group:'B'})?.counts,[0,10,0,0]);
 assert.deepEqual(subjectDistribution(assigned,{...teacherFilter,teacher:'DEMO-T2'})?.counts,[0,10,0,0]);
+
+const teacherProfile=[...rows,...extra.map(row=>({...row,value:2})),
+ ...rows.map((row,index)=>({...row,respondentId:'DEMO-'+(100+index),teacher:'DEMO-T2',value:4}))];
+const profile=aggregateIndicator(teacherProfile,{...f,teacher:'DEMO-T1'});
+assert.equal(profile.participants,30);
+assert.equal(profile.ratings,40);
+assert.ok(Math.abs(profile.byParticipant.favorable-100/6)<1e-9);

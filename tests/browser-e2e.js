@@ -302,6 +302,14 @@ export async function runE2E(page){
  const teacherExplanations=teacherOverview.getByRole('row').filter({hasText:'PD01'});
  assert.equal(await teacherExplanations.getByRole('img',{name:/Mucho: 80,0/}).count(),2);
  await teacherOverview.getByRole('rowheader',{name:/PD02/}).waitFor();
+ await nav('Evaluación competencial GSE');
+ await root.getByLabel('Convocatoria',{exact:true}).selectOption('DEMO-E2E-NEXT');
+ await root.getByLabel('Docente',{exact:true}).selectOption({label:'Docente ficticio B'});
+ await root.getByRole('heading',{name:'Docente ficticio B · Informe conjunto',exact:true}).waitFor();
+ assert.equal(await root.getByRole('combobox').count(),2);
+ assert.equal(await root.locator('.evcogse-evidence-card').count(),13);
+ const communication=root.getByRole('article').filter({has:page.getByRole('heading',{name:'E02.2 · Comunicación',exact:true})});
+ assert.match(await communication.getByRole('row').filter({hasText:'PD01'}).innerText(),/80\.0 %/);
  await nav('La voz del alumnado');
  await comments.getByRole('combobox',{name:'Tema',exact:true}).selectOption('Explicaciones');
  await comments.getByText('Me ayudan los ejemplos.',{exact:true}).waitFor();

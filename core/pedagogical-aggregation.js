@@ -46,8 +46,10 @@ export function subjectDistributionsByTeacher(rows,filters){
  return [...buckets.values()].map(({entries,...context})=>({...context,result:distribution(entries,minDistinct)}));
 }
 
-export function aggregateIndicator(rows,{campaign,code,course,group,minDistinct=10}){
- const values=indicatorValues(rows,{campaign,code,course,group,minDistinct}),people=new Map(),groups=new Map();
+export function aggregateIndicator(rows,{campaign,code,course,group,teacher,minDistinct=10}){
+ const entries=indicatorValues(rows,{campaign,code,course,group,minDistinct});
+ const values=teacher===undefined?entries:entries.filter(row=>row.teacher===teacher);
+ const people=new Map(),groups=new Map();
  for(const r of values){const p=JSON.stringify([r.course,r.respondentId]),g=JSON.stringify([r.course,r.group]);if(!people.has(p))people.set(p,[]);people.get(p).push(r.value);if(!groups.has(g))groups.set(g,{ids:new Set(),values:[]});groups.get(g).ids.add(p);groups.get(g).values.push(r.value);}
  const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
  const metric=a=>({favorable:100*a.filter(v=>v>=3).length/a.length,mean:mean(a)});
