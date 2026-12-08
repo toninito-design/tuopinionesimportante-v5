@@ -30,3 +30,5 @@ En **Evaluación competencial GSE**, el informe se filtra por convocatoria y doc
 Las metas de favorabilidad del perfil EvCoGSE se editan por indicador, docente y convocatoria. Se guardan en el navegador. La lectura de la meta requiere cobertura confirmada de al menos el 80 % en los contextos con valoraciones. La diferencia se puede consultar como dato descriptivo cuando la cobertura precisa contraste.
 
 **Descargar PDF**, dentro del perfil EvCoGSE, genera en el navegador un resumen A4 para la entrevista del docente seleccionado. Incluye hasta dos indicadores distintos por apartado, prioriza la cobertura confirmada y muestra la meta vigente, participantes y una frase de contraste. El documento se genera a partir del informe local.
+
+**Acción tutorial** reúne cuatro aspectos observables y sus referencias DPT en un informe por convocatoria, tutor, curso y grupo. Los resultados docentes solo se contrastan con valoraciones atribuidas a esa persona en ese mismo grupo. Las metas se guardan por tutoría y convocatoria y se incluyen con los resultados y la cobertura en el PDF para la entrevista.

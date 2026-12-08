@@ -65,10 +65,10 @@ function sourceMetrics(data,campaign,teacher,own){
  };
 }
 
-const defaultTarget=80;
+export const defaultTarget=80;
 const percentage=new Intl.NumberFormat('es-ES',{maximumFractionDigits:1});
 
-function comparison(metric,target){
+export function comparison(metric,target){
  const score=metric.result?.byParticipant?.favorable;
  if(score===undefined)return {difference:'—',status:'Sin resultado comparable'};
  const delta=Math.round(score*10)/10-target;
@@ -77,10 +77,10 @@ function comparison(metric,target){
  return {difference,status:delta>=0?'Meta alcanzada':'Por debajo de la meta'};
 }
 
-function targetEditor(evidence,targets,save){
+export function targetEditor(evidence,targets,save,description='Las metas empiezan en el 80 % y se guardan para este docente y convocatoria. Introduce un número entero entre 0 y 100.'){
  const details=el('details'),grid=el('div'),status=el('p');
  details.append(el('summary','Editar metas provisionales'),
-  el('p','Las metas empiezan en el 80 % y se guardan para este docente y convocatoria. Introduce un número entero entre 0 y 100.'),grid,status);
+  el('p',description),grid,status);
  grid.className='evcogse-target-grid';
  status.setAttribute('role','status');
  for(const {code,label} of evidence){

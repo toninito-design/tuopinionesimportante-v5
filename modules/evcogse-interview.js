@@ -58,7 +58,7 @@ function pdfString(text){
  }).join('')+')';
 }
 
-export function interviewPdf({teacher,campaign,subjects,groups,sections}){
+export function interviewPdf({teacher,campaign,subjects,groups,sections,title='Resumen para la entrevista docente',scope}){
  const context=document.createElement('canvas').getContext('2d');
  const lines=[];
  let y=794;
@@ -80,9 +80,9 @@ export function interviewPdf({teacher,campaign,subjects,groups,sections}){
   }
  }
  line('Julio Verne School · Tu opinión es importante V5',{size:10,color:'0.57 0.16 0.55',after:5});
- line('Resumen para la entrevista docente',{size:20,bold:true,after:5});
+ line(title,{size:20,bold:true,after:5});
  line(teacher+' · '+campaign,{size:12,bold:true});
- line(subjects+' materias · '+groups+' grupos con valoraciones',{after:8});
+ line(scope??(subjects+' materias · '+groups+' grupos con valoraciones'),{after:8});
  for(const section of sections){
   line(section.title,{size:13,bold:true,color:'0.57 0.16 0.55',after:3});
   if(!section.findings.length)line('Sin resultados adicionales que mostrar en este resumen.',{after:5});
@@ -122,7 +122,7 @@ export function downloadInterview(model){
  const url=URL.createObjectURL(interviewPdf(model));
  const link=document.createElement('a');
  link.href=url;
- link.download='Resumen_entrevista_'+model.campaign.replace(/[^\w-]/g,'_')+'.pdf';
+ link.download=(model.filenamePrefix??'Resumen_entrevista_')+model.campaign.replace(/[^\w-]/g,'_')+'.pdf';
  link.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }

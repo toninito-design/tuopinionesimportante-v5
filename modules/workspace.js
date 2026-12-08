@@ -16,6 +16,7 @@ export function removeConfigurations(ids){
   campaigns:configuration.campaigns.filter(row=>!selected.has(row.id)),
   assignments,
   tutors:(configuration.tutors??[]).filter(row=>!selected.has(row.campaign)),
+  tutorialTargets:Object.fromEntries(Object.entries(configuration.tutorialTargets??{}).filter(([campaign])=>!selected.has(campaign))),
   evcogseTargets:Object.fromEntries(Object.entries(configuration.evcogseTargets??{}).filter(([campaign])=>!selected.has(campaign))),
   teacherNames:Object.fromEntries(Object.entries(configuration.teacherNames??{}).filter(([code])=>codes.has(code)))
  });
