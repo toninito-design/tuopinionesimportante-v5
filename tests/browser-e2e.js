@@ -322,6 +322,16 @@ export async function runE2E(page){
  await root.getByLabel('Docente',{exact:true}).selectOption({label:'Docente ficticio B'});
  await root.getByText('Editar metas provisionales',{exact:true}).click();
  assert.equal(await root.getByLabel('Meta de Explicaciones',{exact:true}).inputValue(),'85');
+ const interviewDownload=page.waitForEvent('download');
+ await btn('Descargar PDF').click();
+ const interviewFile=await interviewDownload;
+ assert.equal(interviewFile.suggestedFilename(),'Resumen_entrevista_DEMO-E2E-NEXT.pdf');
+ const interview=await readFile(await interviewFile.path(),'utf8');
+ assert.match(interview,/^%PDF-1\.4/);
+ assert.match(interview,/Docente ficticio B/);
+ assert.match(interview,/Meta 85 %/);
+ assert.equal((interview.match(/80 % favorable/g)??[]).length,1);
+
  await nav('La voz del alumnado');
  await comments.getByRole('combobox',{name:'Tema',exact:true}).selectOption('Explicaciones');
  await comments.getByText('Me ayudan los ejemplos.',{exact:true}).waitFor();

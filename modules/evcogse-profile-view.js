@@ -1,3 +1,4 @@
+import {downloadInterview,interviewSections} from './evcogse-interview.js';
 import ev from '../config/evidencias-dpt.js';
 import dpt from '../config/dpt-activities.js';
 import indicators from '../config/indicadores.js';
@@ -197,6 +198,16 @@ export function renderEvcogseProfile(root){
     reportSection('2. Responsabilidades EvCoGSE',responsibilityItems,measure,targets),
     reportSection('3. Actividades DPT',activityItems,measure,targets));
   }
+  const download=el('button','Descargar PDF');
+  download.onclick=()=>downloadInterview({
+   teacher:teacherName(targetTeacher),campaign:campaignCode(targetCampaign),subjects:subjects.size,groups:groups.size,
+   sections:interviewSections([
+    ['Competencias y comportamientos',competencyItems],
+    ['Responsabilidades EvCoGSE',responsibilityItems],
+    ['Actividades DPT',activityItems]
+   ],measure,code=>targets[code]??defaultTarget)
+  });
+  out.append(download);
   out.append(targetEditor(evidence,targets,(code,target)=>{
    targets[code]=target;
    const configuration=getConfiguration(),all=configuration.evcogseTargets??{};

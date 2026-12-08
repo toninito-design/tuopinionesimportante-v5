@@ -28,3 +28,5 @@ En **Resultado profesorado → Todas las dimensiones por docente**, elige una co
 En **Evaluación competencial GSE**, el informe se filtra por convocatoria y docente e integra todas sus materias, cursos y grupos con valoraciones atribuidas. Cada indicador pondera por participante y muestra cobertura contrastada por contexto. El informe agrupa cuatro comportamientos, seis responsabilidades y tres actividades DPT, sin calificación oficial ni nota global.
 
 Las metas de favorabilidad del perfil EvCoGSE se editan por indicador, docente y convocatoria. Se guardan en el navegador. La lectura de la meta requiere cobertura confirmada de al menos el 80 % en los contextos con valoraciones. La diferencia se puede consultar como dato descriptivo cuando la cobertura precisa contraste.
+
+**Descargar PDF**, dentro del perfil EvCoGSE, genera en el navegador un resumen A4 para la entrevista del docente seleccionado. Incluye hasta dos indicadores distintos por apartado, prioriza la cobertura confirmada y muestra la meta vigente, participantes y una frase de contraste. El documento se genera a partir del informe local.
