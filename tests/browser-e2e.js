@@ -251,6 +251,16 @@ export async function runE2E(page){
  await root.getByRole('region',{name:'Explicaciones',exact:true}).getByRole('img',{name:'Docente ficticio B · Mucho · 80.0 %',exact:true}).waitFor();
  await root.getByRole('region',{name:'Dudas',exact:true}).getByText('No hay valoraciones de esta dimensión con los filtros seleccionados.').waitFor();
 
+ await btn('Todas las dimensiones por docente').click();
+ const teacherOverview=root.getByRole('region',{name:'Resultados del docente por dimensión'});
+ await root.locator('.subject-result-filters:visible').getByLabel('Convocatoria').selectOption('DEMO-E2E-NEXT');
+ await root.getByLabel('Docente',{exact:true}).selectOption({label:'Docente ficticio B'});
+ const teacherSubjects=root.locator('.subject-result-filters:visible').getByLabel('Materia');
+ assert.deepEqual(await teacherSubjects.locator('option').evaluateAll(options=>options.map(option=>option.value)),['ENG']);
+ assert.deepEqual(await teacherOverview.getByRole('columnheader').allTextContents(),['Dimensión','Resultado conjunto','2.º ESO · '+id.GRUPO_REF]);
+ const teacherExplanations=teacherOverview.getByRole('row').filter({hasText:'PD01'});
+ assert.equal(await teacherExplanations.getByRole('img',{name:/Mucho: 80,0/}).count(),2);
+ await teacherOverview.getByRole('rowheader',{name:/PD02/}).waitFor();
  await nav('La voz del alumnado');
  await comments.getByRole('combobox',{name:'Tema',exact:true}).selectOption('Explicaciones');
  await comments.getByText('Me ayudan los ejemplos.',{exact:true}).waitFor();

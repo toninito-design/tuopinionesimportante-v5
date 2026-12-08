@@ -18,3 +18,5 @@ El censo de convocados de cada grupo se edita en **Datos y configuración → Pa
 En **Dashboard ejecutivo → Análisis dashboard**, selecciona una convocatoria y un curso. El primer gráfico agrupa las valoraciones de materia del curso y la segunda tabla compara los grupos por dimensión con la misma ponderación.
 
 En **Resultados por materia → Todas por curso y grupo**, se muestran en una página las dimensiones aplicables a cada curso. Las barras apiladas conservan las cuatro categorías de respuesta y permiten comparar el conjunto del curso con los grupos lado a lado. El filtro **Curso** permite concentrar la vista en un nivel.
+
+En **Resultado profesorado → Todas las dimensiones por docente**, elige una convocatoria, un docente y una de sus materias. El gráfico de cada dimensión compara el conjunto de sus valoraciones con sus resultados por curso y grupo; quienes compartan materia y curso se distinguen por la atribución docente.

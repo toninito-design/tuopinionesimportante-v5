@@ -18,10 +18,10 @@ function indicatorValues(rows,{campaign,code,course,group,subjectCode,minDistinc
 }
 
 export function subjectDistribution(rows,filters){
- const {subjectCode,minDistinct=10}=filters;
+ const {subjectCode,minDistinct=10,teacher}=filters;
  if(!subjectCode)throw Error('Selecciona una materia');
  const entries=indicatorValues(rows,{...filters,minDistinct});
- return distribution(entries,minDistinct);
+ return distribution(teacher===undefined?entries:entries.filter(row=>row.teacher===teacher),minDistinct);
 }
 
 function distribution(entries,minDistinct){

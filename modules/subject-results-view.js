@@ -1,3 +1,4 @@
+import {distributionCell,formatCourse,overviewLegend} from './subject-overview-chart.js';
 import curriculum from '../config/curriculum.js';
 import indicators from '../config/indicadores.js';
 import {d} from '../core/dictionary.js';
@@ -47,52 +48,6 @@ function card(name,result){
  });
  panel.append(list);
  return panel;
-}
-
-const formatPercent=new Intl.NumberFormat('es-ES',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1});
-const formatCourse=course=>course.replace(/^(\d+)(P|ESO|BAC)$/,(_,year,stage)=>
- year+'.º '+({P:'Primaria',ESO:'ESO',BAC:'Bachillerato'}[stage]));
-
-function distributionCell(cell,result,hasData){
- if(!result){
-  cell.textContent=hasData?'Evidencia insuficiente':'Sin datos';
-  return;
- }
- const bar=el('div'),detail=el('small');
- bar.className='subject-stack';
- const percentages=result.counts.map(count=>count/result.ratings);
- const breakdown=percentages.map((share,index)=>answers[index]+': '+formatPercent.format(share)).join(' · ');
- bar.setAttribute('role','img');
- bar.setAttribute('aria-label',breakdown);
- bar.title=breakdown;
- for(const [index,share] of percentages.entries()){
-  if(!share)continue;
-  const segment=el('span');
-  segment.className='answer-'+index;
-  segment.style.flexGrow=String(share);
-  bar.append(segment);
- }
- detail.replaceChildren(...percentages.map((share,index)=>{
-  const key=el('span',formatPercent.format(share));
-  key.className='answer-'+index;
-  key.title=answers[index];
-  return key;
- }));
- detail.className='subject-stack-values';
- const favorable=formatPercent.format(percentages[2]+percentages[3]);
- cell.append(el('strong',favorable+' favorable'),bar,detail,el('small',result.participants+' participantes'));
-}
-
-function overviewLegend(){
- const legend=el('div'),key=el('ul');
- legend.className='analysis-legend subject-overview';
- for(const [index,answer] of answers.entries()){
-  const entry=el('li',answer);
-  entry.className='answer-'+index;
-  key.append(entry);
- }
- legend.append(el('p','Cada barra reparte las respuestas en cuatro categorías. La favorabilidad suma Bastante y Mucho. Se necesitan al menos 10 participantes distintos en cada resultado.'),key);
- return legend;
 }
 
 export function renderSubjectResults(root){

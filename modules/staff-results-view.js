@@ -1,12 +1,13 @@
+import {distributionCell,formatCourse,overviewLegend} from './subject-overview-chart.js';
 import curriculum from '../config/curriculum.js';
 import indicators from '../config/indicadores.js';
 import {d} from '../core/dictionary.js';
 import {campaignCode} from '../core/configuration.js';
 import {stageMatches,stages} from '../core/executive-indicators.js';
-import {subjectDistributionsByTeacher} from '../core/pedagogical-aggregation.js';
+import {subjectDistribution,subjectDistributionsByTeacher} from '../core/pedagogical-aggregation.js';
 import {indicator} from '../core/evidence.js';
 import {testStore} from '../core/test-store.js';
-import {teacherName} from './configuration-view.js';
+import {getConfiguration,teacherName} from './configuration-view.js';
 
 const answers=['Nada','Poco','Bastante','Mucho'];
 const curriculumNames=new Map(Object.values(curriculum).flat().map(x=>[x.Código,x.Materia]));
@@ -63,6 +64,120 @@ function resultCard(name,result){
 }
 
 export function renderStaffResults(root,byTutorial){
+ if(byTutorial){renderStaffSummary(root,true);return;}
+ const views=el('div'),detail=el('div'),overview=el('div');
+ const detailButton=el('button','Comparar profesorado'),overviewButton=el('button','Todas las dimensiones por docente');
+ views.className='dashboard-course-controls';
+ views.append(detailButton,overviewButton);
+ root.append(views,detail,overview);
+ function toggle(individual){
+  detail.hidden=individual;
+  overview.hidden=!individual;
+  detailButton.setAttribute('aria-pressed',String(!individual));
+  overviewButton.setAttribute('aria-pressed',String(individual));
+  if(individual&&!overview.firstChild)renderTeacherOverview(overview);
+ }
+ detailButton.onclick=()=>toggle(false);
+ overviewButton.onclick=()=>toggle(true);
+ toggle(false);
+ renderStaffSummary(detail,false);
+}
+
+function renderTeacherOverview(root){
+ const campaigns=getConfiguration().campaigns;
+ if(!campaigns.length){
+  root.append(el('p','Crea una convocatoria e importa los resultados para consultar el análisis por docente.'));
+  return;
+ }
+ const filters=el('div'),out=el('div');
+ filters.className='subject-result-filters';
+ const campaign=control(filters,'Convocatoria'),teacher=control(filters,'Docente'),subject=control(filters,'Materia');
+ const rows=testStore.records().filter(row=>row.scope==='subject');
+ const assignments=getConfiguration().assignments;
+ setOptions(campaign,campaigns.map(({id})=>[id,campaignCode(id)]));
+ root.append(filters,overviewLegend(),out);
+ let contexts=[];
+ const subjectOf=row=>row.code.slice(0,row.code.lastIndexOf('_'));
+ function selectTeacher(){
+  const id=campaign.value;
+  contexts=[
+   ...assignments.filter(row=>row.campaign===id),
+   ...rows.filter(row=>row.campaign===id&&row.teacher).map(row=>({...row,subjectCode:subjectOf(row)}))
+  ];
+  const options=[...new Set(contexts.map(row=>row.teacher))].map(code=>[code,teacherName(code)]);
+  options.sort((a,b)=>a[1].localeCompare(b[1],'es'));
+  setOptions(teacher,options.length?options:[['','Sin docentes asignados']]);
+  teacher.disabled=!teacher.value;
+  selectSubject();
+ }
+ function selectSubject(){
+  const options=[...new Set(contexts.filter(row=>row.teacher===teacher.value).map(row=>row.subjectCode))]
+   .map(code=>[code,curriculumNames.get(code)??code]).sort((a,b)=>a[1].localeCompare(b[1],'es'));
+  setOptions(subject,options.length?options:[['','Sin materias asignadas']]);
+  subject.disabled=!subject.value;
+  draw();
+ }
+ function draw(){
+  out.replaceChildren();
+  if(!subject.value){
+   out.append(el('p','Importa el profesorado y asigna las materias a sus docentes para ver sus resultados.'));
+   return;
+  }
+  const teacherCode=teacher.value,subjectCode=subject.value;
+  const selected=contexts.filter(row=>row.teacher===teacherCode&&row.subjectCode===subjectCode);
+  const scope=[...new Map(selected.map(row=>[JSON.stringify([row.course,row.group]),{course:row.course,group:row.group}])).values()];
+  const curriculumOrder=Object.keys(d.courses);
+  scope.sort((a,b)=>curriculumOrder.indexOf(a.course)-curriculumOrder.indexOf(b.course)||a.group.localeCompare(b.group,'es'));
+  const prefix=subjectCode+'_',codesByCourse=new Map();
+  for(const {course} of scope){
+   if(!codesByCourse.has(course))codesByCourse.set(course,new Set(d.mappings
+    .filter(row=>row.Curso===course&&row['Código destino'].startsWith(prefix)).map(row=>row['Código destino'].slice(prefix.length))));
+  }
+  const dimensions=indicators.filter(({Código})=>[...codesByCourse.values()].some(codes=>codes.has(Código)));
+  if(!dimensions.length){
+   out.append(el('p','Esta materia no tiene dimensiones registradas para los cursos asignados.'));
+   return;
+  }
+  const section=el('section'),wrap=el('div'),table=el('table');
+  section.className='subject-overview';
+  section.setAttribute('aria-label','Resultados del docente por dimensión');
+  wrap.className='analysis-table-scroll staff-course-overview';
+  const heading=teacherName(teacherCode)+' · '+(curriculumNames.get(subjectCode)??subjectCode);
+  table.append(el('caption',heading));
+  const header=table.createTHead().insertRow(),body=table.createTBody();
+  for(const label of ['Dimensión','Resultado conjunto',...scope.map(({course,group})=>formatCourse(course)+' · '+group)]){
+   const th=el('th',label);
+   th.scope='col';
+   header.append(th);
+  }
+  const source=rows.filter(row=>row.campaign===campaign.value&&row.code.startsWith(prefix));
+  for(const {Código:code,Dimensión:label} of dimensions){
+   const row=body.insertRow(),th=el('th',code+' · '+label);
+   th.scope='row';
+   row.append(th);
+   const matching=source.filter(row=>row.code===prefix+code);
+   for(const context of [{},...scope]){
+    const cell=row.insertCell();
+    if(context.course&&!codesByCourse.get(context.course).has(code)){
+     cell.textContent='No aplica';
+     continue;
+    }
+    const scoped=matching.filter(row=>!context.course||(row.course===context.course&&row.group===context.group));
+    const result=subjectDistribution(scoped,{campaign:campaign.value,subjectCode,code,teacher:teacherCode});
+    distributionCell(cell,result,scoped.some(row=>row.teacher===teacherCode));
+   }
+  }
+  wrap.append(table);
+  section.append(wrap);
+  out.append(section);
+ }
+ campaign.onchange=selectTeacher;
+ teacher.onchange=selectSubject;
+ subject.onchange=draw;
+ selectTeacher();
+}
+
+function renderStaffSummary(root,byTutorial){
  const batches=testStore.list(),all=testStore.records();
  const campaigns=[...new Set(batches.map(batch=>batch.campaign))];
  if(!campaigns.length){

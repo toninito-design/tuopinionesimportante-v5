@@ -426,3 +426,7 @@ body.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
 .subject-stack { display: flex; height: .65rem; margin-block: .3rem; overflow: hidden; border-radius: .2rem; }
 .subject-stack span { flex-basis: 0; background: var(--answer-color); }
 .subject-overview .subject-stack-values { display: flex; flex-wrap: wrap; gap: .15rem .45rem; margin-bottom: .3rem; }
+
+#content .staff-course-overview table { table-layout: auto; }
+.staff-course-overview th, .staff-course-overview td { min-width: 10rem; }
+.staff-course-overview caption { text-align: start; font-weight: 700; padding-block: .6rem; }
