@@ -430,3 +430,7 @@ body.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
 #content .staff-course-overview table { table-layout: auto; }
 .staff-course-overview th, .staff-course-overview td { min-width: 10rem; }
 .staff-course-overview caption { text-align: start; font-weight: 700; padding-block: .6rem; }
+
+#content .tutorial-overview table { table-layout: auto; min-width: 32rem; }
+.tutorial-overview th[scope="row"] { width: 40%; }
+.tutorial-overview th, .tutorial-overview td { min-width: 11rem; }

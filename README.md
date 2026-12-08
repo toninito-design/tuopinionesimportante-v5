@@ -20,3 +20,5 @@ En **Dashboard ejecutivo → Análisis dashboard**, selecciona una convocatoria 
 En **Resultados por materia → Todas por curso y grupo**, se muestran en una página las dimensiones aplicables a cada curso. Las barras apiladas conservan las cuatro categorías de respuesta y permiten comparar el conjunto del curso con los grupos lado a lado. El filtro **Curso** permite concentrar la vista en un nivel.
 
 En **Resultado profesorado → Todas las dimensiones por docente**, elige una convocatoria, un docente y una de sus materias. El gráfico de cada dimensión compara el conjunto de sus valoraciones con sus resultados por curso y grupo; quienes compartan materia y curso se distinguen por la atribución docente.
+
+**Resultado tutoría** incluye **Todas las preguntas por tutor** y **Comparar tutorías**. Los selectores identifican cada tutoría por curso, grupo y, si figura en la hoja Tutorías del Excel maestro, por el nombre del tutor o tutora. Las valoraciones del bloque común siguen vinculadas al curso y grupo.

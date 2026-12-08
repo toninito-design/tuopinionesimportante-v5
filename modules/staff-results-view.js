@@ -1,3 +1,4 @@
+import {renderTutorialOverview} from './tutorial-overview-view.js';
 import {distributionCell,formatCourse,overviewLegend} from './subject-overview-chart.js';
 import curriculum from '../config/curriculum.js';
 import indicators from '../config/indicadores.js';
@@ -64,7 +65,7 @@ function resultCard(name,result){
 }
 
 export function renderStaffResults(root,byTutorial){
- if(byTutorial){renderStaffSummary(root,true);return;}
+ if(byTutorial){renderTutorialViews(root);return;}
  const views=el('div'),detail=el('div'),overview=el('div');
  const detailButton=el('button','Comparar profesorado'),overviewButton=el('button','Todas las dimensiones por docente');
  views.className='dashboard-course-controls';
@@ -81,6 +82,29 @@ export function renderStaffResults(root,byTutorial){
  overviewButton.onclick=()=>toggle(true);
  toggle(false);
  renderStaffSummary(detail,false);
+}
+
+function renderTutorialViews(root){
+ const nav=el('div'),content=el('div');
+ nav.className='dashboard-course-controls';
+ const views=[
+  ['Por pregunta',panel=>renderStaffSummary(panel,true)],
+  ['Todas las preguntas por tutor',panel=>renderTutorialOverview(panel,questions,false)],
+  ['Comparar tutorías',panel=>renderTutorialOverview(panel,questions,true)]
+ ].map(([label,render])=>({button:el('button',label),panel:el('div'),render}));
+ for(const view of views){
+  nav.append(view.button);
+  content.append(view.panel);
+  view.button.onclick=()=>{
+   for(const item of views){
+    item.button.setAttribute('aria-pressed',String(item===view));
+    item.panel.hidden=item!==view;
+   }
+   if(!view.panel.firstChild)view.render(view.panel);
+  };
+ }
+ root.append(nav,content);
+ views[0].button.onclick();
 }
 
 function renderTeacherOverview(root){
