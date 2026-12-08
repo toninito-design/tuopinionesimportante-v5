@@ -127,15 +127,32 @@ export async function runE2E(page){
  await nav('Centro de importaciones');
  await sel(0).selectOption('DEMO-E2E-NEXT');
  await sel(1).selectOption(course);
+ const globalCodes=['OR01','PC_LIST','GO01','VG01'];
  const formsRows=lines.map((row,index)=>index?
-  [String(index),'Alumno ficticio '+index,...row.slice(1),index===1?'Me ayudan los ejemplos.':'',index===1?'Haría más actividades en equipo.':'']:
-  ['ID','Nombre',...row.slice(1),'[VA01]','[VA02]']);
+  [String(index),'Alumno ficticio '+index,...row.slice(1),index===1?'Me ayudan los ejemplos.':'',index===1?'Haría más actividades en equipo.':'',
+   q('OR01').options[0],q('PC_LIST').options.slice(0,2).join(';'),q('GO01').options[3],q('VG01').options[3]]:
+  ['ID','Nombre',...row.slice(1),'[VA01]','[VA02]',...globalCodes.map(code=>'['+code+']')]);
  const formsCSV=formsRows.map(row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(';')).join('\n');
  await root.locator('input[type=file]').setInputFiles({name:'next.csv',mimeType:'text/csv',buffer:Buffer.from(formsCSV)});
  await btn('Prevalidar archivo').click();
  await root.getByText('Registros preparados: 60',{exact:true}).waitFor();
  await btn('Guardar importación').click();
  await root.getByText('Importación confirmada: 60 registros',{exact:true}).waitFor();
+ await nav('Resultados globales');
+ await root.getByLabel('Convocatoria',{exact:true}).selectOption('DEMO-E2E-NEXT');
+ const habits=root.getByRole('region',{name:'OR01',exact:true});
+ await habits.getByText('10 respuestas válidas',{exact:true}).waitFor();
+ await root.getByLabel('Bloque de preguntas').selectOption({label:'Proyectos de centro'});
+ const projects=root.getByRole('region',{name:'PC_LIST',exact:true});
+ assert.equal(await projects.getByText(/10 · 100,0/).count(),2);
+ await root.getByLabel('Desglose').selectOption({label:'Por nivel y grupo'});
+ await root.getByLabel('Filtrar etapa').selectOption('ESO');
+ const projectsA=projects.getByRole('article').filter({has:page.getByRole('heading',{name:'2.º ESO · '+id.GRUPO_REF,exact:true})});
+ assert.equal(await projectsA.getByText(/10 · 100,0/).count(),2);
+ await root.getByLabel('Bloque de preguntas').selectOption('Orientación');
+ await root.getByRole('region',{name:'GO01',exact:true}).getByText('10 respuestas válidas',{exact:true}).waitFor();
+ await root.getByLabel('Bloque de preguntas').selectOption('Global');
+ await root.getByRole('region',{name:'VG01',exact:true}).getByText('10 respuestas válidas',{exact:true}).waitFor();
  await nav('La voz del alumnado');
  const comments=root.getByRole('region',{name:'Respuestas abiertas de Forms'});
  await comments.getByText('Me ayudan los ejemplos.',{exact:true}).waitFor();

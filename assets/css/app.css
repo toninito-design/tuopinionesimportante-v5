@@ -435,3 +435,13 @@ body.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
 #content .tutorial-overview table { table-layout: auto; min-width: 32rem; }
 .tutorial-overview th[scope="row"] { width: 40%; }
 .tutorial-overview th, .tutorial-overview td { min-width: 11rem; }
+
+.global-result-card { border: 1px solid var(--line); border-radius: .6rem; padding: .8rem; }
+.global-result-card h4 { margin: 0 0 .4rem; }
+.global-result-card p { margin: 0 0 .45rem; color: var(--muted); }
+.global-result-card ul { list-style: none; padding: 0; margin: 0; }
+.global-result-card li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem .5rem; margin-block: .4rem; }
+.global-result-card strong { white-space: nowrap; font-size: .85rem; }
+.global-result-card meter { grid-column: 1 / -1; width: 100%; height: .7rem; }
+.global-result-card meter::-webkit-meter-optimum-value { background: var(--gse-purple); }
+.global-result-card meter::-moz-meter-bar { background: var(--gse-purple); }

@@ -22,3 +22,5 @@ En **Resultados por materia → Todas por curso y grupo**, se muestran en una p�
 En **Resultado profesorado → Todas las dimensiones por docente**, elige una convocatoria, un docente y una de sus materias. El gráfico de cada dimensión compara el conjunto de sus valoraciones con sus resultados por curso y grupo; quienes compartan materia y curso se distinguen por la atribución docente.
 
 **Resultado tutoría** incluye **Todas las preguntas por tutor** y **Comparar tutorías**. Los selectores identifican cada tutoría por curso, grupo y, si figura en la hoja Tutorías del Excel maestro, por el nombre del tutor o tutora. Las valoraciones del bloque común siguen vinculadas al curso y grupo.
+
+**Análisis → Resultados globales** muestra las preguntas de organización y hábitos de estudio, proyectos de centro, orientación y valoración global por centro, etapa, curso o grupo. Las respuestas categóricas se conservan en el archivo local junto a su importación. Para importaciones de Forms anteriores, la vista recupera las respuestas de las filas que ya quedaron guardadas para el remapeo. Estas respuestas se mantienen fuera de los indicadores docentes.

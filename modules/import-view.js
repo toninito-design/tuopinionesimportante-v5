@@ -1,3 +1,4 @@
+import {collectGlobalAnswers} from '../core/global-results.js';
 import {collectFormsComments} from '../core/forms-comments.js';
 import {campaignCode} from '../core/configuration.js';
 import {userMessage} from './user-message.js';
@@ -67,5 +68,6 @@ export function renderImports(root,openCampaigns){
  const keep=new Set(approved.submissions.map(r=>r.respondentId));
  const rebuild=localForms?{headers,rows:rows.filter(row=>keep.has(row[0])).map(row=>row.map((cell,index)=>/^\[VA0[12]\]$/.test(headers[index])?'':cell))}:null;
  const comments=localForms?collectFormsComments(headers,rows,approved.submissions):[];
- const summary=testStore.commit({comments,rebuild,name:selectedFile.name,id:'DEMO-'+crypto.randomUUID().toUpperCase(),campaign:selectedCampaign,records:review.preview().records,issues:result.issues,source,review:review.preview().review,submissions:review.preview().submissions,answerStates:review.preview().answerStates});out.append(el('p','Importación confirmada: '+summary.records+' registros'));if(comments.length)out.append(el('p',comments.length+' aportaciones disponibles en La voz del alumnado.'));save.disabled=true;refresh();}catch(e){out.append(el('p',userMessage(e)));}};}catch(e){if(token===revision)out.append(el('p','No se ha completado la prevalidación: '+userMessage(e)));}finally{b.disabled=false;}};
+ const globalAnswers=collectGlobalAnswers(headers,rows,approved.submissions,source.course);
+ const summary=testStore.commit({comments,rebuild,globalAnswers,name:selectedFile.name,id:'DEMO-'+crypto.randomUUID().toUpperCase(),campaign:selectedCampaign,records:approved.records,issues:result.issues,source,review:approved.review,submissions:approved.submissions,answerStates:approved.answerStates});out.append(el('p','Importación confirmada: '+summary.records+' registros'));if(comments.length)out.append(el('p',comments.length+' aportaciones disponibles en La voz del alumnado.'));save.disabled=true;refresh();}catch(e){out.append(el('p',userMessage(e)));}};}catch(e){if(token===revision)out.append(el('p','No se ha completado la prevalidación: '+userMessage(e)));}finally{b.disabled=false;}};
 }

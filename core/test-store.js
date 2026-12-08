@@ -1,3 +1,4 @@
+import {collectGlobalAnswers,globalChoicesValid} from './global-results.js';
 import {voiceQuestions} from './forms-comments.js';
 import {taxonomy} from '../config/voice-taxonomy.js';
 import {groupIdentities,subjects} from './configuration.js';
@@ -18,7 +19,7 @@ export function createTestStore(){
   for(const [key,label] of qualitative){
    if(removed.has(voiceIdentity(label)))qualitative.delete(key);
   }
-  b.records=[];b.submissions=[];b.answerStates=[];b.comments=[];b.rebuild=null;
+  b.records=[];b.submissions=[];b.answerStates=[];b.comments=[];b.globalAnswers=[];b.rebuild=null;
   b.summary.status='annulled';b.summary.annulledAt=new Date().toISOString();
   return structuredClone(b.summary);
  }
@@ -50,7 +51,7 @@ export function createTestStore(){
   qualitative.set(key,{...pending,reviewed:true});
  }
 
- function commit({id,campaign,records,issues,source=null,review=[],submissions=null,answerStates=[],rebuild=null,name=null,comments=[]}){
+ function commit({id,campaign,records,issues,source=null,review=[],submissions=null,answerStates=[],rebuild=null,name=null,comments=[],globalAnswers=null}){
   if(!/^DEMO-[A-Z0-9-]+$/.test(id)||!/^DEMO-[A-Z0-9-]+$/.test(campaign)||batches.has(id))throw Error('Lote TEST inválido o duplicado');
   if(!Array.isArray(records)||!Array.isArray(issues))throw Error('Lote inválido');
   if(records.some(r=>r.mode!=='TEST'||r.campaign!==campaign||!/^DEMO-[0-9]+$/.test(r.respondentId)||!['subject','course_group'].includes(r.scope)||!Number.isInteger(r.value)||r.value<1||r.value>4||(r.scope==='subject'?!(source?.localForms===true&&r.teacher===null)&&!/^DEMO-T[0-9]+$/.test(r.teacher):r.teacher!=null||r.level!=null)))throw Error('Registro no permitido');
@@ -82,7 +83,15 @@ export function createTestStore(){
    commentKeys.add(key);
    safeComments.push({id:id+'-'+safeComments.length,campaign,course,group,respondentId,code,text,theme});
   }
-  batches.set(id,{summary,rebuild,comments:safeComments,records:structuredClone(safe),submissions:structuredClone(safeSub),answerStates:structuredClone(safeStates)});
+  const globalKeys=new Set();
+  const safeGlobal=globalAnswers===null?null:globalAnswers.map(({course,group,respondentId,code,choices})=>{
+   const id=JSON.stringify([course,respondentId,code]);
+   if(globalKeys.has(id)||!group||identities.get(JSON.stringify([campaign,course,respondentId]))!==group||
+      !globalChoicesValid(course,code,choices))throw Error('Respuesta global incompatible');
+   globalKeys.add(id);
+   return {campaign,course,group,respondentId,code,choices:[...choices]};
+  });
+  batches.set(id,{summary,rebuild,globalAnswers:safeGlobal,comments:safeComments,records:structuredClone(safe),submissions:structuredClone(safeSub),answerStates:structuredClone(safeStates)});
   return structuredClone(summary);
  }
  function rematch(campaign,assignments){
@@ -94,7 +103,7 @@ export function createTestStore(){
     const input=batch.rebuild;
     const updated=typeof input==='function'?input(assignments):rebuildLocal(batch,assignments);
     batches.delete(id);
-    commit({...updated,id,campaign,name:batch.summary.name,comments:batch.comments,source:batch.summary.source,review:batch.summary.review,rebuild:batch.rebuild});
+    commit({...updated,id,campaign,name:batch.summary.name,comments:batch.comments,globalAnswers:batch.globalAnswers,source:batch.summary.source,review:batch.summary.review,rebuild:batch.rebuild});
     batches.get(id).summary.createdAt=batch.summary.createdAt;
     count++;
    }
@@ -140,7 +149,15 @@ export function createTestStore(){
    for(const [key,value] of rows)target.set(key,value);
   }
  }
- return {snapshot,restore,removeBatches,removeCampaigns,commit,rematch,annul,classifyComment,formsComments:()=>active().flatMap(batch=>batch.comments).map(({id,campaign,course,code,text,theme})=>({id,campaign,course,code,text,theme})),answerStates:()=>structuredClone(active().flatMap(b=>b.answerStates)),submissions:()=>structuredClone(submissions()),setCensus,roster:()=>structuredClone([...census.values()]),history:()=>Array.from(batches.values(),b=>structuredClone(b.summary)),addVoice:r=>importVoice([r]),importVoice,reviewVoice,voiceRecords:()=>structuredClone([...qualitative.values()]),records:()=>structuredClone(active().flatMap(b=>b.records)),list:()=>active().map(b=>structuredClone(b.summary)),clear:()=>{batches.clear();qualitative.clear();census.clear();}};
+ function globalResults(campaign){
+  return active().filter(batch=>batch.summary.campaign===campaign).flatMap(batch=>{
+   if(batch.globalAnswers)return batch.globalAnswers;
+   const {rebuild,summary,submissions}=batch;
+   return rebuild?.headers&&summary.source?.course
+    ?collectGlobalAnswers(rebuild.headers,rebuild.rows,submissions,summary.source.course):[];
+  });
+ }
+ return {globalResults,snapshot,restore,removeBatches,removeCampaigns,commit,rematch,annul,classifyComment,formsComments:()=>active().flatMap(batch=>batch.comments).map(({id,campaign,course,code,text,theme})=>({id,campaign,course,code,text,theme})),answerStates:()=>structuredClone(active().flatMap(b=>b.answerStates)),submissions:()=>structuredClone(submissions()),setCensus,roster:()=>structuredClone([...census.values()]),history:()=>Array.from(batches.values(),b=>structuredClone(b.summary)),addVoice:r=>importVoice([r]),importVoice,reviewVoice,voiceRecords:()=>structuredClone([...qualitative.values()]),records:()=>structuredClone(active().flatMap(b=>b.records)),list:()=>active().map(b=>structuredClone(b.summary)),clear:()=>{batches.clear();qualitative.clear();census.clear();}};
 }
 export const testStore=createTestStore();
 export function observeStoreChanges(onChange){
