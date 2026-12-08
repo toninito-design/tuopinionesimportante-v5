@@ -219,6 +219,9 @@ export async function runE2E(page){
  assert.deepEqual(await heatTable.locator('thead tr').last().getByRole('columnheader').allTextContents(),['A','B']);
  const heatRow=heatTable.getByRole('row').filter({has:page.getByRole('rowheader',{name:'PD01 · Explicaciones',exact:true})});
  assert.deepEqual(await heatRow.getByRole('cell').allTextContents(),['80.0 %','Sin datos']);
+ assert.deepEqual(await heatTable.locator('thead .heatmap-course-start').allTextContents(),[course,'A']);
+ assert.equal(await heatRow.locator('td.heatmap-course-start').count(),1);
+ assert.match(await heatRow.locator('td.heatmap-course-start').evaluate(cell=>getComputedStyle(cell).boxShadow),/2px.*inset/);
  await nav('Resultados y dimensiones');
  await sel(0).selectOption('DEMO-E2E-NEXT');
  await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();

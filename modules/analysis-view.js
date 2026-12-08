@@ -87,11 +87,13 @@ function renderHeatmap(out,data){
  for(const {course,groups} of courses){
   const cell=el('th',course);
   cell.scope='colgroup';
+  cell.classList.add('heatmap-course-start');
   cell.colSpan=groups.length;
   courseHeader.append(cell);
   for(const group of groups){
    const header=el('th',group);
    header.scope='col';
+   if(group===groups[0])header.classList.add('heatmap-course-start');
    groupHeader.append(header);
   }
  }
@@ -106,6 +108,7 @@ function renderHeatmap(out,data){
    cell.textContent=displayFavorability(metric);
    cell.className=!metric||metric.suppressed?'heatmap-missing':
     metric.favorable>=75?'heatmap-high':metric.favorable>=60?'heatmap-middle':'heatmap-low';
+   if(group===groups[0])cell.classList.add('heatmap-course-start');
   }
  }
  const wrap=el('div'),legend=el('p');

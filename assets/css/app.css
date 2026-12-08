@@ -321,6 +321,7 @@ body.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
 }
 .heatmap-table tbody th { background: var(--paper); }
 .heatmap-table tbody tr:nth-child(even) th { background: var(--canvas); }
+.heatmap-table .heatmap-course-start { box-shadow: inset 2px 0 var(--gse-purple); }
 .heatmap-table td { min-width: 5.25rem; }
 .heatmap-legend { display: flex; flex-wrap: wrap; gap: .45rem; }
 .heatmap-legend span { padding: .2rem .55rem; border-radius: .35rem; font-size: .85rem; }
