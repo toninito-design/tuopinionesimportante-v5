@@ -40,6 +40,17 @@ export async function runE2E(page){
  await sel(1).selectOption('ESO');
  await bar.waitFor();
  assert.equal(await bar.getAttribute('aria-valuetext'),'80.0 %');
+ await btn('Análisis dashboard').click();
+ await root.getByLabel('Curso',{exact:true}).selectOption(course);
+ const combinedChart=root.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Curso completo',exact:true})});
+ const comparisonChart=root.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Grupo A',exact:true})});
+ await combinedChart.locator('meter[aria-label^=PD01]').waitFor();
+ assert.equal(await combinedChart.locator('meter[aria-label^=PD01]').getAttribute('value'),'80');
+ const explanationRow=comparisonChart.getByRole('row').filter({hasText:'PD01'});
+ assert.deepEqual(await comparisonChart.getByRole('columnheader').allTextContents(),['Dimensión','Grupo A','Grupo B']);
+ assert.match(await explanationRow.innerText(),/Sin datos/);
+ await btn('Vista general').click();
+ await root.getByRole('heading',{name:'Favorabilidad por indicador'}).waitFor();
  await nav('Evaluación individual y comparativas');await root.getByText('Favorabilidad: 80.0 % · Media: 3.60 / 4 · n=10',{exact:true}).waitFor();await root.getByText('Comparativa: evidencia insuficiente',{exact:true}).first().waitFor();await sel(1).selectOption('target');await root.getByText('Referencia: 80.0 % · Diferencia: 0.0 pp',{exact:true}).waitFor();await root.locator('input[type=number]').fill('90');await root.locator('input[type=number]').press('Tab');await root.getByText('Referencia: 90.0 % · Diferencia: -10.0 pp',{exact:true}).waitFor();await root.getByText('Cobertura atribuida: 100.0 %',{exact:true}).waitFor();await root.getByText('Fortaleza percibida',{exact:true}).waitFor();await root.getByText('Desviación del objetivo',{exact:true}).waitFor();
  await nav('La voz del alumnado');
  await root.getByLabel('Ámbito').selectOption('subject');

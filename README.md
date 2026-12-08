@@ -14,3 +14,5 @@ En **Centro de importaciones → Archivo local de importaciones** se puede elimi
 ### Resultados de participación
 
 El censo de convocados de cada grupo se edita en **Datos y configuración → Participación**. En **Análisis → Resultados de participación** se comparan los porcentajes del centro, las etapas, los cursos y sus grupos en una misma vista. Los agregados dividen la suma de envíos identificables entre la suma de los censos de los grupos con porcentaje disponible. Las tarjetas marcan cuándo falta cobertura de grupos.
+
+En **Dashboard ejecutivo → Análisis dashboard**, selecciona una convocatoria y un curso. El primer gráfico agrupa las valoraciones de materia del curso y la segunda tabla compara los grupos por dimensión con la misma ponderación.

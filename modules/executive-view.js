@@ -1,3 +1,4 @@
+import {renderDashboardAnalysis} from './dashboard-analysis-view.js';
 import {campaignCode} from '../core/configuration.js';
 import {executiveIndicators,stages,weights} from '../core/executive-indicators.js';
 import {domains} from '../config/pedagogical-domains.js';
@@ -60,6 +61,32 @@ function favorabilityChart(metrics,weight){
 }
 
 export function renderExecutive(root){
+ const analysisButton=el('button','Análisis dashboard');
+ const summaryButton=el('button','Vista general');
+ const navigation=el('div'),summary=el('div'),analysis=el('div');
+ navigation.className='dashboard-course-controls';
+ analysis.hidden=true;
+ analysisButton.setAttribute('aria-pressed','false');
+ summaryButton.setAttribute('aria-pressed','true');
+ navigation.append(summaryButton,analysisButton);
+ root.append(navigation,summary,analysis);
+ analysisButton.onclick=()=>{
+  if(!analysis.firstChild)renderDashboardAnalysis(analysis);
+  summary.hidden=true;
+  analysis.hidden=false;
+  analysisButton.setAttribute('aria-pressed','true');
+  summaryButton.setAttribute('aria-pressed','false');
+ };
+ summaryButton.onclick=()=>{
+  analysis.hidden=true;
+  summary.hidden=false;
+  summaryButton.setAttribute('aria-pressed','true');
+  analysisButton.setAttribute('aria-pressed','false');
+ };
+ renderExecutiveSummary(summary);
+}
+
+function renderExecutiveSummary(root){
  root.append(el('p','Datos importados en este navegador. El índice global está pendiente de aprobación.'));
  const campaign=el('select'),stage=el('select');for(const v of [...new Set(testStore.list().map(x=>x.campaign))])campaign.append(new Option(campaignCode(v),v));for(const v of stages)stage.append(el('option',v));const weight=el('select');for(const [v,t] of Object.entries(weights)){const o=el('option',t);o.value=v;weight.append(o);}const out=el('div');root.append(el('p','Convocatoria'),campaign,el('p','Etapa'),stage,el('p','Ponderación de indicadores de materia (provisional)'),weight,out);
  function draw(){if(!campaign.value){out.replaceChildren(el('p','Importa primero un lote.'));return;}const result=executiveTutorial(testStore.records(),{campaign:campaign.value,stage:stage.value});out.replaceChildren(el('h3','Acción tutorial: '+(result.iat===null?'No disponible':result.iat.toFixed(1)+' %')));

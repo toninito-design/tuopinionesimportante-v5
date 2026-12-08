@@ -396,3 +396,12 @@ body.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
 .participation-swatch { width: .65rem; height: .65rem; border-radius: .15rem; }
 .participation-swatch.responded { background: var(--gse-purple); }
 .participation-swatch.pending { background: var(--gse-mist); }
+
+.dashboard-course-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .85rem; margin-block: .6rem; }
+.dashboard-course-controls button[aria-pressed="false"] { background: white; color: var(--gse-purple); border: 1px solid var(--gse-purple); }
+.dashboard-course-chart th:first-child { width: 34%; }
+.dashboard-course-chart td { width: 33%; min-width: 9rem; }
+.dashboard-course-chart meter { display: block; width: 100%; height: .85rem; margin-block: .2rem; }
+.dashboard-course-chart meter::-webkit-meter-optimum-value { background: var(--gse-purple); }
+.dashboard-course-chart meter::-moz-meter-bar { background: var(--gse-purple); }
+.dashboard-course-chart small { display: block; }
