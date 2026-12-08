@@ -181,6 +181,16 @@ export async function runE2E(page){
  assert.equal(await root.getByRole('heading',{name:'Primaria',exact:true}).count(),0);
  await root.getByLabel('Dimensión').selectOption('PD02');
  assert.equal(await much.count(),0);
+ await btn('Todas por curso y grupo').click();
+ await root.getByLabel('Curso',{exact:true}).selectOption(course);
+ const subjectOverview=root.getByRole('region',{name:'2.º ESO',exact:true});
+ assert.deepEqual(await subjectOverview.getByRole('columnheader').allTextContents(),['Dimensión','Curso completo','Grupo A','Grupo B']);
+ const overviewExplanations=subjectOverview.getByRole('row').filter({hasText:'PD01'});
+ assert.match(await overviewExplanations.getByRole('cell').first().innerText(),/80,0\s*% favorable/);
+ assert.equal(await overviewExplanations.getByRole('img',{name:/Mucho: 80,0/}).count(),2);
+ assert.equal(await overviewExplanations.getByText('Sin datos',{exact:true}).count(),1);
+ await subjectOverview.getByRole('rowheader',{name:/PD02/}).waitFor();
+ assert.equal(await root.getByRole('region',{name:'1.º ESO',exact:true}).count(),0);
  await nav('Mapas de calor');
  await sel(0).selectOption('DEMO-E2E-NEXT');
  const heatTable=root.getByRole('table',{name:'Mapa de calor por indicador, curso y grupo'});

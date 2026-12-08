@@ -405,3 +405,24 @@ body.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
 .dashboard-course-chart meter::-webkit-meter-optimum-value { background: var(--gse-purple); }
 .dashboard-course-chart meter::-moz-meter-bar { background: var(--gse-purple); }
 .dashboard-course-chart small { display: block; }
+
+.subject-overview { --answer-0: #AB3D4C; --answer-1: #BB8700; --answer-2: #366AAB; --answer-3: #3F765A; }
+.subject-overview .answer-0 { --answer-color: var(--answer-0); }
+.subject-overview .answer-1 { --answer-color: var(--answer-1); }
+.subject-overview .answer-2 { --answer-color: var(--answer-2); }
+.subject-overview .answer-3 { --answer-color: var(--answer-3); }
+.subject-overview ul { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding: 0; list-style: none; }
+.subject-overview li::before, .subject-stack-values span::before {
+  content: '';
+  display: inline-block;
+  width: .5rem;
+  height: .5rem;
+  margin-inline-end: .25rem;
+  border-radius: .1rem;
+  background: var(--answer-color);
+}
+.subject-overview table { table-layout: fixed; min-width: 46rem; }
+.subject-overview td > small { display: block; color: var(--muted); }
+.subject-stack { display: flex; height: .65rem; margin-block: .3rem; overflow: hidden; border-radius: .2rem; }
+.subject-stack span { flex-basis: 0; background: var(--answer-color); }
+.subject-overview .subject-stack-values { display: flex; flex-wrap: wrap; gap: .15rem .45rem; margin-bottom: .3rem; }
