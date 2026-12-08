@@ -6,6 +6,7 @@ import {aggregateIndicator} from '../core/pedagogical-aggregation.js';
 import {attributedCoverage} from '../core/attributed-coverage.js';
 import {testStore} from '../core/test-store.js';
 import {getConfiguration,teacherName} from './configuration-view.js';
+import {setConfiguration} from './workspace.js';
 
 const competencyNotes=new Map([
  ['E02.2','Comprensión de las explicaciones y claridad de lo que se espera del trabajo.'],
@@ -63,7 +64,45 @@ function sourceMetrics(data,campaign,teacher,own){
  };
 }
 
-function reportSection(title,items,metric){
+const defaultTarget=80;
+const percentage=new Intl.NumberFormat('es-ES',{maximumFractionDigits:1});
+
+function comparison(metric,target){
+ const score=metric.result?.byParticipant?.favorable;
+ if(score===undefined)return {difference:'—',status:'Sin resultado comparable'};
+ const delta=Math.round(score*10)/10-target;
+ const difference=(delta>0?'+':'')+percentage.format(delta)+' pp';
+ if(metric.adequate<metric.contexts)return {difference,status:'Cobertura pendiente de contraste'};
+ return {difference,status:delta>=0?'Meta alcanzada':'Por debajo de la meta'};
+}
+
+function targetEditor(evidence,targets,save){
+ const details=el('details'),grid=el('div'),status=el('p');
+ details.append(el('summary','Editar metas provisionales'),
+  el('p','Las metas empiezan en el 80 % y se guardan para este docente y convocatoria. Introduce un número entero entre 0 y 100.'),grid,status);
+ grid.className='evcogse-target-grid';
+ status.setAttribute('role','status');
+ for(const {code,label} of evidence){
+  const field=el('label',label+' (%) '),input=el('input');
+  input.type='number';
+  input.min='0';
+  input.max='100';
+  input.step='1';
+  input.required=true;
+  input.value=targets[code]??defaultTarget;
+  input.setAttribute('aria-label','Meta de '+label);
+  input.onchange=()=>{
+   if(!input.reportValidity())return;
+   save(code,input.valueAsNumber);
+   status.textContent='Meta actualizada para '+label+'.';
+  };
+  field.append(input);
+  grid.append(field);
+ }
+ return details;
+}
+
+function reportSection(title,items,metric,targets){
  const section=el('section');
  section.append(el('h3',title));
  for(const item of items){
@@ -75,7 +114,7 @@ function reportSection(title,items,metric){
   if(item.codes.length){
    const wrap=el('div'),table=el('table'),head=table.createTHead().insertRow(),body=table.createTBody();
    wrap.className='analysis-table-scroll';
-   for(const name of ['Indicador del Forms','Favorabilidad','Media / 4','Participantes','Cobertura por contexto']){
+   for(const name of ['Indicador del Forms','Favorabilidad','Media / 4','Participantes','Meta','Diferencia','Lectura de la meta','Cobertura por contexto']){
     const cell=el('th',name);
     cell.scope='col';
     head.append(cell);
@@ -94,6 +133,11 @@ function reportSection(title,items,metric){
     }else favorable.textContent=m.contexts?'Evidencia insuficiente':'Sin valoraciones atribuibles';
     row.insertCell().textContent=m.result?.byParticipant?.mean.toFixed(2)??'—';
     row.insertCell().textContent=m.result?.participants??'—';
+    const target=targets[code]??defaultTarget;
+    const assessment=comparison(m,target);
+    row.insertCell().textContent=percentage.format(target)+' %';
+    row.insertCell().textContent=assessment.difference;
+    row.insertCell().textContent=assessment.status;
     row.insertCell().textContent=m.contexts
      ?m.confirmed+'/'+m.contexts+' confirmados · '+m.adequate+' con ≥80 %'
      :'—';
@@ -144,10 +188,25 @@ export function renderEvcogseProfile(root){
    const item=dpt.activities.find(x=>x.role==='docencia'&&x.ref===ref);
    return {title:ref+' · '+item.label,note,codes:item.links.find(link=>link.scope==='subject').indicators};
   });
-  out.append(reportSection('1. Competencias y comportamientos',competencyItems,measure),
-   reportSection('2. Responsabilidades EvCoGSE',responsibilityItems,measure),
-   reportSection('3. Actividades DPT',activityItems,measure));
   const evidence=[...new Set([...competencyItems,...responsibilityItems,...activityItems].flatMap(item=>item.codes))].map(measure);
+  const targetCampaign=campaign.value,targetTeacher=teacher.value;
+  const targets={...getConfiguration().evcogseTargets?.[targetCampaign]?.[targetTeacher]};
+  const report=el('div');
+  function drawReport(){
+   report.replaceChildren(reportSection('1. Competencias y comportamientos',competencyItems,measure,targets),
+    reportSection('2. Responsabilidades EvCoGSE',responsibilityItems,measure,targets),
+    reportSection('3. Actividades DPT',activityItems,measure,targets));
+  }
+  out.append(targetEditor(evidence,targets,(code,target)=>{
+   targets[code]=target;
+   const configuration=getConfiguration(),all=configuration.evcogseTargets??{};
+   setConfiguration({...configuration,evcogseTargets:{
+    ...all,[targetCampaign]:{...all[targetCampaign],[targetTeacher]:{...targets}}
+   }});
+   drawReport();
+  }),el('p','La diferencia entre resultado y meta se expresa en puntos porcentuales (pp). La lectura de la meta queda pendiente de contraste si algún contexto con valoraciones tiene cobertura sin confirmar o por debajo del 80 %.'),
+  report);
+  drawReport();
   const contrast=evidence.filter(item=>item.result?.byParticipant&&(item.result.byParticipant.favorable<75||item.adequate<item.contexts));
   const panel=el('section');
   panel.append(el('h3','Aspectos para contrastar en la conversación pedagógica'));

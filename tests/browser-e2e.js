@@ -310,6 +310,18 @@ export async function runE2E(page){
  assert.equal(await root.locator('.evcogse-evidence-card').count(),13);
  const communication=root.getByRole('article').filter({has:page.getByRole('heading',{name:'E02.2 · Comunicación',exact:true})});
  assert.match(await communication.getByRole('row').filter({hasText:'PD01'}).innerText(),/80\.0 %/);
+ await root.getByText('Editar metas provisionales',{exact:true}).click();
+ await root.getByLabel('Meta de Explicaciones',{exact:true}).fill('85');
+ await root.getByLabel('Meta de Explicaciones',{exact:true}).press('Tab');
+ const goalRows=root.locator('.evcogse-evidence-card tbody tr').filter({hasText:'PD01'});
+ assert.ok((await goalRows.allTextContents()).every(row=>row.includes('85 %')&&row.includes('-5 pp')));
+ await page.locator('#archive-status').getByText('Cambios guardados en este navegador').waitFor();
+ await page.reload();
+ await nav('Evaluación competencial GSE');
+ await root.getByLabel('Convocatoria',{exact:true}).selectOption('DEMO-E2E-NEXT');
+ await root.getByLabel('Docente',{exact:true}).selectOption({label:'Docente ficticio B'});
+ await root.getByText('Editar metas provisionales',{exact:true}).click();
+ assert.equal(await root.getByLabel('Meta de Explicaciones',{exact:true}).inputValue(),'85');
  await nav('La voz del alumnado');
  await comments.getByRole('combobox',{name:'Tema',exact:true}).selectOption('Explicaciones');
  await comments.getByText('Me ayudan los ejemplos.',{exact:true}).waitFor();
