@@ -3,7 +3,7 @@ import {taxonomy} from '../config/voice-taxonomy.js';
 import {groupIdentities,subjects} from './configuration.js';
 import {reviewVoiceLabels, voiceIdentity} from './voice-review.js';
 import {d} from './dictionary.js';
-// In-memory TEST repository. No production authorization or persistence.
+import {stageImport} from './import-staging.js';
 export function createTestStore(){
  const batches=new Map(), qualitative=new Map(), census=new Map();
  function setCensus({campaign,course,group,expected}){if(!/^DEMO-[A-Z0-9-]+$/.test(campaign)||!groupIdentities(course).some(g=>g.GRUPO_REF===group)||!Number.isInteger(expected)||expected<1||expected>1000)throw Error('Censo TEST inválido');census.set(JSON.stringify([campaign,course,group]),{campaign,course,group,expected});}
@@ -50,7 +50,7 @@ export function createTestStore(){
   qualitative.set(key,{...pending,reviewed:true});
  }
 
- function commit({id,campaign,records,issues,source=null,review=[],submissions=null,answerStates=[],rebuild=null,comments=[]}){
+ function commit({id,campaign,records,issues,source=null,review=[],submissions=null,answerStates=[],rebuild=null,name=null,comments=[]}){
   if(!/^DEMO-[A-Z0-9-]+$/.test(id)||!/^DEMO-[A-Z0-9-]+$/.test(campaign)||batches.has(id))throw Error('Lote TEST inválido o duplicado');
   if(!Array.isArray(records)||!Array.isArray(issues))throw Error('Lote inválido');
   if(records.some(r=>r.mode!=='TEST'||r.campaign!==campaign||!/^DEMO-[0-9]+$/.test(r.respondentId)||!['subject','course_group'].includes(r.scope)||!Number.isInteger(r.value)||r.value<1||r.value>4||(r.scope==='subject'?!(source?.localForms===true&&r.teacher===null)&&!/^DEMO-T[0-9]+$/.test(r.teacher):r.teacher!=null||r.level!=null)))throw Error('Registro no permitido');
@@ -67,7 +67,7 @@ export function createTestStore(){
   if(!Array.isArray(answerStates))throw Error('Estados inválidos');const stateKeys=new Set();const safeStates=answerStates.map(r=>{const k=JSON.stringify([r.course,r.respondentId,r.code]);if(r.mode!=='TEST'||r.campaign!==campaign||!identities.has(key(r))||identities.get(key(r))!==r.group||!d.courses[r.course]?.some(q=>q.code===r.code)||!['valid','missing','not_applicable','special','invalid','review','non_rating'].includes(r.state)||typeof r.present!=='boolean'||stateKeys.has(k))throw Error('Estado semántico inválido');stateKeys.add(k);const attribution=r.attribution??[];if(!Array.isArray(attribution))throw Error('Atribución inválida');const dests=new Set();const clean=attribution.map(a=>{const subject=a.code.slice(0,a.code.lastIndexOf('_'));const linguistic=['ENG','SPE'].includes(subject)&&!r.course.endsWith('P');if(dests.has(a.code)||!/^DEMO-T[0-9]+$/.test(a.teacher)||!subjects(r.course).includes(subject)||!d.mappings.some(m=>m.Curso===r.course&&m['Código Forms']===r.code&&m['Código destino']===a.code)||![r.state,'not_applicable','review'].includes(a.state)||(!linguistic&&a.level!==null)||!groupIdentities(r.course).some(g=>g.GRUPO_REF===r.group&&(!linguistic||(subject==='ENG'?g.ENG_NIVEL:g.SPE_NIVEL)===a.level)))throw Error('Atribución semántica inválida');if(a.state==='valid'&&!safe.some(v=>key(v)===key(r)&&v.code===a.code&&v.teacher===a.teacher&&(v.level??null)===a.level))throw Error('Estado válido sin valoración');dests.add(a.code);return {code:a.code,teacher:a.teacher,level:a.level,state:a.state};});return {...Object.fromEntries(['campaign','course','group','mode','respondentId','code','state','present'].map(k=>[k,r[k]])),attribution:clean};});
   const prior=new Set(existing.map(key));
   if(safeSub.some(r=>prior.has(key(r)))||safe.some(r=>prior.has(key(r))))throw Error('Participante ya importado en otro lote');
-  const summary={id,campaign,records:safe.length,participants:new Set(safe.map(key)).size,submitted:new Set(safeSub.map(key)).size,issues:issues.length,mode:'TEST',status:'active',createdAt:new Date().toISOString(),source:source?{hash:source.hash,course:source.course,sheet:source.sheet,...(source.localForms===true?{localForms:true}:{})}:null,review:review.map(r=>({row:r.row,reason:r.reason,code:r.code,action:r.action})),assignments:[...new Map(safe.filter(r=>r.scope==='subject'&&r.teacher!==null).map(r=>{const a={course:r.course,group:r.group,subjectCode:r.code.slice(0,r.code.lastIndexOf('_')),level:r.level??null,teacher:r.teacher};return [JSON.stringify(a),a];})).values()]};
+  const summary={id,campaign,name,records:safe.length,participants:new Set(safe.map(key)).size,submitted:new Set(safeSub.map(key)).size,issues:issues.length,mode:'TEST',status:'active',createdAt:new Date().toISOString(),source:source?{hash:source.hash,course:source.course,sheet:source.sheet,...(source.localForms===true?{localForms:true}:{})}:null,review:review.map(r=>({row:r.row,reason:r.reason,code:r.code,action:r.action})),assignments:[...new Map(safe.filter(r=>r.scope==='subject'&&r.teacher!==null).map(r=>{const a={course:r.course,group:r.group,subjectCode:r.code.slice(0,r.code.lastIndexOf('_')),level:r.level??null,teacher:r.teacher};return [JSON.stringify(a),a];})).values()]};
   const safeComments=[],commentKeys=new Set();
   for(const entry of comments){
    const {campaign:entryCampaign,course,group,respondentId,code,text,theme=null}=entry;
@@ -91,9 +91,10 @@ export function createTestStore(){
   try{
    for(const [id,batch] of before){
     if(batch.summary.campaign!==campaign||batch.summary.status!=='active'||!batch.rebuild)continue;
-    const updated=batch.rebuild(assignments);
+    const input=batch.rebuild;
+    const updated=typeof input==='function'?input(assignments):rebuildLocal(batch,assignments);
     batches.delete(id);
-    commit({...updated,id,campaign,comments:batch.comments,source:batch.summary.source,review:batch.summary.review,rebuild:batch.rebuild});
+    commit({...updated,id,campaign,name:batch.summary.name,comments:batch.comments,source:batch.summary.source,review:batch.summary.review,rebuild:batch.rebuild});
     batches.get(id).summary.createdAt=batch.summary.createdAt;
     count++;
    }
@@ -110,6 +111,45 @@ export function createTestStore(){
   if(!comment)throw Error('La aportación ya no está disponible');
   comment.theme=theme;
  }
- return {commit,rematch,annul,classifyComment,formsComments:()=>active().flatMap(batch=>batch.comments).map(({id,campaign,course,code,text,theme})=>({id,campaign,course,code,text,theme})),answerStates:()=>structuredClone(active().flatMap(b=>b.answerStates)),submissions:()=>structuredClone(submissions()),setCensus,roster:()=>structuredClone([...census.values()]),history:()=>Array.from(batches.values(),b=>structuredClone(b.summary)),addVoice:r=>importVoice([r]),importVoice,reviewVoice,voiceRecords:()=>structuredClone([...qualitative.values()]),records:()=>structuredClone(active().flatMap(b=>b.records)),list:()=>active().map(b=>structuredClone(b.summary)),clear:()=>{batches.clear();qualitative.clear();census.clear();}};
+ function rebuildLocal(batch,assignments){
+  const {headers,rows}=batch.rebuild;
+  const {campaign,source}=batch.summary;
+  const updated=stageImport({course:source.course,campaign,mode:'TEST',localForms:true,headers,rows,assignments});
+  const keep=new Set(batch.submissions.map(r=>r.respondentId));
+  const retained=r=>keep.has(r.respondentId);
+  return {...updated,records:updated.records.filter(retained),submissions:updated.submissions.filter(retained),answerStates:updated.answerStates.filter(retained)};
+ }
+ function removeBatches(ids){
+  for(const id of ids){
+   if(batches.get(id)?.summary.status==='active')annul(id);
+   batches.delete(id);
+  }
+ }
+ function removeCampaigns(ids){
+  const selected=new Set(ids);
+  removeBatches([...batches.values()].filter(b=>selected.has(b.summary.campaign)).map(b=>b.summary.id));
+  for(const [key,row] of qualitative)if(selected.has(row.campaign))qualitative.delete(key);
+  for(const [key,row] of census)if(selected.has(row.campaign))census.delete(key);
+ }
+ function snapshot(){
+  return {batches:[...batches].map(([id,batch])=>[id,{...batch,rebuild:typeof batch.rebuild==='function'?null:batch.rebuild}]),qualitative:[...qualitative],census:[...census]};
+ }
+ function restore(saved){
+  for(const [target,rows] of [[batches,saved.batches],[qualitative,saved.qualitative],[census,saved.census]]){
+   target.clear();
+   for(const [key,value] of rows)target.set(key,value);
+  }
+ }
+ return {snapshot,restore,removeBatches,removeCampaigns,commit,rematch,annul,classifyComment,formsComments:()=>active().flatMap(batch=>batch.comments).map(({id,campaign,course,code,text,theme})=>({id,campaign,course,code,text,theme})),answerStates:()=>structuredClone(active().flatMap(b=>b.answerStates)),submissions:()=>structuredClone(submissions()),setCensus,roster:()=>structuredClone([...census.values()]),history:()=>Array.from(batches.values(),b=>structuredClone(b.summary)),addVoice:r=>importVoice([r]),importVoice,reviewVoice,voiceRecords:()=>structuredClone([...qualitative.values()]),records:()=>structuredClone(active().flatMap(b=>b.records)),list:()=>active().map(b=>structuredClone(b.summary)),clear:()=>{batches.clear();qualitative.clear();census.clear();}};
 }
 export const testStore=createTestStore();
+export function observeStoreChanges(onChange){
+ for(const method of ['commit','rematch','annul','classifyComment','setCensus','addVoice','importVoice','reviewVoice','clear','removeBatches','removeCampaigns']){
+  const mutate=testStore[method];
+  testStore[method]=(...args)=>{
+   const result=mutate(...args);
+   onChange();
+   return result;
+  };
+ }
+}

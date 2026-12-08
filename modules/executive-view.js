@@ -60,7 +60,7 @@ function favorabilityChart(metrics,weight){
 }
 
 export function renderExecutive(root){
- root.append(el('p','Datos importados en esta sesión. El índice global está pendiente de aprobación.'));
+ root.append(el('p','Datos importados en este navegador. El índice global está pendiente de aprobación.'));
  const campaign=el('select'),stage=el('select');for(const v of [...new Set(testStore.list().map(x=>x.campaign))])campaign.append(new Option(campaignCode(v),v));for(const v of stages)stage.append(el('option',v));const weight=el('select');for(const [v,t] of Object.entries(weights)){const o=el('option',t);o.value=v;weight.append(o);}const out=el('div');root.append(el('p','Convocatoria'),campaign,el('p','Etapa'),stage,el('p','Ponderación de indicadores de materia (provisional)'),weight,out);
  function draw(){if(!campaign.value){out.replaceChildren(el('p','Importa primero un lote.'));return;}const result=executiveTutorial(testStore.records(),{campaign:campaign.value,stage:stage.value});out.replaceChildren(el('h3','Acción tutorial: '+(result.iat===null?'No disponible':result.iat.toFixed(1)+' %')));
  const metrics=executiveIndicators(testStore.records(),{campaign:campaign.value,stage:stage.value,weight:weight.value});

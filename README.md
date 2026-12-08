@@ -4,3 +4,9 @@ Base de desarrollo 3.2, independiente del histórico. Configuración extraída d
 Implementado: catálogo de preguntas, correspondencias y reglas originales, identificación de grupos/niveles, normalización estricta de etiquetas, auditoría de cabeceras, estadística básica y esquema IndexedDB separado. Pendiente: ejecutar las condiciones curriculares y destinos, resolver alias de exportaciones TEST, importador XLSX, persistencia transaccional, matriz DPT/EvCoGSE, módulos analíticos y PDF, pruebas funcionales y publicación. No usar con datos reales todavía. Los módulos visibles pendientes son marcadores, no funcionalidades operativas.
 
 El [servicio local de informes con permisos TEST](docs/phase-4.9.md) incorpora inicio de sesión, consulta, descarga autorizada y persistencia SQLite para instantáneas y auditoría sintéticas. La demostración estática se ejecuta por separado.
+
+### Archivo local de la V5
+
+Las convocatorias, plantillas de profesorado y tutorías importadas, censos y resultados confirmados se conservan en IndexedDB, en el perfil y origen del navegador. Se guardan los datos procesados y el nombre del archivo de resultados. El Excel original se conserva aparte. Una actualización de GitHub Pages en la misma URL mantiene el archivo local. Borrar los datos del sitio o cambiar de navegador, perfil o dispositivo puede dejarlo inaccesible.
+
+En **Centro de importaciones → Archivo local de importaciones** se puede eliminar una selección de archivos de resultados, eliminar un curso académico completo o limpiar todos los datos de trabajo. El borrado por curso alcanza sus convocatorias, profesorado, tutorías, censos y aportaciones. Los borrados requieren confirmación y sus efectos se conservan al recargar.

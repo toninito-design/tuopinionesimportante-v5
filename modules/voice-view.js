@@ -98,7 +98,7 @@ export function renderVoice(root){
   try{
    const result=testStore.importVoice(staged);
    resetImport();
-   status.textContent='Etiquetas conservadas en sesión: '+result.labels;
+   status.textContent='Etiquetas guardadas: '+result.labels;
    draw();
   }catch{
    resetImport();

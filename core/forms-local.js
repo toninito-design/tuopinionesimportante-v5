@@ -1,3 +1,4 @@
+import {formsKey} from './browser-archive.js';
 import {codeOf} from './dictionary.js';
 
 const formsId=header=>/^(id|identificador|response id|id de respuesta)$/i.test(String(header).trim());
@@ -9,7 +10,7 @@ export async function prepareLocalForms(headers,rows,course,campaign){
  if(!isFormsHeader(headers))throw Error('El archivo Forms necesita una columna ID y preguntas con códigos V5 entre corchetes.');
  const idColumn=headers.findIndex(formsId);
  const questionColumns=headers.flatMap((header,index)=>codeOf(header)?[index]:[]);
- sessionKey??=crypto.subtle.generateKey({name:'HMAC',hash:'SHA-256'},false,['sign']);
+ sessionKey??=formsKey();
  const key=await sessionKey;
  const encoder=new TextEncoder();
  const encoded=[];

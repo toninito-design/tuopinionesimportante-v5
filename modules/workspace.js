@@ -1,0 +1,21 @@
+import {emptyConfiguration} from '../core/configuration.js';
+
+let configuration=emptyConfiguration();
+let changed=()=>{};
+export const getConfiguration=()=>configuration;
+export function setConfiguration(next){
+ configuration=next;
+ changed();
+}
+export function observeConfiguration(onChange){changed=onChange;}
+export function removeConfigurations(ids){
+ const selected=new Set(ids);
+ const assignments=configuration.assignments.filter(row=>!selected.has(row.campaign));
+ const codes=new Set(assignments.map(row=>row.teacher));
+ setConfiguration({
+  campaigns:configuration.campaigns.filter(row=>!selected.has(row.id)),
+  assignments,
+  tutors:(configuration.tutors??[]).filter(row=>!selected.has(row.campaign)),
+  teacherNames:Object.fromEntries(Object.entries(configuration.teacherNames??{}).filter(([code])=>codes.has(code)))
+ });
+}

@@ -1,3 +1,4 @@
+import {startArchive} from './archive-status.js';
 import {renderStaffResults} from './staff-results-view.js';
 import {renderSubjectResults} from './subject-results-view.js';
 import {renderReports} from './reports-view.js';
@@ -27,7 +28,8 @@ sidebarToggle.onclick=()=>{
 };
 const nav=document.querySelector('#nav');
 const navButtons=new Map();
-for(const [title,modules] of groups){
+const storageReady=await startArchive(document.querySelector('#archive-status'));
+for(const [title,modules] of storageReady?groups:[]){
  const group=document.createElement('div');
  group.className='nav-group';
  const text=document.createElement('p');
@@ -47,4 +49,4 @@ for(const [title,modules] of groups){
  }
  nav.append(group);
 }
-nav.querySelector('button').click();
+nav.querySelector('button')?.click();

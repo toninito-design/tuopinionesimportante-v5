@@ -27,7 +27,7 @@ export function renderFormsComments(root){
  title.id='forms-voice-heading';
  panel.setAttribute('aria-labelledby',title.id);
  root.append(panel);
- panel.append(title,el('p','Se muestran los comentarios originales de esta sesión, sin nombres ni identificadores añadidos por la V5. El propio texto puede incluir información personal escrita por el alumnado.'));
+ panel.append(title,el('p','Se muestran los comentarios originales del archivo local, sin nombres ni identificadores añadidos por la V5. El propio texto puede incluir información personal escrita por el alumnado.'));
  const comments=testStore.formsComments();
  if(!comments.length){
   panel.append(el('p','Importa un Excel de Forms con las columnas VA01 o VA02 y conserva el lote para consultar las aportaciones.'));

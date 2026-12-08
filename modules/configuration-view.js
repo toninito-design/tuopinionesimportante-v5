@@ -4,14 +4,15 @@ import {parseCSV} from '../core/import-staging.js';
 import {importTeacherSheet,importTutorSheet,isTutorSheet} from '../core/teacher-import.js';
 import {testStore} from '../core/test-store.js';
 import {userMessage} from './user-message.js';
-import {addCampaign,addAssignment,emptyConfiguration,subjects} from '../core/configuration.js';
+import {addCampaign,addAssignment,subjects} from '../core/configuration.js';
 import {d} from '../core/dictionary.js';
-let state=emptyConfiguration();
-export const getConfiguration=()=>state;
-export const teacherName=code=>state.teacherNames?.[code]??code;
+import {getConfiguration,setConfiguration} from './workspace.js';
+export {getConfiguration};
+export const teacherName=code=>getConfiguration().teacherNames?.[code]??code;
 const el=(tag,t)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;return n};
 export function renderConfiguration(root,section){
- root.append(el('p','La configuración permanece en esta pestaña hasta que la cierres o recargues.'));
+ let state=getConfiguration();
+ root.append(el('p','La configuración se guarda en este navegador.'));
  const fields={},form=el('div'),out=el('div'),msg=el('p'),tutors=el('section');
  function field(k,label,values){const l=el('label',label+' '),n=el(values?'select':'input');if(values)for(const v of values)n.append(new Option(k==='campaign'?campaignCode(v):v,v));fields[k]=n;n.id='config-'+k;n.setAttribute('aria-label',label);l.htmlFor=n.id;l.append(n);form.append(l);return n;}
  const campaignMode=section==='Convocatorias e incidencias';
@@ -58,7 +59,7 @@ export function renderConfiguration(root,section){
       .find(rows=>(rows[0]?.length??0)>=3)??[];
      sheets=[{data}];
     }
-    if(token!==version||campaign!==fields.campaign.value)return;
+    if(token!==version||!area.isConnected||campaign!==fields.campaign.value)return;
     let next=state,assigned=0,loadedTutors=null,hasSubjects=false;
     for(const {name,data,tutoring} of sheets){
      const isTutoring=tutoring||isTutorSheet(data);
@@ -72,7 +73,7 @@ export function renderConfiguration(root,section){
      else{hasSubjects=true;assigned=result.added;}
     }
     const rematched=hasSubjects?testStore.rematch(campaign,next.assignments):0;
-    state=next;
+    setConfiguration(state=next);
     status.textContent=[
      hasSubjects?assigned+' asignaciones añadidas':null,
      loadedTutors===null?null:loadedTutors+' tutorías cargadas',
@@ -97,6 +98,6 @@ export function renderConfiguration(root,section){
   }
   tutors.append(table);
  }
- b.onclick=()=>{try{const a=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value.trim()]));if(a.level==='—')a.level=null;const next=campaignMode?addCampaign(state,a):addAssignment(state,a);if(!campaignMode)testStore.rematch(a.campaign,next.assignments);state=next;msg.textContent='Registro añadido.';draw();}catch(e){msg.textContent=userMessage(e);}};
+ b.onclick=()=>{try{const a=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value.trim()]));if(a.level==='—')a.level=null;const next=campaignMode?addCampaign(state,a):addAssignment(state,a);if(!campaignMode)testStore.rematch(a.campaign,next.assignments);setConfiguration(state=next);msg.textContent='Registro añadido.';draw();}catch(e){msg.textContent=userMessage(e);}};
  draw();
 }
