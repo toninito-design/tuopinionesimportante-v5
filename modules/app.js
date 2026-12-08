@@ -14,7 +14,7 @@ import {renderIndividual} from './individual-view.js';
 import {renderEvidence} from './evidence-view.js';
 import {d} from '../core/dictionary.js';
 const groups=[
- ['Datos y configuración',['Centro de importaciones','Diccionario V5','Convocatorias e incidencias','Profesorado','Participación']],
+ ['Datos y configuración',['Diccionario V5','Convocatorias e incidencias','Centro de importaciones','Profesorado','Participación']],
  ['Análisis',['Dashboard ejecutivo','Resultados de participación','Resultados y dimensiones','Resultados por materia','Resultado profesorado','Resultado tutoría','Mapas de calor','Resultados globales','La voz del alumnado','Metas y tendencias']],
  ['Seguimiento pedagógico',['Evaluación individual y comparativas','Evaluación competencial GSE','Acción tutorial','Planes de acción']],
  ['Exportación',['Informes y copias']]
@@ -51,4 +51,4 @@ for(const [title,modules] of storageReady?groups:[]){
  }
  nav.append(group);
 }
-nav.querySelector('button')?.click();
+navButtons.get('Centro de importaciones')?.click();
