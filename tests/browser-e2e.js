@@ -15,6 +15,14 @@ export async function runE2E(page){
  await nav('Profesorado');await root.getByLabel('Convocatoria').selectOption('DEMO-E2E');await root.getByLabel('Curso',{exact:true}).selectOption(course);await root.getByLabel('Materia').selectOption('ENG');await root.getByLabel('Grupo').fill(id.GRUPO_REF);await root.getByLabel('Nivel').selectOption(id.ENG_NIVEL);await root.getByLabel('Docente ficticio').fill('DEMO-T1');await btn('Añadir').click();await root.getByText('Registro añadido.',{exact:true}).waitFor();
  await nav('Centro de importaciones');await sel(0).selectOption('DEMO-E2E');await sel(1).selectOption(course);await root.locator('input[type=file]').setInputFiles({name:'demo.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});await btn('Prevalidar archivo').click();await root.getByText('Registros preparados: 60',{exact:true}).waitFor();await sel(1).selectOption('1ESO');assert.equal(await btn('Guardar importación').count(),0,'Cambiar curso invalida prevalidación');await sel(1).selectOption(course);await btn('Prevalidar archivo').click();await root.getByText('Registros preparados: 60',{exact:true}).waitFor();await btn('Guardar importación').click();await root.getByText('Importación confirmada: 60 registros',{exact:true}).waitFor();
  await nav('Participación');await sel(0).selectOption('DEMO-E2E');await sel(1).selectOption(course);await sel(2).selectOption(id.GRUPO_REF);await root.locator('input[type=number]').fill('20');await btn('Guardar censo').click();await root.getByText('50.0 %',{exact:true}).waitFor();
+ await nav('Resultados de participación');
+ assert.equal(await root.getByRole('article').count(),28);
+ const center=root.getByRole('article').filter({has:page.getByRole('heading',{name:'Centro',exact:true})});
+ assert.match(await center.innerText(),/50,0\s*%/);
+ assert.match(await center.innerText(),/20 personas convocadas/);
+ const group=root.getByRole('article').filter({has:page.getByRole('heading',{name:'2.º ESO · '+id.GRUPO_REF,exact:true})});
+ assert.match(await group.innerText(),/50,0\s*%/);
+ assert.equal(await group.locator('.participation-ring').evaluate(ring=>getComputedStyle(ring).backgroundImage.startsWith('conic-gradient')),true);
  await nav('Dashboard ejecutivo');await root.getByText('Acción tutorial: 80.0 %',{exact:true}).waitFor();await root.getByRole('heading',{name:'Práctica docente',exact:true}).waitFor();await sel(2).selectOption('byParticipant');await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();await sel(2).selectOption('byGroup');await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();
  const chart=root.getByRole('region',{name:'Favorabilidad por indicador'});
  await chart.getByRole('heading',{name:'Cómo leer el gráfico'}).waitFor();

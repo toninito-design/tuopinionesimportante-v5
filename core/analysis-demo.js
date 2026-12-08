@@ -11,6 +11,12 @@ export function participation(rows,roster,campaign,submissions=rows){
  return {course,group,expected,responded:submitted>=10?submitted:null,valid:n>=10&&submitted>=10?n:null,rate:submitted>=10&&expected!==null&&submitted<=expected?100*submitted/expected:null,review:expected!==null&&submitted>expected};
  });
 }
+export function summarizeParticipation(metrics){
+ const available=metrics.filter(metric=>metric.rate!==null);
+ const responded=available.reduce((total,metric)=>total+metric.responded,0);
+ const expected=available.reduce((total,metric)=>total+metric.expected,0);
+ return {responded,expected,rate:expected?100*responded/expected:null,included:available.length};
+}
 export function heatmap(rows,campaign){
  if(rows.some(r=>r.mode!=='TEST'||!/^DEMO-[0-9]+$/.test(r.respondentId)))throw Error('Solo TEST');
  const selected=rows.filter(r=>r.campaign===campaign);

@@ -10,3 +10,7 @@ El [servicio local de informes con permisos TEST](docs/phase-4.9.md) incorpora i
 Las convocatorias, plantillas de profesorado y tutorías importadas, censos y resultados confirmados se conservan en IndexedDB, en el perfil y origen del navegador. Se guardan los datos procesados y el nombre del archivo de resultados. El Excel original se conserva aparte. Una actualización de GitHub Pages en la misma URL mantiene el archivo local. Borrar los datos del sitio o cambiar de navegador, perfil o dispositivo puede dejarlo inaccesible.
 
 En **Centro de importaciones → Archivo local de importaciones** se puede eliminar una selección de archivos de resultados, eliminar un curso académico completo o limpiar todos los datos de trabajo. El borrado por curso alcanza sus convocatorias, profesorado, tutorías, censos y aportaciones. Los borrados requieren confirmación y sus efectos se conservan al recargar.
+
+### Resultados de participación
+
+El censo de convocados de cada grupo se edita en **Datos y configuración → Participación**. En **Análisis → Resultados de participación** se comparan los porcentajes del centro, las etapas, los cursos y sus grupos en una misma vista. Los agregados dividen la suma de envíos identificables entre la suma de los censos de los grupos con porcentaje disponible. Las tarjetas marcan cuándo falta cobertura de grupos.
