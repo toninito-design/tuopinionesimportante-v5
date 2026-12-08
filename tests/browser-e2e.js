@@ -347,6 +347,9 @@ export async function runE2E(page){
  await root.getByLabel('Meta de Escucha del tutor',{exact:true}).fill('84');
  await root.getByLabel('Meta de Escucha del tutor',{exact:true}).press('Tab');
  await root.getByText(/80 % favorable · 10 participantes · Meta 84 % · -4 pp/).waitFor();
+ const tutorialChart=root.getByRole('img',{name:/TU03.*80 % de favorabilidad; meta 84 %/});
+ await tutorialChart.waitFor();
+ assert.equal(await tutorialChart.locator('.tutorial-chart-marker').evaluate(marker=>marker.style.getPropertyValue('--target')),'84%');
  const tutorialDownload=page.waitForEvent('download');
  await btn('Descargar PDF').click();
  const tutorialFile=await tutorialDownload;

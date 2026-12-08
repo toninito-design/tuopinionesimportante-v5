@@ -73,6 +73,23 @@ function describe(metric,target){
  };
 }
 
+function resultChart(label,score,target){
+ const chart=el('div'),track=el('div'),fill=el('span'),marker=el('span'),axis=el('div');
+ chart.className='tutorial-result-chart';
+ chart.setAttribute('role','img');
+ chart.setAttribute('aria-label',label+': '+number.format(score)+' % de favorabilidad; meta '+target+' %');
+ track.className='tutorial-chart-track';
+ fill.className='tutorial-chart-fill';
+ fill.style.setProperty('--result',score+'%');
+ marker.className='tutorial-chart-marker';
+ marker.style.setProperty('--target',target+'%');
+ axis.className='tutorial-chart-axis';
+ axis.append(el('span','0 %'),el('span','50 %'),el('span','100 %'));
+ track.append(fill,marker);
+ chart.append(track,axis);
+ return chart;
+}
+
 export function renderTutorialProfile(root){
  const configuration=getConfiguration(),tutors=configuration.tutors??[];
  const filters=el('div'),out=el('div');
@@ -128,14 +145,19 @@ export function renderTutorialProfile(root){
     setConfiguration({...current,tutorialTargets:{...stored,[id]:{...stored[id],[selection]:{...targets}}}});
     drawReport();
    },'Las metas de favorabilidad empiezan en el 80 % y se guardan para esta tutoría y convocatoria. Introduce un número entero entre 0 y 100.'),
-   el('p','La lectura de la meta requiere cobertura confirmada de al menos el 80 %. pp significa puntos porcentuales.'),report);
+   el('p','La barra morada muestra la favorabilidad y la marca vertical indica la meta. La lectura de la meta requiere cobertura confirmada de al menos el 80 %. pp significa puntos porcentuales.'),report);
 
   function content(){
    return aspects.map(aspect=>{
     const teaching=teacher?aspect.teaching:[];
     return {title:aspect.title,dpt:aspect.dpt,prompt:aspect.prompt,findings:[
      [aspect.tutorial,'Tutoría del grupo'],...teaching.map(code=>[code,'Docencia en el grupo'])
-    ].map(([code,scope])=>({title:scope+' · '+code+' · '+metrics[code].label,...describe(metrics[code],targetFor(code))}))};
+    ].map(([code,scope])=>({
+     title:scope+' · '+code+' · '+metrics[code].label,
+     score:metrics[code].result?.byParticipant?.favorable,
+     target:targetFor(code),
+     ...describe(metrics[code],targetFor(code))
+    }))};
    });
   }
   function drawReport(){
@@ -144,7 +166,10 @@ export function renderTutorialProfile(root){
     grid.className='subject-results-grid';
     for(const entry of aspect.findings){
      const card=el('article');
-     card.append(el('h4',entry.title),el('p',entry.data),el('p',entry.reading));
+     card.className='tutorial-result-card';
+     card.append(el('h4',entry.title),el('p',entry.data));
+     if(entry.score!==undefined)card.append(resultChart(entry.title,entry.score,entry.target));
+     card.append(el('p',entry.reading));
      grid.append(card);
     }
     section.append(el('h3',aspect.title),el('p',aspect.dpt),grid,el('p',aspect.prompt));

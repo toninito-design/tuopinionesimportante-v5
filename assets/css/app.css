@@ -455,3 +455,23 @@ body.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
 .evcogse-target-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .35rem .65rem; }
 #content .evcogse-target-grid input { display: block; width: 5rem; }
 .evcogse-evidence-card table { min-width: 46rem; }
+
+.tutorial-result-card {
+  min-width: 0;
+  padding: .8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+}
+.tutorial-result-card h4 { margin: 0 0 .45rem; }
+.tutorial-result-chart { margin: .7rem 0 .55rem; }
+.tutorial-chart-track { height: .75rem; position: relative; border-radius: .4rem; background: var(--gse-mist); }
+.tutorial-chart-fill { display: block; width: var(--result); height: 100%; border-radius: inherit; background: var(--gse-purple); }
+.tutorial-chart-marker {
+  position: absolute;
+  inset-block: -.22rem;
+  inset-inline-start: clamp(0px, calc(var(--target) - 1px), calc(100% - 2px));
+  width: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--paper);
+}
+.tutorial-chart-axis { display: flex; justify-content: space-between; margin-top: .35rem; font-size: .75rem; color: var(--muted); }
