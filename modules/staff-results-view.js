@@ -1,3 +1,4 @@
+import {downloadPdf,textPdf} from './text-pdf.js';
 import {renderTutorialOverview} from './tutorial-overview-view.js';
 import {distributionCell,formatCourse,overviewLegend} from './subject-overview-chart.js';
 import curriculum from '../config/curriculum.js';
@@ -119,7 +120,9 @@ function renderTeacherOverview(root){
  const rows=testStore.records().filter(row=>row.scope==='subject');
  const assignments=getConfiguration().assignments;
  setOptions(campaign,campaigns.map(({id})=>[id,campaignCode(id)]));
- root.append(filters,overviewLegend(),out);
+ const exportButton=el('button','Exportar PDF');
+ exportButton.type='button';
+ root.append(filters,exportButton,overviewLegend(),out);
  let contexts=[];
  const subjectOf=row=>row.code.slice(0,row.code.lastIndexOf('_'));
  function selectTeacher(){
@@ -142,6 +145,8 @@ function renderTeacherOverview(root){
   draw();
  }
  function draw(){
+  exportButton.disabled=true;
+  exportButton.onclick=null;
   out.replaceChildren();
   if(!subject.value){
    out.append(el('p','Importa el profesorado y asigna las materias a sus docentes para ver sus resultados.'));
@@ -167,9 +172,11 @@ function renderTeacherOverview(root){
   section.setAttribute('aria-label','Resultados del docente por dimensión');
   wrap.className='analysis-table-scroll staff-course-overview';
   const heading=teacherName(teacherCode)+' · '+(curriculumNames.get(subjectCode)??subjectCode);
+  const columns=['Resultado conjunto',...scope.map(({course,group})=>formatCourse(course)+' · '+group)];
+  const report=[];
   table.append(el('caption',heading));
   const header=table.createTHead().insertRow(),body=table.createTBody();
-  for(const label of ['Dimensión','Resultado conjunto',...scope.map(({course,group})=>formatCourse(course)+' · '+group)]){
+  for(const label of ['Dimensión',...columns]){
    const th=el('th',label);
    th.scope='col';
    header.append(th);
@@ -179,21 +186,51 @@ function renderTeacherOverview(root){
    const row=body.insertRow(),th=el('th',code+' · '+label);
    th.scope='row';
    row.append(th);
+   const results=[];
+   report.push({title:code+' · '+label,results});
    const matching=source.filter(row=>row.code===prefix+code);
    for(const context of [{},...scope]){
     const cell=row.insertCell();
     if(context.course&&!codesByCourse.get(context.course).has(code)){
      cell.textContent='No aplica';
+     results.push(cell.textContent);
      continue;
     }
     const scoped=matching.filter(row=>!context.course||(row.course===context.course&&row.group===context.group));
     const result=subjectDistribution(scoped,{campaign:campaign.value,subjectCode,code,teacher:teacherCode});
     distributionCell(cell,result,scoped.some(row=>row.teacher===teacherCode));
+    if(!result){
+     results.push(cell.textContent);
+     continue;
+    }
+    const format=value=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:1}).format(value)+' %';
+    const share=count=>format(100*count/result.ratings);
+    const favorable=share(result.counts[2]+result.counts[3]);
+    const distribution=result.counts.map((count,i)=>answers[i]+' '+share(count)).join(' · ');
+    results.push(favorable+' favorable · '+result.participants+' participantes · '+distribution);
    }
   }
   wrap.append(table);
   section.append(wrap);
   out.append(section);
+  const period=campaignCode(campaign.value);
+  exportButton.disabled=false;
+  exportButton.onclick=()=>{
+   const pdf=textPdf(line=>{
+    line('Tu opinión es importante V5 · Uso interno',{color:'0.57 0.16 0.55',after:5});
+    line('Resultados por docente',{size:20,bold:true,after:5});
+    line(heading,{size:13,bold:true});
+    line('Convocatoria: '+period,{after:8});
+    line('Favorabilidad: respuestas Bastante o Mucho.',{after:8});
+    for(const entry of report){
+     line(entry.title,{size:12,bold:true,color:'0.57 0.16 0.55'});
+     entry.results.forEach((value,i)=>line(columns[i]+': '+value));
+     line('',{after:7});
+    }
+   });
+   const tag=period.replace(/[^\w-]/g,'_');
+   downloadPdf(pdf,'Resultados_docente_'+subjectCode+'_'+tag+'.pdf');
+  };
  }
  campaign.onchange=selectTeacher;
  teacher.onchange=selectSubject;

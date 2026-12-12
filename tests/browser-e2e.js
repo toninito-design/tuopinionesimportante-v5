@@ -319,6 +319,17 @@ export async function runE2E(page){
  const teacherExplanations=teacherOverview.getByRole('row').filter({hasText:'PD01'});
  assert.equal(await teacherExplanations.getByRole('img',{name:/Mucho: 80,0/}).count(),2);
  await teacherOverview.getByRole('rowheader',{name:/PD02/}).waitFor();
+ const overviewDownload=page.waitForEvent('download');
+ await root.getByRole('button',{name:'Exportar PDF',exact:true}).click();
+ const overviewPdf=await overviewDownload;
+ assert.match(overviewPdf.suggestedFilename(),/^Resultados_docente_ENG_.*\.pdf$/);
+ const overviewPdfText=await readFile(await overviewPdf.path(),'ascii');
+ assert.match(overviewPdfText,/^%PDF-1\.4/);
+ assert.match(overviewPdfText,/Docente ficticio B/);
+ assert.doesNotMatch(overviewPdfText,/Docente ficticio A/);
+ assert.match(overviewPdfText,/PD01/);
+ assert.match(overviewPdfText,/80 % favorable/);
+
  await nav('Evaluación competencial GSE');
  await root.getByLabel('Convocatoria',{exact:true}).selectOption('DEMO-E2E-NEXT');
  await root.getByLabel('Docente',{exact:true}).selectOption({label:'Docente ficticio B'});
