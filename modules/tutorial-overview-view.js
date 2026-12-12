@@ -53,6 +53,8 @@ function resultsTable(rows,campaign,questions,contexts){
   const line=body.insertRow(),title=el('th',question.code+' · '+question.es);
   title.scope='row';
   line.append(title);
+  const results=[];
+  report.push({title:title.textContent,results});
   for(const {course,group} of contexts){
    const code=question.code;
    const cell=line.insertCell();
