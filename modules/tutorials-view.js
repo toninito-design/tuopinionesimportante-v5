@@ -7,8 +7,10 @@ function el(tag,text){
 }
 
 export function renderTutorials(root){
- const list=el('div'),preview=el('section');
- list.className='tutorial-library';
+ const list=el('div'),guides=el('div'),imports=el('section'),importGuides=el('div'),preview=el('section');
+ guides.className=importGuides.className='tutorial-library';
+ imports.append(el('h3','Importación encuestas en la V5'),importGuides);
+ list.append(guides,imports);
  preview.className='tutorial-viewer';
  preview.hidden=true;
  root.append(list,preview);
@@ -31,7 +33,7 @@ export function renderTutorials(root){
   title.focus();
  }
 
- for(const item of tutoriales){
+ function addCard(item,container){
   const card=el('article'),actions=el('div'),read=el('button','Consultar PDF');
   const download=el('a','Descargar PDF'),print=el('a','Abrir para imprimir');
   const url=new URL('../assets/tutoriales/'+item.file,import.meta.url).href;
@@ -48,6 +50,12 @@ export function renderTutorials(root){
   actions.className='tutorial-library-actions';
   actions.append(read,download,print);
   card.append(el('h3',item.title),el('p',item.description),actions);
-  list.append(card);
+  container.append(card);
  }
+ for(const item of tutoriales)addCard(item,guides);
+ addCard({
+  title:'Importar encuestas en la V5',
+  description:'Convocatorias, importación de Excel de Forms, profesorado, tutorías y participación.',
+  file:'importacion-encuestas-v5.pdf'
+ },importGuides);
 }
