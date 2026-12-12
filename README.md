@@ -36,3 +36,5 @@ Las metas de favorabilidad del perfil EvCoGSE se editan por indicador, docente y
 En **Evaluación competencial GSE** y **Acción tutorial** se puede iniciar un plan desde la evidencia. **Planes de acción** conserva borradores y acuerdos en el navegador, con punto de partida, objetivo, actuación, responsable, fechas, evidencia y notas de revisión. Liderazgo exige evidencia independiente de transferencia. Los borradores por materia siguen disponibles en una sección desplegable.
 
 La portada permite seleccionar **Devesa Elche**, **Julio Verne School** o **Devesa Carlet**. JVS abre el diccionario y el archivo local existentes en el mismo navegador. Elche y Carlet quedan pendientes y sus entradas no abren el archivo de JVS. El nombre del centro activo se muestra en el encabezado y en el resultado de prevalidación.
+
+En **Informes y copias → Ejecutivo**, el informe incluye una lectura global, el desglose por ámbito y las gráficas de favorabilidad y media de cada dimensión. La síntesis global da el mismo peso a cada dimensión disponible. La vista impresa incorpora las gráficas y el CSV conserva la tabla de resultados.
