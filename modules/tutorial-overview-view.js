@@ -1,9 +1,10 @@
+import {downloadPdf,textPdf} from './text-pdf.js';
 import {campaignCode} from '../core/configuration.js';
 import {d} from '../core/dictionary.js';
 import {indicator} from '../core/evidence.js';
 import {testStore} from '../core/test-store.js';
 import {getConfiguration} from './workspace.js';
-import {distributionCell,formatCourse,overviewLegend} from './subject-overview-chart.js';
+import {distributionCell,distributionSummary,formatCourse,overviewLegend} from './subject-overview-chart.js';
 
 function el(tag,text){
  const node=document.createElement(tag);
@@ -41,6 +42,7 @@ function contextsFor(rows,tutors,campaign){
 }
 
 function resultsTable(rows,campaign,questions,contexts){
+ const report=[];
  const table=el('table'),header=table.createTHead().insertRow(),body=table.createTBody();
  for(const label of ['Pregunta de tutoría',...contexts.map(context=>context.label)]){
   const cell=el('th',label);
@@ -56,14 +58,17 @@ function resultsTable(rows,campaign,questions,contexts){
    const cell=line.insertCell();
    if(!d.courses[course].some(item=>item.code===code)){
     cell.textContent='No aplica';
+    results.push(cell.textContent);
     continue;
    }
    const data=indicator(rows,{campaign,course,group,code,scope:'course_group',mode:'TEST'});
    const hasData=rows.some(row=>row.course===course&&row.group===group&&row.code===code);
-   distributionCell(cell,data.n===null?null:{counts:data.distribution,ratings:data.n,participants:data.n},hasData);
+   const result=data.n===null?null:{counts:data.distribution,ratings:data.n,participants:data.n};
+   distributionCell(cell,result,hasData);
+   results.push(result?distributionSummary(result):cell.textContent);
   }
  }
- return table;
+ return {table,report};
 }
 
 export function renderTutorialOverview(root,questions,compare){
@@ -73,9 +78,15 @@ export function renderTutorialOverview(root,questions,compare){
  controls.className='subject-result-filters';
  const campaign=filter(controls,'Convocatoria');
  const first=filter(controls,compare?'Primera tutoría':'Tutor y grupo');
+ const exportButton=compare?null:el('button','Exportar PDF');
  const second=compare?filter(controls,'Segunda tutoría'):null;
  options(campaign,campaigns.map(({id})=>({id,label:campaignCode(id)})),'Sin convocatorias');
- root.append(controls,el('p','El nombre procede de la hoja Tutorías del Excel de profesorado. Las respuestas corresponden al curso y grupo.'),overviewLegend(),out);
+ root.append(controls);
+ if(exportButton){
+  exportButton.type='button';
+  root.append(exportButton);
+ }
+ root.append(el('p','El nombre procede de la hoja Tutorías del Excel de profesorado. Las respuestas corresponden al curso y grupo.'),overviewLegend(),out);
  let contexts=[];
  function refresh(){
   contexts=contextsFor(rows,tutors,campaign.value);
@@ -88,6 +99,10 @@ export function renderTutorialOverview(root,questions,compare){
  }
  function draw(){
   out.replaceChildren();
+  if(exportButton){
+   exportButton.disabled=true;
+   exportButton.onclick=null;
+  }
   const selected=[first,second].filter(Boolean).map(input=>contexts.find(context=>context.id===input.value)).filter(Boolean);
   if(selected.length<(compare?2:1)){
    out.append(el('p',compare?'Se necesitan dos tutorías distintas en la convocatoria para comparar.':'Importa resultados de tutoría o la hoja Tutorías para elegir un grupo.'));
@@ -98,7 +113,28 @@ export function renderTutorialOverview(root,questions,compare){
   panel.className='subject-overview';
   panel.setAttribute('aria-label',title);
   wrap.className='analysis-table-scroll tutorial-overview';
-  wrap.append(resultsTable(rows.filter(row=>row.campaign===campaign.value),campaign.value,questions,selected));
+  const {table,report}=resultsTable(rows.filter(row=>row.campaign===campaign.value),campaign.value,questions,selected);
+  wrap.append(table);
+  if(exportButton){
+   const period=campaignCode(campaign.value);
+   const [context]=selected;
+   exportButton.disabled=false;
+   exportButton.onclick=()=>{
+    const pdf=textPdf(line=>{
+     line('Tu opinión es importante V5 · Uso interno',{color:'0.57 0.16 0.55',after:5});
+     line('Resultados de tutoría',{size:20,bold:true,after:5});
+     line(context.label,{size:13,bold:true});
+     line('Convocatoria: '+period,{after:8});
+     line('Favorabilidad: respuestas Bastante o Mucho.',{after:8});
+     for(const entry of report){
+      line(entry.title,{size:12,bold:true,color:'0.57 0.16 0.55'});
+      line(entry.results[0],{after:7});
+     }
+    });
+    const suffix=(context.id+'_'+period).replace(/[^\w-]/g,'_');
+    downloadPdf(pdf,'Resultados_tutoria_'+suffix+'.pdf');
+   };
+  }
   panel.append(el('h3',title),wrap);
   out.append(panel);
  }

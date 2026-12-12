@@ -213,6 +213,16 @@ export async function runE2E(page){
  const singleTutor=root.getByRole('region',{name:'Todas las preguntas de tutoría',exact:true});
  assert.equal(await singleTutor.getByRole('rowheader').count(),5);
  assert.equal(await singleTutor.getByRole('row').filter({hasText:'TU03'}).getByRole('img',{name:/Mucho: 80,0/}).count(),1);
+ const tutorDownload=page.waitForEvent('download');
+ await root.getByRole('button',{name:'Exportar PDF',exact:true}).click();
+ const tutorPdf=await tutorDownload;
+ assert.match(tutorPdf.suggestedFilename(),/^Resultados_tutoria_2ESO-/);
+ const tutorPdfText=await readFile(await tutorPdf.path(),'ascii');
+ assert.match(tutorPdfText,/^%PDF-1\.4/);
+ assert.match(tutorPdfText,/Tutora ficticia/);
+ assert.doesNotMatch(tutorPdfText,/Tutor ficticio/);
+ assert.match(tutorPdfText,/80,0 % favorable/);
+ for(const code of ['TU01','TU02','TU03','TU04','TU05'])assert.match(tutorPdfText,new RegExp(code));
  await btn('Comparar tutorías').click();
  await tutorialFilters.getByLabel('Convocatoria').selectOption('DEMO-E2E-NEXT');
  await tutorialFilters.getByLabel('Primera tutoría').selectOption(course+'-'+id.GRUPO_REF);

@@ -8,6 +8,13 @@ const formatPercent=new Intl.NumberFormat('es-ES',{style:'percent',minimumFracti
 export const formatCourse=course=>course.replace(/^(\d+)(P|ESO|BAC)$/,(_,year,stage)=>
  year+'.º '+({P:'Primaria',ESO:'ESO',BAC:'Bachillerato'}[stage]));
 
+export function distributionSummary(result){
+ const share=count=>formatPercent.format(count/result.ratings);
+ const favorable=share(result.counts[2]+result.counts[3]);
+ const breakdown=result.counts.map((count,i)=>answers[i]+' '+share(count)).join(' · ');
+ return favorable+' favorable · '+result.participants+' participantes · '+breakdown;
+}
+
 export function distributionCell(cell,result,hasData){
  if(!result){
   cell.textContent=hasData?'Evidencia insuficiente':'Sin datos';
