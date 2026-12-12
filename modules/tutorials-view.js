@@ -1,4 +1,4 @@
-import {tutoriales} from '../config/tutoriales.js';
+import {tutoriales,tutorialesAnalisis} from '../config/tutoriales.js';
 
 function el(tag,text){
  const node=document.createElement(tag);
@@ -10,7 +10,10 @@ export function renderTutorials(root){
  const list=el('div'),guides=el('div'),imports=el('section'),importGuides=el('div'),preview=el('section');
  guides.className=importGuides.className='tutorial-library';
  imports.append(el('h3','Importación encuestas en la V5'),importGuides);
- list.append(guides,imports);
+ const analysis=el('section'),analysisGuides=el('div');
+ analysisGuides.className='tutorial-library';
+ analysis.append(el('h3','Tutoriales módulo de análisis'),analysisGuides);
+ list.append(guides,imports,analysis);
  preview.className='tutorial-viewer';
  preview.hidden=true;
  root.append(list,preview);
@@ -58,4 +61,5 @@ export function renderTutorials(root){
   description:'Convocatorias, importación de Excel de Forms, profesorado, tutorías y participación.',
   file:'importacion-encuestas-v5.pdf'
  },importGuides);
+ for(const item of tutorialesAnalisis)addCard(item,analysisGuides);
 }

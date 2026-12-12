@@ -19,4 +19,18 @@ const importedPdf=page.waitForEvent('download');
 await imports.getByRole('link',{name:'Descargar PDF · Importar encuestas en la V5'}).click();
 if((await importedPdf).suggestedFilename()!=='importacion-encuestas-v5.pdf')throw Error('Descarga incorrecta');
 console.log('PASS: consulta, descarga y enlace de impresión de la guía de importación');
+const analysis=docs.locator('section').filter({has:page.getByRole('heading',{name:'Tutoriales módulo de análisis',exact:true})});
+const analysisCards=analysis.locator('article');
+if(await analysisCards.count()!==10)throw Error('Guías de análisis incompletas');
+for(const card of await analysisCards.all()){
+ const download=card.getByRole('link',{name:/Descargar PDF/});
+ const print=card.getByRole('link',{name:/Abrir para imprimir/});
+ const url=await download.getAttribute('href');
+ if(await print.getAttribute('href')!==url||await print.getAttribute('target')!=='_blank')throw Error('Impresión incorrecta: '+url);
+ if(!(await (await page.request.get(url)).body()).subarray(0,4).equals(Buffer.from('%PDF')))throw Error('Guía no disponible: '+url);
+ await card.getByRole('button',{name:/Consultar PDF/}).click();
+ if(await docs.locator('iframe').getAttribute('src')!==url)throw Error('Consulta incorrecta: '+url);
+ await docs.getByRole('button',{name:'Cerrar consulta'}).click();
+}
+console.log('PASS: diez guías de análisis con consulta, descarga e impresión');
 await runE2E(page);await runSecureReports(page);if(errors.length)throw Error(errors.join('; '));}finally{await browser?.close();await new Promise(r=>server.close(r));}
