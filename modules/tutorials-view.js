@@ -1,4 +1,4 @@
-import {tutoriales,tutorialesAnalisis} from '../config/tutoriales.js';
+import {tutoriales,tutorialesAnalisis,tutorialesSeguimiento} from '../config/tutoriales.js';
 
 function el(tag,text){
  const node=document.createElement(tag);
@@ -13,7 +13,10 @@ export function renderTutorials(root){
  const analysis=el('section'),analysisGuides=el('div');
  analysisGuides.className='tutorial-library';
  analysis.append(el('h3','Tutoriales módulo de análisis'),analysisGuides);
- list.append(guides,imports,analysis);
+ const followUp=el('section'),followUpGuides=el('div');
+ followUpGuides.className='tutorial-library';
+ followUp.append(el('h3','Tutoriales de seguimiento pedagógico'),followUpGuides);
+ list.append(guides,imports,analysis,followUp);
  preview.className='tutorial-viewer';
  preview.hidden=true;
  root.append(list,preview);
@@ -62,4 +65,5 @@ export function renderTutorials(root){
   file:'importacion-encuestas-v5.pdf'
  },importGuides);
  for(const item of tutorialesAnalisis)addCard(item,analysisGuides);
+ for(const item of tutorialesSeguimiento)addCard(item,followUpGuides);
 }

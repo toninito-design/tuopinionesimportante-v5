@@ -33,4 +33,20 @@ for(const card of await analysisCards.all()){
  await docs.getByRole('button',{name:'Cerrar consulta'}).click();
 }
 console.log('PASS: diez guías de análisis con consulta, descarga e impresión');
+const followUp=docs.locator('section').filter({has:page.getByRole('heading',{name:'Tutoriales de seguimiento pedagógico',exact:true})});
+const followUpCards=followUp.locator('article');
+if(await followUpCards.count()!==4)throw Error('Guías de seguimiento incompletas');
+for(const card of await followUpCards.all()){
+ const download=card.getByRole('link',{name:/Descargar PDF/});
+ const print=card.getByRole('link',{name:/Abrir para imprimir/});
+ const url=await download.getAttribute('href');
+ if(await print.getAttribute('href')!==url||await print.getAttribute('target')!=='_blank')throw Error('Impresión incorrecta: '+url);
+ await card.getByRole('button',{name:/Consultar PDF/}).click();
+ if(await docs.locator('iframe').getAttribute('src')!==url)throw Error('Consulta incorrecta: '+url);
+ await docs.getByRole('button',{name:'Cerrar consulta'}).click();
+ const saved=page.waitForEvent('download');
+ await download.click();
+ const result=await saved;
+ if(!url.endsWith('/'+result.suggestedFilename())||!(await readFile(await result.path())).subarray(0,4).equals(Buffer.from('%PDF')))throw Error('Descarga incorrecta: '+url);
+}
 await runE2E(page);await runSecureReports(page);if(errors.length)throw Error(errors.join('; '));}finally{await browser?.close();await new Promise(r=>server.close(r));}

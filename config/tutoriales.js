@@ -16,3 +16,10 @@ export const tutorialesAnalisis=[
  {title:'La voz del alumnado',description:'Consulta y clasificación de las respuestas abiertas.',file:'voz-alumnado.pdf'},
  {title:'Metas y tendencias',description:'Comparación de convocatorias y seguimiento de metas.',file:'metas-tendencias.pdf'},
 ];
+
+export const tutorialesSeguimiento=[
+ {title:'Evaluación individual y comparativas',description:'Selección de contexto, referencias y lectura de la cobertura.',file:'seguimiento-evaluacion-individual.pdf'},
+ {title:'Evaluación competencial GSE',description:'Informe conjunto del docente, metas y preparación de la entrevista.',file:'seguimiento-evaluacion-competencial.pdf'},
+ {title:'Acción tutorial',description:'Tutoría por curso y grupo, gráficas, metas y resumen de entrevista.',file:'seguimiento-accion-tutorial.pdf'},
+ {title:'Planes de acción',description:'Creación de borradores, acuerdos y registro de su revisión.',file:'seguimiento-planes-de-accion.pdf'},
+];
