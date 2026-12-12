@@ -49,4 +49,15 @@ for(const card of await followUpCards.all()){
  const result=await saved;
  if(!url.endsWith('/'+result.suggestedFilename())||!(await readFile(await result.path())).subarray(0,4).equals(Buffer.from('%PDF')))throw Error('Descarga incorrecta: '+url);
 }
+const exportGuides=docs.locator('section').filter({has:page.getByRole('heading',{name:'Tutoriales de exportación',exact:true})});
+await exportGuides.getByRole('button',{name:'Consultar PDF · Informes y copias'}).click();
+const reportGuideUrl=await docs.locator('iframe').getAttribute('src');
+if(!reportGuideUrl.endsWith('/informes-y-copias.pdf'))throw Error('Consulta incorrecta de Informes y copias');
+await docs.getByRole('button',{name:'Cerrar consulta'}).click();
+const reportGuidePrint=exportGuides.getByRole('link',{name:'Abrir para imprimir · Informes y copias'});
+if(await reportGuidePrint.getAttribute('href')!==reportGuideUrl||await reportGuidePrint.getAttribute('target')!=='_blank')throw Error('Impresión incorrecta de Informes y copias');
+const reportGuideDownload=page.waitForEvent('download');
+await exportGuides.getByRole('link',{name:'Descargar PDF · Informes y copias'}).click();
+const reportGuideFile=await reportGuideDownload;
+if(reportGuideFile.suggestedFilename()!=='informes-y-copias.pdf'||!(await readFile(await reportGuideFile.path())).subarray(0,4).equals(Buffer.from('%PDF')))throw Error('Descarga incorrecta de Informes y copias');
 await runE2E(page);await runSecureReports(page);if(errors.length)throw Error(errors.join('; '));}finally{await browser?.close();await new Promise(r=>server.close(r));}

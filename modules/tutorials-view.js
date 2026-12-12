@@ -16,7 +16,10 @@ export function renderTutorials(root){
  const followUp=el('section'),followUpGuides=el('div');
  followUpGuides.className='tutorial-library';
  followUp.append(el('h3','Tutoriales de seguimiento pedagógico'),followUpGuides);
- list.append(guides,imports,analysis,followUp);
+ const exports=el('section'),exportGuides=el('div');
+ exportGuides.className='tutorial-library';
+ exports.append(el('h3','Tutoriales de exportación'),exportGuides);
+ list.append(guides,imports,analysis,followUp,exports);
  preview.className='tutorial-viewer';
  preview.hidden=true;
  root.append(list,preview);
@@ -66,4 +69,9 @@ export function renderTutorials(root){
  },importGuides);
  for(const item of tutorialesAnalisis)addCard(item,analysisGuides);
  for(const item of tutorialesSeguimiento)addCard(item,followUpGuides);
+ addCard({
+  title:'Informes y copias',
+  description:'Preparación de informes, exportación a PDF y CSV y copia de la configuración.',
+  file:'informes-y-copias.pdf'
+ },exportGuides);
 }
