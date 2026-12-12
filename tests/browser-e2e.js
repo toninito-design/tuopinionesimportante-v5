@@ -96,6 +96,15 @@ export async function runE2E(page){
  await root.getByLabel('Asignación docente').waitFor();
  const individualRow=root.getByRole('row').filter({has:page.getByRole('cell',{name:'ENG_PD01',exact:true})});
  assert.deepEqual(await individualRow.getByRole('cell').allTextContents(),['ENG_PD01','Disponible','80','3.6','10','100']);
+ const explanationCard=root.locator('.individual-report article').filter({hasText:'ENG_PD01'});
+ await explanationCard.getByRole('heading',{name:'ENG_PD01 · Explicaciones',exact:true}).waitFor();
+ await explanationCard.getByText('¿Entiendes las explicaciones del profesorado?',{exact:true}).waitFor();
+ assert.equal(await explanationCard.locator('meter[aria-label="Favorabilidad"]').getAttribute('value'),'80');
+ assert.equal(await explanationCard.locator('meter[aria-label="Media"]').getAttribute('value'),'3.6');
+ await page.emulateMedia({media:'print'});
+ assert.ok(await explanationCard.isVisible());
+ assert.ok((await page.pdf({format:'A4',printBackground:true})).subarray(0,4).equals(Buffer.from('%PDF')));
+ await page.emulateMedia({media:null});
  const individualDownload=page.waitForEvent('download');
  await btn('Exportar CSV').click();
  const individualFile=await individualDownload;

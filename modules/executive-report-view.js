@@ -4,8 +4,8 @@ import indicators from '../config/indicadores.js';
 const number=new Intl.NumberFormat('es-ES',{maximumFractionDigits:1});
 const averageScore=new Intl.NumberFormat('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
 const questions=new Map(indicators.map(item=>[item.Código,item.Pregunta]));
-const percent=value=>number.format(value)+' %';
-const score=value=>averageScore.format(value)+' / 4';
+export const percent=value=>number.format(value)+' %';
+export const score=value=>averageScore.format(value)+' / 4';
 
 function el(tag,text){
  const node=document.createElement(tag);
@@ -27,7 +27,7 @@ function signedPoints(delta){
  if(rounded===0)return 'en la media del informe';
  return number.format(Math.abs(rounded))+' pp por '+(rounded>0?'encima':'debajo')+' de la media del informe';
 }
-function chartBar(label,value,max,formatted,color){
+export function chartBar(label,value,max,formatted,color){
  const line=el('div'),title=el('span',label),meter=el('meter'),detail=el('strong',formatted);
  line.className='executive-report-bar '+color;
  meter.max=max;

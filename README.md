@@ -42,3 +42,5 @@ En **Informes y copias → Ejecutivo**, el informe incluye una lectura global, e
 En **Informes y copias → Acción tutorial** se muestran favorabilidad, media y participantes de cada pregunta. La lectura global promedia las preguntas TU01–TU04 con datos suficientes. TU05, sobre los canales de ayuda del centro, aparece por separado. El PDF incluye las gráficas y el CSV contiene el detalle por pregunta.
 
 En **Informes y copias → Participación**, los gráficos muestran el total seleccionado y el desglose por etapa, curso y grupo. El porcentaje total divide la suma de envíos identificables entre la suma de convocados de los grupos con porcentaje calculable. El informe indica cuántos grupos fueron incluidos y la tabla conserva el detalle para el CSV.
+
+En **Informes y copias → Individual por materia**, cada ficha combina el código, el nombre del indicador y la pregunta del Forms, con gráficas de favorabilidad y media cuando hay datos. Las fichas aparecen también al imprimir o guardar el informe en PDF.
