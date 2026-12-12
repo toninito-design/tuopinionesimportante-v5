@@ -32,15 +32,22 @@ export function reportContextRows(report){
  return [['Docente ficticio',context.teacher],['Curso',context.course],['Grupo',context.group],
   ['Materia',context.subjectCode],...(context.level?[['Nivel lingüístico',context.level]]:[])];
 }
-export function reportDemo({type,campaign='DEMO-2',stage='Todas',rows=demoRows(),roster=demoRoster(),previous='DEMO-1',submissions=rows,weight='byRating',selection,answerStates=[]}){
+export function reportDemo({type,campaign='DEMO-2',stage='Todas',rows=demoRows(),roster=demoRoster(),previous='DEMO-1',submissions=rows,weight='byRating',selection,answerStates=[],tutorialDetail=false}){
  if(type==='individual')return individualReport(rows,submissions,answerStates,campaign,selection);
  if(!(type==='participation'?[...rows,...roster,...submissions]:rows).some(r=>r.campaign===campaign)||!stages.includes(stage))throw Error('Filtro TEST inválido');
  let headers,body;
  if(type==='executive'||type==='stage'){
  headers=['Ámbito','Código','Indicador','Favorabilidad %','Media / 4','Participantes','Valoraciones'];body=executiveIndicators(rows,{campaign,stage,weight}).map(m=>[m.domain,m.code,m.label,m.favorable,m.mean,m.participants,m.ratings]);
  }else if(type==='tutorial'){
- const r=executiveTutorial(rows,{campaign,stage});
- headers=['Indicador','Favorabilidad %','Participantes'];body=r.tutorial.map(m=>[m.code,m.favorable,m.n]);body.push(['IAT',r.iat,null]);
+ const {tutorial,iat}=executiveTutorial(rows,{campaign,stage});
+ if(!tutorialDetail){
+  headers=['Indicador','Favorabilidad %','Participantes'];
+  body=[...tutorial.map(m=>[m.code,m.favorable,m.n]),['IAT',iat,null]];
+ }else{
+  const labels=['Actividades realizadas','Utilidad de las tutorías','Escucha y confianza','Convivencia del grupo','Saber a quién acudir'];
+  headers=['Ámbito','Código','Indicador','Favorabilidad %','Media / 4','Participantes'];
+  body=tutorial.map((m,i)=>[m.code==='TU05'?'Canales de ayuda del centro':'Preguntas de tutoría',m.code,labels[i],m.favorable,m.mean,m.n]);
+ }
  }else if(type==='participation'){
  const courses=new Set([...rows,...roster,...submissions].filter(x=>stageMatches(x.course,stage)).map(x=>x.course));
  headers=['Curso','Grupo','Convocados','Envíos identificables','Con evidencia válida','Participación %','Revisión'];body=participation(rows,roster,campaign,submissions).filter(x=>courses.has(x.course)).map(x=>[x.course,x.group,x.expected,x.responded,x.valid,x.rate,x.review?'Envíos superiores al censo':'—']);

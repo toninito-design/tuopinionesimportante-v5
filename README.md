@@ -38,3 +38,5 @@ En **Evaluación competencial GSE** y **Acción tutorial** se puede iniciar un p
 La portada permite seleccionar **Devesa Elche**, **Julio Verne School** o **Devesa Carlet**. JVS abre el diccionario y el archivo local existentes en el mismo navegador. Elche y Carlet quedan pendientes y sus entradas no abren el archivo de JVS. El nombre del centro activo se muestra en el encabezado y en el resultado de prevalidación.
 
 En **Informes y copias → Ejecutivo**, el informe incluye una lectura global, el desglose por ámbito y las gráficas de favorabilidad y media de cada dimensión. La síntesis global da el mismo peso a cada dimensión disponible. La vista impresa incorpora las gráficas y el CSV conserva la tabla de resultados.
+
+En **Informes y copias → Acción tutorial** se muestran favorabilidad, media y participantes de cada pregunta. La lectura global promedia las preguntas TU01–TU04 con datos suficientes. TU05, sobre los canales de ayuda del centro, aparece por separado. El PDF incluye las gráficas y el CSV contiene el detalle por pregunta.
