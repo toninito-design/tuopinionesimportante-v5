@@ -17,7 +17,7 @@ const courseName=course=>course.replace(/^(\d+)(P|ESO|BAC)$/,(_,year,stage)=>
 const courses=Object.keys(d.courses);
 const groupsByCourse=new Map(courses.map(course=>[course,[...new Set(groupIdentities(course).map(g=>g.GRUPO_REF))]]));
 
-function card(label,metrics,groupCount){
+export function participationCard(label,metrics,groupCount){
  const {rate,responded,expected,included}=summarizeParticipation(metrics);
  const article=el('article');
  article.className='participation-card';
@@ -80,15 +80,15 @@ export function renderParticipationResults(root){
   const byCourse=course=>metrics.filter(m=>m.course===course);
   const numberOfGroups=selection=>selection.reduce((total,course)=>total+groupsByCourse.get(course).length,0);
   out.replaceChildren(
-   section('Participación total',[card('Centro',metrics,numberOfGroups(courses))]),
+   section('Participación total',[participationCard('Centro',metrics,numberOfGroups(courses))]),
    section('Por etapa',stages.slice(1).map(stage=>{
     const selection=courses.filter(course=>stageMatches(course,stage));
-    return card(stage,metrics.filter(m=>stageMatches(m.course,stage)),numberOfGroups(selection));
+    return participationCard(stage,metrics.filter(m=>stageMatches(m.course,stage)),numberOfGroups(selection));
    })),
    section('Por curso o nivel educativo',courses.map(course=>
-    card(courseName(course),byCourse(course),numberOfGroups([course])))),
+    participationCard(courseName(course),byCourse(course),numberOfGroups([course])))),
    section('Por grupo de cada nivel',courses.flatMap(course=>groupsByCourse.get(course).map(group=>
-    card(courseName(course)+' · '+group,byCourse(course).filter(m=>m.group===group),1))))
+    participationCard(courseName(course)+' · '+group,byCourse(course).filter(m=>m.group===group),1))))
   );
  };
  campaign.onchange=draw;

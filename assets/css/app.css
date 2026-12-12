@@ -546,3 +546,9 @@ body.center-entry {
  .executive-report h4, .executive-report h5 { break-after: avoid; }
  .page-tools .center-switch { display: none; }
 }
+
+@media print {
+ .participation-report { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+ .participation-report .participation-card { break-inside: avoid; }
+ .participation-report h4 { break-after: avoid; }
+}

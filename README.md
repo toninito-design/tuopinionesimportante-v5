@@ -40,3 +40,5 @@ La portada permite seleccionar **Devesa Elche**, **Julio Verne School** o **Deve
 En **Informes y copias → Ejecutivo**, el informe incluye una lectura global, el desglose por ámbito y las gráficas de favorabilidad y media de cada dimensión. La síntesis global da el mismo peso a cada dimensión disponible. La vista impresa incorpora las gráficas y el CSV conserva la tabla de resultados.
 
 En **Informes y copias → Acción tutorial** se muestran favorabilidad, media y participantes de cada pregunta. La lectura global promedia las preguntas TU01–TU04 con datos suficientes. TU05, sobre los canales de ayuda del centro, aparece por separado. El PDF incluye las gráficas y el CSV contiene el detalle por pregunta.
+
+En **Informes y copias → Participación**, los gráficos muestran el total seleccionado y el desglose por etapa, curso y grupo. El porcentaje total divide la suma de envíos identificables entre la suma de convocados de los grupos con porcentaje calculable. El informe indica cuántos grupos fueron incluidos y la tabla conserva el detalle para el CSV.
