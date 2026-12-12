@@ -484,3 +484,39 @@ body.sidebar-hidden { grid-template-columns: minmax(0, 1fr); }
 .action-agreement-fields h4 { grid-column: 1 / -1; margin: 0; }
 #content .action-agreement-fields :is(input, select, textarea) { box-sizing: border-box; display: block; width: 100%; }
 #content .action-agreement-fields textarea { min-height: 4.5rem; resize: vertical; }
+
+[hidden] { display: none !important; }
+body.center-entry {
+  display: block;
+  background: radial-gradient(ellipse at 50% 0%, #fff 0%, var(--canvas) 66%);
+}
+.center-home { max-width: 77rem; margin-inline: auto; padding: clamp(2.5rem, 8vh, 7rem) clamp(1.2rem, 5vw, 4rem); }
+.center-heading { text-align: center; margin-bottom: clamp(2rem, 5vw, 4rem); }
+.center-heading h1 { margin: .25rem 0 .45rem; font-size: clamp(2.1rem, 4vw, 3.8rem); line-height: 1.08; }
+.center-heading p:not(.school) { margin: 0; color: var(--muted); font-size: 1.12rem; }
+.center-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.85rem, 2vw, 1.6rem); }
+.center-card {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .38rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 .6rem 2rem #40243d12;
+}
+.center-card:hover, .center-card[aria-current] { border-color: var(--gse-purple); box-shadow: 0 .7rem 2rem #40243d26; }
+.center-card-active { border-color: var(--gse-rose); }
+.center-card img { width: min(100%, 12rem); height: 10.5rem; object-fit: contain; margin-bottom: .6rem; }
+.center-card strong { font-size: 1.15rem; }
+.center-card span { font-size: .9rem; color: var(--muted); }
+.center-card-active span, .center-switch { color: var(--gse-purple); font-weight: 700; }
+.center-notice { margin: 1.5rem auto 0; border: 1px solid var(--line); background: var(--paper); border-radius: .7rem; padding: .8rem 1rem; text-align: center; }
+@media (max-width: 680px) {
+  .center-grid { grid-template-columns: 1fr; }
+  .center-card img { width: 9.5rem; height: 8rem; }
+}

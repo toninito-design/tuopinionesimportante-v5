@@ -4,30 +4,56 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Tu opinión es importante V5 · Julio Verne School</title>
+  <title>Tu opinión es importante V5 · Grupo Sorolla Educación</title>
   <link rel="stylesheet" href="assets/css/app.css">
 </head>
-<body>
-  <aside class="sidebar" id="app-sidebar">
+<body class="center-entry">
+  <main class="center-home" id="center-home">
+    <header class="center-heading">
+      <p class="school">Grupo Sorolla Educación</p>
+      <h1>Tu opinión es importante</h1>
+      <p>Selecciona tu centro</p>
+    </header>
+    <nav class="center-grid" aria-label="Centros">
+      <a class="center-card" href="?centro=elche">
+        <img src="assets/img/devesa-elche.webp" alt="">
+        <strong>Devesa Elche</strong>
+        <span>Configuración pendiente</span>
+      </a>
+      <a class="center-card center-card-active" href="?centro=jvs">
+        <img src="assets/img/julio-verne-school.webp" alt="">
+        <strong>Julio Verne School</strong>
+        <span>Entrar en la V5</span>
+      </a>
+      <a class="center-card" href="?centro=carlet">
+        <img src="assets/img/devesa-carlet.webp" alt="">
+        <strong>Devesa Carlet</strong>
+        <span>Configuración pendiente</span>
+      </a>
+    </nav>
+    <p class="center-notice" id="center-notice" role="status" hidden></p>
+  </main>
+  <aside hidden class="sidebar" id="app-sidebar">
     <div class="brand">
       <img src="assets/img/grupo-sorolla-schools.webp" alt="Grupo Sorolla Schools" width="1181" height="802">
     </div>
     <nav id="nav" aria-label="Módulos de la aplicación"></nav>
     <a class="archive" href="https://toninito-design.github.io/tuopinionesimportante/" target="_blank" rel="noopener">Consultar histórico anterior</a>
   </aside>
-  <main>
+  <main id="center-workspace" hidden>
     <header class="page-header">
       <div>
-        <p class="school">Julio Verne School</p>
+        <p class="school">Centro activo · Julio Verne School</p>
         <h1>Tu opinión es importante</h1>
       </div>
       <div class="page-tools">
+        <a href="?" class="center-switch">Cambiar de centro</a>
         <p class="environment" id="archive-status" role="status">Abriendo archivo local…</p>
         <button id="sidebar-toggle" type="button" aria-controls="app-sidebar" aria-expanded="true">Ocultar menú</button>
       </div>
     </header>
     <section id="content" aria-labelledby="module-title"></section>
   </main>
-  <script type="module" src="modules/app.js"></script>
+  <script type="module" src="modules/center-entry.js"></script>
 </body>
 </html>
