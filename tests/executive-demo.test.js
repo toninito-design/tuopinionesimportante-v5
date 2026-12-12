@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {executiveDemo,demoRows} from '../core/executive-demo.js';
+const rows=demoRows(),filter={campaign:'DEMO-1',stage:'ESO'};
+const a=executiveDemo(rows,filter);
+assert.equal(a.dimensions.length,14);
+assert.equal(a.dimensions[0].n,20);
+assert.equal(a.globalIndex,null);
+assert.equal(a.tutorial.length,5);
+assert.deepEqual(executiveDemo([...rows,...rows],filter),a);
+assert.equal(executiveDemo(rows,{campaign:'DEMO-UNKNOWN'}).iat,null);
+assert.throws(()=>executiveDemo([{...rows[0],mode:'REAL'}],filter));
+assert.equal(executiveDemo(rows.filter(r=>r.respondentId==='DEMO-0'),filter).dimensions[0].favorable,null);
+console.log('OK: executive synthetic aggregation');

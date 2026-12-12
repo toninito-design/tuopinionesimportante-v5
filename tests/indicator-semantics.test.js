@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import indicators from '../config/indicadores.js';
+import {domains,domainOf} from '../config/pedagogical-domains.js';
+import {classifyAnswer,summarizeAnswers} from '../core/indicator-semantics.js';
+const codes=domains.flatMap(d=>d.codes);assert.equal(new Set(codes).size,codes.length);assert.deepEqual([...codes].sort(),indicators.map(i=>i.Código).sort());assert.equal(domainOf('TU05'),null);
+for(const [status,expected] of [['missing','missing'],['optional_blank','missing'],['structural_blank','not_applicable'],['special','special'],['invalid','invalid'],['unexpected_answer','review'],['review','review']])assert.equal(classifyAnswer({status}),expected);
+assert.equal(classifyAnswer({status:'valid',value:4},{blocked:true}),'review');
+const rows=Array.from({length:10},(_,i)=>({mode:'TEST',respondentId:'DEMO-'+i,status:'valid',value:i<8?4:2}));
+for(const [i,status] of ['missing','structural_blank','special','invalid','review'].entries())rows.push({mode:'TEST',respondentId:'DEMO-'+(10+i),status});
+const m=summarizeAnswers(rows);assert.equal(m.n,10);assert.equal(m.favorable,80);assert.equal(m.mean,3.6);assert.equal(m.counts.special,1);assert.deepEqual(m.distribution,[0,2,0,8]);assert.equal(summarizeAnswers([...rows,{...rows[0],value:1}]).status,'insufficient');assert.equal(summarizeAnswers(rows.slice(0,9)).counts,null);assert.throws(()=>summarizeAnswers([{...rows[0],mode:'REAL'}]));
+console.log('OK: semantic states, domain coverage, denominators, conflicts and suppression');
