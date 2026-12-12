@@ -1,6 +1,6 @@
 import curriculum from '../config/curriculum.js';
 import {addAssignment,groupIdentities,subjects} from './configuration.js';
-import {d} from './dictionary.js';
+import {d,isRetiredPrimarySubject} from './dictionary.js';
 
 const key=value=>String(value??'').trim().normalize('NFD').replace(/\p{Diacritic}/gu,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const aliases={
@@ -27,9 +27,10 @@ export function importTeacherSheet(state,campaign,[headers,...rows]){
   try{
    const course=courses.get(key(row[columns.course]));
    if(!course)throw Error('Curso no reconocido.');
+   const subject=key(row[columns.subject]);
+   if((subject==='GP'||subject==='GLOBALPERSPECTIVE')&&isRetiredPrimarySubject(course,'GP'))return;
    const name=String(row[columns.teacher]??'').trim();
    if(!name)throw Error('Falta el docente.');
-   const subject=key(row[columns.subject]);
    const choices=[...new Set(catalog.filter(x=>x.Curso===course&&(key(x.Materia)===subject||key(x.Código)===subject)).map(x=>x.Código))];
    const subjectCode=subjects(course).find(code=>key(code)===subject)??(choices.length===1?choices[0]:null);
    if(!subjects(course).includes(subjectCode))throw Error('Materia no reconocida. Usa su código del catálogo.');

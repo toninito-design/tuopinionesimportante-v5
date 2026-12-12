@@ -3,7 +3,7 @@ import {voiceQuestions} from './forms-comments.js';
 import {taxonomy} from '../config/voice-taxonomy.js';
 import {groupIdentities,subjects} from './configuration.js';
 import {reviewVoiceLabels, voiceIdentity} from './voice-review.js';
-import {d} from './dictionary.js';
+import {d,isRetiredPrimaryQuestion} from './dictionary.js';
 import {stageImport} from './import-staging.js';
 export function createTestStore(){
  const batches=new Map(), qualitative=new Map(), census=new Map();
@@ -157,7 +157,7 @@ export function createTestStore(){
     ?collectGlobalAnswers(rebuild.headers,rebuild.rows,submissions,summary.source.course):[];
   });
  }
- return {globalResults,snapshot,restore,removeBatches,removeCampaigns,commit,rematch,annul,classifyComment,formsComments:()=>active().flatMap(batch=>batch.comments).map(({id,campaign,course,code,text,theme})=>({id,campaign,course,code,text,theme})),answerStates:()=>structuredClone(active().flatMap(b=>b.answerStates)),submissions:()=>structuredClone(submissions()),setCensus,roster:()=>structuredClone([...census.values()]),history:()=>Array.from(batches.values(),b=>structuredClone(b.summary)),addVoice:r=>importVoice([r]),importVoice,reviewVoice,voiceRecords:()=>structuredClone([...qualitative.values()]),records:()=>structuredClone(active().flatMap(b=>b.records)),list:()=>active().map(b=>structuredClone(b.summary)),clear:()=>{batches.clear();qualitative.clear();census.clear();}};
+ return {globalResults,snapshot,restore,removeBatches,removeCampaigns,commit,rematch,annul,classifyComment,formsComments:()=>active().flatMap(batch=>batch.comments).map(({id,campaign,course,code,text,theme})=>({id,campaign,course,code,text,theme})),answerStates:()=>structuredClone(active().flatMap(b=>b.answerStates).filter(row=>!isRetiredPrimaryQuestion(row.course,row.code))),submissions:()=>structuredClone(submissions()),setCensus,roster:()=>structuredClone([...census.values()]),history:()=>Array.from(batches.values(),b=>structuredClone(b.summary)),addVoice:r=>importVoice([r]),importVoice,reviewVoice,voiceRecords:()=>structuredClone([...qualitative.values()]),records:()=>structuredClone(active().flatMap(b=>b.records).filter(row=>!isRetiredPrimaryQuestion(row.course,row.code))),list:()=>active().map(b=>structuredClone(b.summary)),clear:()=>{batches.clear();qualitative.clear();census.clear();}};
 }
 export const testStore=createTestStore();
 export function observeStoreChanges(onChange){

@@ -1,10 +1,15 @@
 import {emptyConfiguration} from '../core/configuration.js';
 
+import {isRetiredPrimarySubject} from '../core/dictionary.js';
+
 let configuration=emptyConfiguration();
 let changed=()=>{};
 export const getConfiguration=()=>configuration;
 export function setConfiguration(next){
- configuration=next;
+ configuration={
+  ...next,
+  assignments:next.assignments.filter(row=>!isRetiredPrimarySubject(row.course,row.subjectCode))
+ };
  changed();
 }
 export function observeConfiguration(onChange){changed=onChange;}
