@@ -95,7 +95,7 @@ export async function runE2E(page){
  await sel(0).selectOption('individual');
  await root.getByLabel('Asignación docente').waitFor();
  const individualRow=root.getByRole('row').filter({has:page.getByRole('cell',{name:'ENG_PD01',exact:true})});
- assert.deepEqual(await individualRow.getByRole('cell').allTextContents(),['ENG_PD01','Disponible','80','3.6','10','100']);
+ assert.deepEqual(await individualRow.getByRole('cell').allTextContents(),['ENG_PD01','Disponible','80Fortaleza','3.6','10','100']);
  const explanationCard=root.locator('.individual-report article').filter({hasText:'ENG_PD01'});
  await explanationCard.getByRole('heading',{name:'ENG_PD01 · Explicaciones',exact:true}).waitFor();
  await explanationCard.getByText('¿Entiendes las explicaciones del profesorado?',{exact:true}).waitFor();
@@ -429,7 +429,7 @@ export async function runE2E(page){
  await root.getByLabel('Ponderación de materia').selectOption('byParticipant');
  const trendRow=root.getByRole('row').filter({has:page.getByRole('cell',{name:'Explicaciones',exact:true})});
  await trendRow.waitFor();
- assert.deepEqual((await trendRow.getByRole('cell').allTextContents()).slice(1,4),['80.0','80.0','0.0'],await root.innerText());
+ assert.deepEqual((await trendRow.getByRole('cell').allTextContents()).slice(1,4),['80.0Fortaleza','80.0Fortaleza','0.0'],await root.innerText());
  await nav('Informes y copias');
  await sel(0).selectOption('trends');
  await sel(1).selectOption('DEMO-E2E-NEXT');
