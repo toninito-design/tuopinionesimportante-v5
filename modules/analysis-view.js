@@ -1,3 +1,4 @@
+import {markFavorability,favorabilityLabel,favorabilityBand} from './favorability-scale.js';
 import {campaignCode} from '../core/configuration.js';
 import {userMessage} from './user-message.js';
 import {getConfiguration} from './configuration-view.js';
@@ -39,10 +40,13 @@ function renderDimensionChart(out,courses){
      bar.value=metric.favorable;
      bar.setAttribute('aria-label',course+' · Grupo '+group);
      bar.setAttribute('aria-valuetext',value);
-     row.append(bar,el('span',value));
+     const score=markFavorability(el('span',value),metric.favorable);
+     score.append(favorabilityLabel(metric.favorable));
+     row.append(markFavorability(bar,metric.favorable),score);
     }else{
      const status=el('span',value);
      status.className='dimension-unavailable';
+     markFavorability(status,null);
      row.append(status);
     }
     list.append(row);
@@ -107,7 +111,7 @@ function renderHeatmap(out,data){
    const cell=row.insertCell();
    cell.textContent=displayFavorability(metric);
    cell.className=!metric||metric.suppressed?'heatmap-missing':
-    metric.favorable>=75?'heatmap-high':metric.favorable>=60?'heatmap-middle':'heatmap-low';
+    'heatmap-'+favorabilityBand(metric.favorable).key;
    if(group===groups[0])cell.classList.add('heatmap-course-start');
   }
  }
@@ -169,8 +173,11 @@ function renderGroupComparison(out,data){
    row.append(label);
    for(const group of groups){
     const metric=metricsByGroup.get(group)?.get(dimension.code);
-    const favorable=displayFavorability(metric);
-    for(const value of [favorable,metric?.mean?.toFixed(2)??'—',metric?.n??'—']){
+    const score=metric?.suppressed?null:metric?.favorable;
+    const favorable=markFavorability(row.insertCell(),score);
+    favorable.textContent=displayFavorability(metric);
+    if(Number.isFinite(score))favorable.append(favorabilityLabel(score));
+    for(const value of [metric?.mean?.toFixed(2)??'—',metric?.n??'—']){
      row.insertCell().textContent=value;
     }
    }

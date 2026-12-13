@@ -1,3 +1,4 @@
+import {markFavorability,favorabilityLabel} from './favorability-scale.js';
 import {campaignCode} from '../core/configuration.js';
 import {teacherName} from './configuration-view.js';
 import {userMessage} from './user-message.js';
@@ -23,8 +24,12 @@ export function renderIndividual(root){
   const filter=selections[Number(selector.value)];
   output.replaceChildren();
   try{for(const item of individualPanel(records,{...filter,mode:'TEST'})){
-   const m=item.metric,section=el('section');section.append(el('h3',m.code));
-   if(!m.suppressed){section.append(el('p','Favorabilidad: '+m.favorable.toFixed(1)+' % · Media: '+m.mean.toFixed(2)+' / 4 · n='+m.n),el('p','Distribución 1–4: '+m.distribution.join(' / ')));}
+   const m=item.metric,section=el('section');section.append(markFavorability(el('h3',m.code),m.suppressed?null:m.favorable));
+   if(!m.suppressed){
+    const summary=el('p','Favorabilidad: '+m.favorable.toFixed(1)+' % · Media: '+m.mean.toFixed(2)+' / 4 · n='+m.n);
+    summary.append(favorabilityLabel(m.favorable));
+    section.append(summary,el('p','Distribución 1–4: '+m.distribution.join(' / ')));
+   }
    const coverage=attributedCoverage(testStore.answerStates(),testStore.submissions(),records,{...filter,code:m.code});section.append(el('p',coverage.status==='available'?'Cobertura atribuida: '+coverage.coverage.toFixed(1)+' %':'Cobertura atribuida: no confirmada'));
    const code=m.code.split('_').at(-1);let comparison=null;
    const targetValue=target.value.trim()===''?NaN:Number(target.value);

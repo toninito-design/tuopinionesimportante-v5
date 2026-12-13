@@ -1,3 +1,4 @@
+import {markFavorability,favorabilityLabel} from './favorability-scale.js';
 import {downloadInterview,interviewSections} from './evcogse-interview.js';
 import ev from '../config/evidencias-dpt.js';
 import dpt from '../config/dpt-activities.js';
@@ -130,8 +131,10 @@ function reportSection(title,items,metric,targets,openPlan){
      bar.max=100;
      bar.value=score;
      bar.setAttribute('aria-hidden','true');
-     favorable.append(el('span',score.toFixed(1)+' %'),bar);
+     favorable.append(markFavorability(el('span',score.toFixed(1)+' %'),score),favorabilityLabel(score),markFavorability(bar,score));
     }else favorable.textContent=m.contexts?'Evidencia insuficiente':'Sin valoraciones atribuibles';
+    markFavorability(name,m.result?.byParticipant?.favorable);
+    markFavorability(favorable,m.result?.byParticipant?.favorable);
     row.insertCell().textContent=m.result?.byParticipant?.mean.toFixed(2)??'—';
     row.insertCell().textContent=m.result?.participants??'—';
     const target=targets[code]??defaultTarget;

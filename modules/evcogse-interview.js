@@ -1,3 +1,4 @@
+import {favorabilityBand} from './favorability-scale.js';
 import {downloadPdf,textPdf} from './text-pdf.js';
 
 const number=new Intl.NumberFormat('es-ES',{maximumFractionDigits:1});
@@ -42,6 +43,7 @@ export function interviewSections(sections,measure,targetFor){
    const reading=item.ready?comparison:
     'Cobertura pendiente de contraste: '+item.confirmed+' de '+item.contexts+' contextos confirmados y '+item.adequate+' con al menos un 80 %.';
    return {
+    score:item.score,
     title:item.item.title+' · '+item.label,
     data:number.format(item.score)+' % favorable · Meta '+item.target+' % · '+(item.delta>0?'+':'')+number.format(item.delta)+' pp · '+item.result.participants+' participantes',
     reading:reading+' '+prompts[item.code]
@@ -60,8 +62,9 @@ export function interviewPdf({teacher,campaign,subjects,groups,sections,title='R
    line(section.title,{size:13,bold:true,color:'0.57 0.16 0.55',after:3});
    if(!section.findings.length)line('Sin resultados adicionales que mostrar en este resumen.',{after:5});
    for(const entry of section.findings){
-    line(entry.title,{bold:true});
-    line(entry.data);
+    const band=favorabilityBand(entry.score);
+    line(entry.title,{bold:true,color:band.pdf});
+    line(entry.data+(Number.isFinite(entry.score)?' · '+band.label:''));
     line(entry.reading,{after:7});
    }
   }

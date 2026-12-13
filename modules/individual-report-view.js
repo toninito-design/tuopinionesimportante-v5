@@ -1,3 +1,4 @@
+import {markFavorability} from './favorability-scale.js';
 import {d,question} from '../core/dictionary.js';
 import indicators from '../config/indicadores.js';
 import {chartBar,percent,score} from './executive-report-view.js';
@@ -24,7 +25,7 @@ export function renderIndividualReport(body,course){
    .map(item=>question(course,item['Código Forms'])?.es).filter(Boolean))];
   const card=el('article');
   card.className='executive-report-card';
-  card.append(el('h5',indicator?code+' · '+indicator.Dimensión:code));
+  card.append(markFavorability(el('h5',indicator?code+' · '+indicator.Dimensión:code),favorability));
   for(const prompt of prompts.length?prompts:[indicator?.Pregunta].filter(Boolean))card.append(el('p',prompt));
   if(favorability===null||mean===null){
    card.append(el('p',status));

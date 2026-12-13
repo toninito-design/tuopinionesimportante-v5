@@ -1,3 +1,4 @@
+import {markFavorability,favorabilityLabel} from './favorability-scale.js';
 import {campaignCode} from '../core/configuration.js';
 import {d} from '../core/dictionary.js';
 import {indicator} from '../core/evidence.js';
@@ -80,6 +81,7 @@ function resultChart(label,score,target){
  chart.setAttribute('aria-label',label+': '+number.format(score)+' % de favorabilidad; meta '+target+' %');
  track.className='tutorial-chart-track';
  fill.className='tutorial-chart-fill';
+ markFavorability(fill,score);
  fill.style.setProperty('--result',score+'%');
  marker.className='tutorial-chart-marker';
  marker.style.setProperty('--target',target+'%');
@@ -145,7 +147,7 @@ export function renderTutorialProfile(root,openPlan){
     setConfiguration({...current,tutorialTargets:{...stored,[id]:{...stored[id],[selection]:{...targets}}}});
     drawReport();
    },'Las metas de favorabilidad empiezan en el 80 % y se guardan para esta tutoría y convocatoria. Introduce un número entero entre 0 y 100.'),
-   el('p','La barra morada muestra la favorabilidad y la marca vertical indica la meta. La lectura de la meta requiere cobertura confirmada de al menos el 80 %. pp significa puntos porcentuales.'),report);
+   el('p','La barra de color muestra la favorabilidad y la marca vertical indica la meta. La lectura de la meta requiere cobertura confirmada de al menos el 80 %. pp significa puntos porcentuales.'),report);
 
   function content(){
    return aspects.map(aspect=>{
@@ -167,7 +169,9 @@ export function renderTutorialProfile(root,openPlan){
     for(const entry of aspect.findings){
      const card=el('article');
      card.className='tutorial-result-card';
-     card.append(el('h4',entry.title),el('p',entry.data));
+     const title=markFavorability(el('h4',entry.title),entry.score);
+     card.append(title,el('p',entry.data));
+     if(entry.score!==undefined)title.append(favorabilityLabel(entry.score));
      if(entry.score!==undefined)card.append(resultChart(entry.title,entry.score,entry.target));
      card.append(el('p',entry.reading));
      grid.append(card);

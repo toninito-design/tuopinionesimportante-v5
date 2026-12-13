@@ -1,3 +1,4 @@
+import {markFavorability,favorabilityLabel} from './favorability-scale.js';
 import {question} from '../core/dictionary.js';
 import indicators from '../config/indicadores.js';
 
@@ -30,6 +31,11 @@ function signedPoints(delta){
 export function chartBar(label,value,max,formatted,color){
  const line=el('div'),title=el('span',label),meter=el('meter'),detail=el('strong',formatted);
  line.className='executive-report-bar '+color;
+ if(color==='favorability'){
+  markFavorability(meter,value);
+  markFavorability(detail,value);
+  detail.append(favorabilityLabel(value));
+ }
  meter.max=max;
  meter.value=value;
  meter.setAttribute('aria-label',label);
@@ -65,6 +71,10 @@ export function renderExecutiveReport(body,{tutorial=false}={}){
    [tutorial?'Preguntas de tutoría con datos':'Dimensiones con datos',total.count+' de '+overview.length]
   ]){
    const card=el('div');
+   if(label==='Favorabilidad global'){
+    markFavorability(card,total.favorability);
+    card.append(favorabilityLabel(total.favorability));
+   }
    card.append(el('p',label),el('strong',value));
    cards.append(card);
   }
@@ -85,18 +95,18 @@ export function renderExecutiveReport(body,{tutorial=false}={}){
   groups.get(row.domain).push(row);
  }
  const analysis=el('div');
- analysis.append(el('h4',tutorial?'Análisis por pregunta':'Análisis por dimensión'),el('p','La barra morada representa respuestas Bastante o Mucho (0–100 %). La verde representa la media (0–4). pp significa puntos porcentuales.'));
+ analysis.append(el('h4',tutorial?'Análisis por pregunta':'Análisis por dimensión'),el('p','La barra de color representa respuestas Bastante o Mucho (0–100 %). La verde representa la media (0–4). pp significa puntos porcentuales.'));
  for(const [domain,items] of groups){
   const section=el('section'),stats=averages(items),grid=el('div');
   grid.className='executive-report-grid';
-  section.append(el('h5',domain));
+  section.append(markFavorability(el('h5',domain),stats?.favorability));
   if(!tutorial)section.append(el('p',stats
    ?'Promedio del ámbito: '+percent(stats.favorability)+' favorable · '+score(stats.mean)+' · '+stats.count+' de '+items.length+' dimensiones con datos.'
    :'Evidencia insuficiente en las dimensiones del ámbito.'));
   for(const item of items){
    const card=el('article');
    card.className='executive-report-card';
-   card.append(el('h6',item.code+' · '+item.label),el('p',tutorial?question('2ESO',item.code)?.es:questions.get(item.code)));
+   card.append(markFavorability(el('h6',item.code+' · '+item.label),item.favorability),el('p',tutorial?question('2ESO',item.code)?.es:questions.get(item.code)));
    if(available(item)){
     card.append(chartBar('Favorabilidad',item.favorability,100,percent(item.favorability),'favorability'),
      chartBar('Media',item.mean,4,score(item.mean),'mean'),

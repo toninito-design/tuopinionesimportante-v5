@@ -1,3 +1,4 @@
+import {markFavorability,favorabilityLabel} from './favorability-scale.js';
 import {renderDashboardAnalysis} from './dashboard-analysis-view.js';
 import {campaignCode} from '../core/configuration.js';
 import {executiveIndicators,stages,weights} from '../core/executive-indicators.js';
@@ -15,7 +16,7 @@ function chartLegend(weight){
  const legend=el('div'),items=el('dl');
  legend.className='analysis-legend';
  for(const [term,description] of [
-  ['Barra morada','Favorabilidad de 0 a 100 %. Son favorables las valoraciones de 3 o 4.'],
+  ['Barra de color','Favorabilidad de 0 a 100 %. Son favorables las valoraciones de 3 o 4.'],
   ['Ponderación · '+weights[weight],weightingDescriptions[weight]],
   ['Participantes y valoraciones','Una persona puede aportar varias valoraciones, una por cada materia que haya valorado para ese indicador.'],
   ['No disponible','Faltan valoraciones suficientes para mostrar el resultado con estos filtros. En materia se necesitan al menos 10 participantes por indicador. Si ponderas por grupo, el mínimo se aplica a cada grupo que aporta valoraciones.']
@@ -52,7 +53,8 @@ function favorabilityChart(metrics,weight){
   meter.value=metric.favorable;
   meter.setAttribute('aria-label',label);
   meter.setAttribute('aria-valuetext',percent);
-  row.append(el('span',label),meter,el('span',percent));
+  row.append(markFavorability(el('span',label),metric.favorable),markFavorability(meter,metric.favorable),markFavorability(el('span',percent),metric.favorable));
+  row.lastChild.append(favorabilityLabel(metric.favorable));
   list.append(row);
  }
  panel.append(list);
@@ -89,10 +91,12 @@ export function renderExecutive(root){
 function renderExecutiveSummary(root){
  root.append(el('p','Datos importados en este navegador. El índice global está pendiente de aprobación.'));
  const campaign=el('select'),stage=el('select');for(const v of [...new Set(testStore.list().map(x=>x.campaign))])campaign.append(new Option(campaignCode(v),v));for(const v of stages)stage.append(el('option',v));const weight=el('select');for(const [v,t] of Object.entries(weights)){const o=el('option',t);o.value=v;weight.append(o);}const out=el('div');root.append(el('p','Convocatoria'),campaign,el('p','Etapa'),stage,el('p','Ponderación de indicadores de materia (provisional)'),weight,out);
- function draw(){if(!campaign.value){out.replaceChildren(el('p','Importa primero un lote.'));return;}const result=executiveTutorial(testStore.records(),{campaign:campaign.value,stage:stage.value});out.replaceChildren(el('h3','Acción tutorial: '+(result.iat===null?'No disponible':result.iat.toFixed(1)+' %')));
+ function draw(){if(!campaign.value){out.replaceChildren(el('p','Importa primero un lote.'));return;}const result=executiveTutorial(testStore.records(),{campaign:campaign.value,stage:stage.value});const tutorialTitle=markFavorability(el('h3','Acción tutorial: '+(result.iat===null?'No disponible':result.iat.toFixed(1)+' %')),result.iat);
+ if(result.iat!==null)tutorialTitle.append(favorabilityLabel(result.iat));
+ out.replaceChildren(tutorialTitle);
  const metrics=executiveIndicators(testStore.records(),{campaign:campaign.value,stage:stage.value,weight:weight.value});
  out.append(favorabilityChart(metrics,weight.value),el('h3','Dimensiones de materia'));
- for(const domain of domains){out.append(el('h4',domain.label));const table=el('table');const h=table.insertRow();for(const t of ['Indicador','Favorabilidad','Media / 4','Participantes','Valoraciones'])h.append(el('th',t));for(const code of domain.codes){const m=metrics.find(x=>x.code===code);const r=table.insertRow();for(const v of [code+' · '+m.label,m.favorable===null?'No disponible':m.favorable.toFixed(1)+' %',m.mean?.toFixed(2)??'—',m.participants??'—',m.ratings??'—'])r.insertCell().textContent=v;}out.append(table);}
+ for(const domain of domains){out.append(el('h4',domain.label));const table=el('table');const h=table.insertRow();for(const t of ['Indicador','Favorabilidad','Media / 4','Participantes','Valoraciones'])h.append(el('th',t));for(const code of domain.codes){const m=metrics.find(x=>x.code===code);const r=table.insertRow();for(const v of [code+' · '+m.label,m.favorable===null?'No disponible':m.favorable.toFixed(1)+' %',m.mean?.toFixed(2)??'—',m.participants??'—',m.ratings??'—'])r.insertCell().textContent=v;markFavorability(r.cells[0],m.favorable);markFavorability(r.cells[1],m.favorable);if(m.favorable!==null)r.cells[1].append(favorabilityLabel(m.favorable));}out.append(table);}
  out.append(el('p','Ámbitos organizativos provisionales, sin índice compuesto. Participantes únicos por curso e indicador. Acción tutorial independiente de la ponderación seleccionada. Cobertura atribuida y alertas pendientes de integración.'));}
  campaign.onchange=draw;stage.onchange=draw;weight.onchange=draw;draw();
 }

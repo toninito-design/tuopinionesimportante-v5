@@ -1,3 +1,4 @@
+import {markFavorability,favorabilityLabel,distributionFavorability,favorabilityBand} from './favorability-scale.js';
 import {downloadPdf,textPdf} from './text-pdf.js';
 import {renderTutorialOverview} from './tutorial-overview-view.js';
 import {distributionCell,formatCourse,overviewLegend} from './subject-overview-chart.js';
@@ -41,7 +42,7 @@ function setOptions(input,options){
 function resultCard(name,result){
  const panel=el('article');
  panel.className='staff-chart-card';
- panel.append(el('h4',name));
+ panel.append(markFavorability(el('h4',name),distributionFavorability(result)));
  if(!result){
   panel.append(el('p','Evidencia insuficiente'));
   return panel;
@@ -61,7 +62,9 @@ function resultCard(name,result){
  });
  detail.append(el('summary',result.ratings+' valoraciones válidas · '+result.participants+' participantes'),list);
  const favorable=100*(result.counts[2]+result.counts[3])/result.ratings;
- panel.append(chart,detail,el('p','Bastante + Mucho · '+percent(favorable)));
+ const score=markFavorability(el('p','Bastante + Mucho · '+percent(favorable)),favorable);
+ score.append(favorabilityLabel(favorable));
+ panel.append(chart,detail,score);
  return panel;
 }
 
@@ -186,14 +189,15 @@ function renderTeacherOverview(root){
    const row=body.insertRow(),th=el('th',code+' · '+label);
    th.scope='row';
    row.append(th);
-   const results=[];
-   report.push({title:code+' · '+label,results});
+   const results=[],scores=[];
+   report.push({title:code+' · '+label,results,scores});
    const matching=source.filter(row=>row.code===prefix+code);
    for(const context of [{},...scope]){
     const cell=row.insertCell();
     if(context.course&&!codesByCourse.get(context.course).has(code)){
      cell.textContent='No aplica';
      results.push(cell.textContent);
+     scores.push(null);
      continue;
     }
     const scoped=matching.filter(row=>!context.course||(row.course===context.course&&row.group===context.group));
@@ -201,12 +205,14 @@ function renderTeacherOverview(root){
     distributionCell(cell,result,scoped.some(row=>row.teacher===teacherCode));
     if(!result){
      results.push(cell.textContent);
+     scores.push(null);
      continue;
     }
     const format=value=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:1}).format(value)+' %';
     const share=count=>format(100*count/result.ratings);
     const favorable=share(result.counts[2]+result.counts[3]);
     const distribution=result.counts.map((count,i)=>answers[i]+' '+share(count)).join(' · ');
+    scores.push(distributionFavorability(result));
     results.push(favorable+' favorable · '+result.participants+' participantes · '+distribution);
    }
   }
@@ -224,7 +230,11 @@ function renderTeacherOverview(root){
     line('Favorabilidad: respuestas Bastante o Mucho.',{after:8});
     for(const entry of report){
      line(entry.title,{size:12,bold:true,color:'0.57 0.16 0.55'});
-     entry.results.forEach((value,i)=>line(columns[i]+': '+value));
+     entry.results.forEach((value,i)=>{
+      const band=favorabilityBand(entry.scores[i]);
+      const text=Number.isFinite(entry.scores[i])?value+' · '+band.label:value;
+      line(columns[i]+': '+text,{color:band.pdf});
+     });
      line('',{after:7});
     }
    });

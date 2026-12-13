@@ -1,3 +1,4 @@
+import {markFavorability,favorabilityLabel,distributionFavorability} from './favorability-scale.js';
 const answers=['Nada','Poco','Bastante','Mucho'];
 function el(tag,text){
  const node=document.createElement(tag);
@@ -17,6 +18,7 @@ export function distributionSummary(result){
 
 export function distributionCell(cell,result,hasData){
  if(!result){
+  markFavorability(cell,null);
   cell.textContent=hasData?'Evidencia insuficiente':'Sin datos';
   return;
  }
@@ -42,7 +44,8 @@ export function distributionCell(cell,result,hasData){
  }));
  detail.className='subject-stack-values';
  const favorable=formatPercent.format(percentages[2]+percentages[3]);
- cell.append(el('strong',favorable+' favorable'),bar,detail,el('small',result.participants+' participantes'));
+ const score=distributionFavorability(result);
+ cell.append(markFavorability(el('strong',favorable+' favorable'),score),favorabilityLabel(score),bar,detail,el('small',result.participants+' participantes'));
 }
 
 export function overviewLegend(){

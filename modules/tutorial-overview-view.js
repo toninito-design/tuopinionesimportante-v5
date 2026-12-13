@@ -1,3 +1,4 @@
+import {distributionFavorability,favorabilityBand} from './favorability-scale.js';
 import {downloadPdf,textPdf} from './text-pdf.js';
 import {campaignCode} from '../core/configuration.js';
 import {d} from '../core/dictionary.js';
@@ -53,20 +54,22 @@ function resultsTable(rows,campaign,questions,contexts){
   const line=body.insertRow(),title=el('th',question.code+' · '+question.es);
   title.scope='row';
   line.append(title);
-  const results=[];
-  report.push({title:title.textContent,results});
+  const results=[],scores=[];
+  report.push({title:title.textContent,results,scores});
   for(const {course,group} of contexts){
    const code=question.code;
    const cell=line.insertCell();
    if(!d.courses[course].some(item=>item.code===code)){
     cell.textContent='No aplica';
     results.push(cell.textContent);
+    scores.push(null);
     continue;
    }
    const data=indicator(rows,{campaign,course,group,code,scope:'course_group',mode:'TEST'});
    const hasData=rows.some(row=>row.course===course&&row.group===group&&row.code===code);
    const result=data.n===null?null:{counts:data.distribution,ratings:data.n,participants:data.n};
    distributionCell(cell,result,hasData);
+   scores.push(distributionFavorability(result));
    results.push(result?distributionSummary(result):cell.textContent);
   }
  }
@@ -129,8 +132,9 @@ export function renderTutorialOverview(root,questions,compare){
      line('Convocatoria: '+period,{after:8});
      line('Favorabilidad: respuestas Bastante o Mucho.',{after:8});
      for(const entry of report){
-      line(entry.title,{size:12,bold:true,color:'0.57 0.16 0.55'});
-      line(entry.results[0],{after:7});
+      const band=favorabilityBand(entry.scores[0]);
+      line(entry.title,{size:12,bold:true,color:band.pdf});
+      line(entry.results[0]+(Number.isFinite(entry.scores[0])?' · '+band.label:''),{after:7});
      }
     });
     const suffix=(context.id+'_'+period).replace(/[^\w-]/g,'_');

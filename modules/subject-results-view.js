@@ -1,3 +1,4 @@
+import {markFavorability,favorabilityLabel,distributionFavorability} from './favorability-scale.js';
 import {distributionCell,formatCourse,overviewLegend} from './subject-overview-chart.js';
 import curriculum from '../config/curriculum.js';
 import indicators from '../config/indicadores.js';
@@ -28,11 +29,15 @@ function select(parent,name){
 function card(name,result){
  const panel=el('article');
  panel.className='subject-distribution';
- panel.append(el('h4',name));
+ const score=distributionFavorability(result);
+ panel.append(markFavorability(el('h4',name),score));
  if(!result){
   panel.append(el('p','Evidencia insuficiente'));
   return panel;
  }
+ const favorable=markFavorability(el('p',score.toFixed(1)+' % favorable'),score);
+ favorable.append(favorabilityLabel(score));
+ panel.append(favorable);
  panel.append(el('p',result.participants+' participantes · '+result.ratings+' valoraciones'));
  const list=el('ul');
  result.counts.forEach((count,index)=>{
@@ -117,7 +122,6 @@ export function renderSubjectResults(root){
    const output=all?el('section'):out;
    if(all){
     output.setAttribute('aria-label',item.Dimensión);
-    output.append(el('h3',item.Dimensión));
     out.append(output);
    }
    renderDimension(output,selected,item.Código,all);
@@ -175,7 +179,9 @@ export function renderSubjectResults(root){
   const filters={campaign:campaign.value,subjectCode:subject.value,code};
   const destination=filters.subjectCode+'_'+code;
   const courses=allowedCourses().filter(course=>d.mappings.some(m=>m.Curso===course&&m['Código destino']===destination));
-  output.append(card('Conjunto de la selección',subjectDistribution(selected,filters)));
+  const aggregate=subjectDistribution(selected,filters);
+  const title=indicators.find(item=>item.Código===code).Dimensión;
+  output.append(markFavorability(el('h3',title),distributionFavorability(aggregate)),card('Conjunto de la selección',aggregate));
   for(const name of stages.slice(1)){
    const stageCourses=courses.filter(course=>stageMatches(course,name));
    if(!stageCourses.length)continue;

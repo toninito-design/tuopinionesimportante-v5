@@ -1,3 +1,4 @@
+import {markFavorability,favorabilityLabel} from './favorability-scale.js';
 import {renderFormsComments} from './forms-comments-view.js';
 import {campaignCode} from '../core/configuration.js';
 import {testStore} from '../core/test-store.js';
@@ -161,7 +162,12 @@ export function renderVoice(root){
     out.append(el('p',text),bar);
     for(const indicator of row.related){
      const metric=indicator.favorable===null?'evidencia insuficiente':indicator.favorable.toFixed(1)+' % favorable · n='+indicator.participants;
-     out.append(el('p',indicator.code+' · '+metric));
+     const result=markFavorability(el('p',indicator.code+' · '+metric),indicator.favorable);
+     if(indicator.favorable!==null){
+      const line=el('div');
+      line.append(result,favorabilityLabel(indicator.favorable));
+      out.append(line);
+     }else out.append(result);
     }
    }
   }

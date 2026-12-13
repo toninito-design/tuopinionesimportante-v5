@@ -31,7 +31,7 @@ export async function runE2E(page){
  const group=root.getByRole('article').filter({has:page.getByRole('heading',{name:'2.º ESO · '+id.GRUPO_REF,exact:true})});
  assert.match(await group.innerText(),/50,0\s*%/);
  assert.equal(await group.locator('.participation-ring').evaluate(ring=>getComputedStyle(ring).backgroundImage.startsWith('conic-gradient')),true);
- await nav('Dashboard ejecutivo');await root.getByText('Acción tutorial: 80.0 %',{exact:true}).waitFor();await root.getByRole('heading',{name:'Práctica docente',exact:true}).waitFor();await sel(2).selectOption('byParticipant');await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();await sel(2).selectOption('byGroup');await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();
+ await nav('Dashboard ejecutivo');await root.getByRole('heading',{name:/Acción tutorial: 80\.0 %.*Fortaleza/}).waitFor();await root.getByRole('heading',{name:'Práctica docente',exact:true}).waitFor();await sel(2).selectOption('byParticipant');await root.getByRole('cell',{name:/80\.0 %.*Fortaleza/}).first().waitFor();await sel(2).selectOption('byGroup');await root.getByRole('cell',{name:/80\.0 %.*Fortaleza/}).first().waitFor();
  const chart=root.getByRole('region',{name:'Favorabilidad por indicador'});
  await chart.getByRole('heading',{name:'Cómo leer el gráfico'}).waitFor();
  await chart.getByText('Cada grupo cuenta por igual, aunque tenga más valoraciones que otro.').waitFor();
@@ -59,7 +59,7 @@ export async function runE2E(page){
  assert.match(await explanationRow.innerText(),/Sin datos/);
  await btn('Vista general').click();
  await root.getByRole('heading',{name:'Favorabilidad por indicador'}).waitFor();
- await nav('Evaluación individual y comparativas');await root.getByText('Favorabilidad: 80.0 % · Media: 3.60 / 4 · n=10',{exact:true}).waitFor();await root.getByText('Comparativa: evidencia insuficiente',{exact:true}).first().waitFor();await sel(1).selectOption('target');await root.getByText('Referencia: 80.0 % · Diferencia: 0.0 pp',{exact:true}).waitFor();await root.locator('input[type=number]').fill('90');await root.locator('input[type=number]').press('Tab');await root.getByText('Referencia: 90.0 % · Diferencia: -10.0 pp',{exact:true}).waitFor();await root.getByText('Cobertura atribuida: 100.0 %',{exact:true}).waitFor();await root.getByText('Fortaleza percibida',{exact:true}).waitFor();await root.getByText('Desviación del objetivo',{exact:true}).waitFor();
+ await nav('Evaluación individual y comparativas');await root.getByText(/Favorabilidad: 80\.0 % · Media: 3\.60 \/ 4 · n=10.*Fortaleza/).waitFor();await root.getByText('Comparativa: evidencia insuficiente',{exact:true}).first().waitFor();await sel(1).selectOption('target');await root.getByText('Referencia: 80.0 % · Diferencia: 0.0 pp',{exact:true}).waitFor();await root.locator('input[type=number]').fill('90');await root.locator('input[type=number]').press('Tab');await root.getByText('Referencia: 90.0 % · Diferencia: -10.0 pp',{exact:true}).waitFor();await root.getByText('Cobertura atribuida: 100.0 %',{exact:true}).waitFor();await root.getByText('Fortaleza percibida',{exact:true}).waitFor();await root.getByText('Desviación del objetivo',{exact:true}).waitFor();
  await nav('La voz del alumnado');
  await root.getByLabel('Ámbito').selectOption('subject');
  await root.getByText('Participantes con etiquetas revisadas: Protegido',{exact:true}).waitFor();
@@ -268,7 +268,7 @@ export async function runE2E(page){
  assert.match(await heatRow.locator('td.heatmap-course-start').evaluate(cell=>getComputedStyle(cell).boxShadow),/2px.*inset/);
  await nav('Resultados y dimensiones');
  await sel(0).selectOption('DEMO-E2E-NEXT');
- await root.getByRole('cell',{name:'80.0 %',exact:true}).first().waitFor();
+ await root.getByRole('cell',{name:/80\.0 %.*Fortaleza/}).first().waitFor();
  await root.getByRole('heading',{name:'Cómo leer la tabla',exact:true}).waitFor();
  assert.equal(await root.locator('.analysis-legend dt').allTextContents().then(x=>x.join('|')),'Favorabilidad|Media / 4|Participantes');
  const dimensionChart=root.getByRole('region',{name:'Favorabilidad por dimensión'});
@@ -286,7 +286,8 @@ export async function runE2E(page){
  const groupHeaders=await resultsTable.locator('thead th[scope=colgroup]').allTextContents();
  assert.deepEqual(groupHeaders,['Grupo A','Grupo B']);
  const explanation=resultsTable.getByRole('row').filter({has:page.getByRole('rowheader',{name:'Explicaciones',exact:true})});
- assert.equal(await explanation.getByRole('cell',{name:'80.0 %',exact:true}).count(),1);
+ assert.equal(await explanation.getByRole('cell',{name:/80\.0 %.*Fortaleza/}).count(),1);
+ assert.equal(await explanation.locator('.favorability-high .favorability-label').textContent(),'Fortaleza');
  assert.equal(await explanation.getByRole('cell',{name:'Sin datos',exact:true}).count(),1);
  const menu=page.getByRole('button',{name:'Ocultar menú',exact:true});
  await menu.click();
@@ -308,7 +309,7 @@ export async function runE2E(page){
  await root.getByRole('status').getByText('1 asignaciones añadidas · 1 lotes de resultados actualizados').waitFor();
  await nav('Evaluación individual y comparativas');
  await root.locator('select').first().selectOption({label:['DEMO-E2E-NEXT','Docente ficticio B',course,id.GRUPO_REF,'ENG',id.ENG_NIVEL].join(' · ')});
- await root.getByText('Favorabilidad: 80.0 % · Media: 3.60 / 4 · n=10',{exact:true}).waitFor();
+ await root.getByText(/Favorabilidad: 80\.0 % · Media: 3\.60 \/ 4 · n=10.*Fortaleza/).waitFor();
  await nav('Resultado profesorado');
  await root.getByLabel('Convocatoria').selectOption('DEMO-E2E-NEXT');
  await root.getByLabel('Nivel lingüístico').selectOption(id.ENG_NIVEL);

@@ -1,3 +1,4 @@
+import {markFavorability,favorabilityLabel} from './favorability-scale.js';
 import {campaignCode,groupIdentities} from '../core/configuration.js';
 import {d} from '../core/dictionary.js';
 import {executiveIndicators,weights} from '../core/executive-indicators.js';
@@ -38,6 +39,7 @@ function chart(title,columns){
   for(const {label,metrics,hasData} of columns){
    const value=metrics[index],cell=row.insertCell();
    if(value.favorable===null){
+    markFavorability(cell,null);
     cell.textContent=hasData?'Sin resultado disponible':'Sin datos';
     continue;
    }
@@ -46,7 +48,9 @@ function chart(title,columns){
    meter.value=value.favorable;
    meter.setAttribute('aria-label',name+' · '+label);
    meter.setAttribute('aria-valuetext',percent);
-   cell.append(el('strong',percent),meter,el('small',decimal.format(value.mean)+' / 4 · '+value.participants+' participantes'));
+   const score=el('div');
+   score.append(markFavorability(el('strong',percent),value.favorable),favorabilityLabel(value.favorable));
+   cell.append(score,markFavorability(meter,value.favorable),el('small',decimal.format(value.mean)+' / 4 · '+value.participants+' participantes'));
   }
  }
  panel.className='dashboard-course-chart';
