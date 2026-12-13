@@ -1,3 +1,4 @@
+import {resultSummary,renderResultSummaries,writeResultSummaries} from './result-summary.js';
 import {distributionFavorability,favorabilityBand} from './favorability-scale.js';
 import {downloadPdf,textPdf} from './text-pdf.js';
 import {campaignCode} from '../core/configuration.js';
@@ -54,8 +55,8 @@ function resultsTable(rows,campaign,questions,contexts){
   const line=body.insertRow(),title=el('th',question.code+' · '+question.es);
   title.scope='row';
   line.append(title);
-  const results=[],scores=[];
-  report.push({title:title.textContent,results,scores});
+  const results=[],scores=[],distributions=[];
+  report.push({title:title.textContent,results,scores,distributions});
   for(const {course,group} of contexts){
    const code=question.code;
    const cell=line.insertCell();
@@ -63,6 +64,7 @@ function resultsTable(rows,campaign,questions,contexts){
     cell.textContent='No aplica';
     results.push(cell.textContent);
     scores.push(null);
+    distributions.push(null);
     continue;
    }
    const data=indicator(rows,{campaign,course,group,code,scope:'course_group',mode:'TEST'});
@@ -70,6 +72,7 @@ function resultsTable(rows,campaign,questions,contexts){
    const result=data.n===null?null:{counts:data.distribution,ratings:data.n,participants:data.n};
    distributionCell(cell,result,hasData);
    scores.push(distributionFavorability(result));
+   distributions.push(result);
    results.push(result?distributionSummary(result):cell.textContent);
   }
  }
@@ -119,6 +122,10 @@ export function renderTutorialOverview(root,questions,compare){
   panel.setAttribute('aria-label',title);
   wrap.className='analysis-table-scroll tutorial-overview';
   const {table,report}=resultsTable(rows.filter(row=>row.campaign===campaign.value),campaign.value,questions,selected);
+  const summaries=selected.map((context,index)=>resultSummary(
+   compare?context.label:'Resultado global de la tutoría',
+   report.map(entry=>entry.distributions[index]),'preguntas'));
+  const summaryNote='La media incluye las preguntas con resultado disponible, con el mismo peso para cada pregunta.';
   wrap.append(table);
   if(exportButton){
    const period=campaignCode(campaign.value);
@@ -131,6 +138,7 @@ export function renderTutorialOverview(root,questions,compare){
      line(context.label,{size:13,bold:true});
      line('Convocatoria: '+period,{after:8});
      line('Favorabilidad: respuestas Bastante o Mucho.',{after:8});
+     writeResultSummaries(line,summaries,summaryNote);
      for(const entry of report){
       const band=favorabilityBand(entry.scores[0]);
       line(entry.title,{size:12,bold:true,color:band.pdf});
@@ -141,7 +149,7 @@ export function renderTutorialOverview(root,questions,compare){
     downloadPdf(pdf,'Resultados_tutoria_'+suffix+'.pdf');
    };
   }
-  panel.append(el('h3',title),wrap);
+  panel.append(el('h3',title),renderResultSummaries(summaries,summaryNote),wrap);
   out.append(panel);
  }
  campaign.onchange=refresh;

@@ -222,12 +222,14 @@ export async function runE2E(page){
  assert.match(tutorPdfText,/Tutora ficticia/);
  assert.doesNotMatch(tutorPdfText,/Tutor ficticio/);
  assert.match(tutorPdfText,/80,0 % favorable/);
+ assert.match(tutorPdfText,/Resultado global de la tutor/);
  for(const code of ['TU01','TU02','TU03','TU04','TU05'])assert.match(tutorPdfText,new RegExp(code));
  await btn('Comparar tutorías').click();
  await tutorialFilters.getByLabel('Convocatoria').selectOption('DEMO-E2E-NEXT');
  await tutorialFilters.getByLabel('Primera tutoría').selectOption(course+'-'+id.GRUPO_REF);
  await tutorialFilters.getByLabel('Segunda tutoría').selectOption('1BAC-A');
  const comparedTutors=root.getByRole('region',{name:'Comparativa de tutorías',exact:true});
+ assert.equal(await comparedTutors.getByRole('region',{name:'Resumen de resultados'}).getByRole('article').count(),2);
  assert.deepEqual(await comparedTutors.getByRole('columnheader').allTextContents(),['Pregunta de tutoría','2.º ESO · '+id.GRUPO_REF+' · Tutora ficticia','1.º Bachillerato · A · Tutor ficticio']);
  assert.equal(await comparedTutors.getByRole('row').filter({hasText:'TU03'}).getByText('Sin datos',{exact:true}).count(),1);
  await nav('Resultados por materia');
@@ -337,6 +339,8 @@ export async function runE2E(page){
  const overviewPdfText=await readFile(await overviewPdf.path(),'ascii');
  assert.match(overviewPdfText,/^%PDF-1\.4/);
  assert.match(overviewPdfText,/Docente ficticio B/);
+ assert.match(overviewPdfText,/Resultado global del docente/);
+ assert.match(overviewPdfText,/Resultado de la materia/);
  assert.doesNotMatch(overviewPdfText,/Docente ficticio A/);
  assert.match(overviewPdfText,/PD01/);
  assert.match(overviewPdfText,/80 % favorable/);

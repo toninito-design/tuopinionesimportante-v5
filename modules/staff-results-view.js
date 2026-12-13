@@ -1,3 +1,4 @@
+import {resultSummary,renderResultSummaries,writeResultSummaries} from './result-summary.js';
 import {markFavorability,favorabilityLabel,distributionFavorability,favorabilityBand} from './favorability-scale.js';
 import {downloadPdf,textPdf} from './text-pdf.js';
 import {renderTutorialOverview} from './tutorial-overview-view.js';
@@ -184,6 +185,24 @@ function renderTeacherOverview(root){
    th.scope='col';
    header.append(th);
   }
+  const teacherContexts=contexts.filter(row=>row.teacher===teacherCode);
+  const teacherRows=rows.filter(row=>row.campaign===campaign.value&&row.teacher===teacherCode);
+  const bySubject=new Map();
+  for(const materia of new Set(teacherContexts.map(row=>row.subjectCode))){
+   const courses=new Set(teacherContexts.filter(row=>row.subjectCode===materia).map(row=>row.course));
+   const codes=new Set(d.mappings
+    .filter(row=>courses.has(row.Curso)&&row['Código destino'].startsWith(materia+'_'))
+    .map(row=>row['Código destino'].slice(materia.length+1)));
+   bySubject.set(materia,new Map(indicators.filter(item=>codes.has(item.Código)).map(({Código:code})=>[
+    code,subjectDistribution(teacherRows,{campaign:campaign.value,subjectCode:materia,code,teacher:teacherCode})
+   ])));
+  }
+  const subjectResults=bySubject.get(subjectCode);
+  const summaries=[
+   resultSummary('Resultado global del docente',[...bySubject.values()].flatMap(values=>[...values.values()]),'indicadores por materia'),
+   resultSummary('Resultado de la materia · '+(curriculumNames.get(subjectCode)??subjectCode),[...subjectResults.values()],'dimensiones')
+  ];
+  const summaryNote='Cada dimensión de una materia pesa lo mismo. La media incluye las dimensiones con resultado disponible.';
   const source=rows.filter(row=>row.campaign===campaign.value&&row.code.startsWith(prefix));
   for(const {Código:code,Dimensión:label} of dimensions){
    const row=body.insertRow(),th=el('th',code+' · '+label);
@@ -201,7 +220,7 @@ function renderTeacherOverview(root){
      continue;
     }
     const scoped=matching.filter(row=>!context.course||(row.course===context.course&&row.group===context.group));
-    const result=subjectDistribution(scoped,{campaign:campaign.value,subjectCode,code,teacher:teacherCode});
+    const result=context.course?subjectDistribution(scoped,{campaign:campaign.value,subjectCode,code,teacher:teacherCode}):subjectResults.get(code);
     distributionCell(cell,result,scoped.some(row=>row.teacher===teacherCode));
     if(!result){
      results.push(cell.textContent);
@@ -218,7 +237,7 @@ function renderTeacherOverview(root){
   }
   wrap.append(table);
   section.append(wrap);
-  out.append(section);
+  out.append(renderResultSummaries(summaries,summaryNote),section);
   const period=campaignCode(campaign.value);
   exportButton.disabled=false;
   exportButton.onclick=()=>{
@@ -228,6 +247,7 @@ function renderTeacherOverview(root){
     line(heading,{size:13,bold:true});
     line('Convocatoria: '+period,{after:8});
     line('Favorabilidad: respuestas Bastante o Mucho.',{after:8});
+    writeResultSummaries(line,summaries,summaryNote);
     for(const entry of report){
      line(entry.title,{size:12,bold:true,color:'0.57 0.16 0.55'});
      entry.results.forEach((value,i)=>{
