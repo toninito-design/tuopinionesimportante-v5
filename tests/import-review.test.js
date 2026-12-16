@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {createReview} from '../core/import-review.js';
+import {question} from '../core/dictionary.js';
+const group=question('2ESO','GRUPO').options[0];
+const value=question('2ESO','TU03').options[0];
+const input={course:'2ESO',campaign:'DEMO-1',mode:'TEST',headers:['DEMO_ID','[GRUPO]','[TU03]'],rows:[['DEMO-1',group,value],['DEMO-1',group,value],['DEMO-2',group,value]]};
+const review=createReview(input);
+const duplicate=review.issues.findIndex(i=>i.reason==='DUPLICATE_PARTICIPANT');
+assert.ok(duplicate>=0);
+assert.ok(review.preview().records.every(r=>r.respondentId!=='DEMO-1'));
+review.decide(duplicate,'exclude');
+assert.ok(review.preview().records.every(r=>r.respondentId!=='DEMO-1'));
+assert.equal(review.preview().excludedRows,1);
+review.decide(duplicate,'correct');assert.equal(review.preview().requiresCorrection,true);
+review.decide(duplicate,'pending');assert.equal(review.preview().requiresCorrection,false);
+assert.throws(()=>review.decide(duplicate,'approve'));
+console.log('OK: review cannot rescue duplicate participants');

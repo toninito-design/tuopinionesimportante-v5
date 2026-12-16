@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {pedagogicalAlerts} from '../core/pedagogical-alerts.js';
+const f={mode:'TEST',metric:{n:20,favorable:75},coverage:{status:'available',coverage:80}};
+const run=x=>pedagogicalAlerts({...f,...x});
+assert.equal(run({}).classification,'strength');
+assert.equal(run({metric:{n:20,favorable:60}}).classification,'improvement');
+assert.equal(run({metric:{n:20,favorable:59}}).classification,'priority_review');
+assert.equal(run({metric:{n:9,favorable:100}}).classification,null);
+assert.equal(run({coverage:null}).classification,null);
+assert.equal(run({coverage:{status:'available',coverage:79}}).classification,null);
+const a=run({comparison:{status:'available',reference:85},history:{status:'available',reference:85},target:80});
+assert.deepEqual(a.alerts.map(x=>x.code),['strength','CONTEXT_GAP','DECLINE','TARGET_GAP']);
+assert.equal(a.actionAllowed,false);assert.equal(a.requiresHumanReview,true);
+assert.throws(()=>run({mode:'REAL'}));
+console.log('OK: alert boundaries, quality gates and human review');

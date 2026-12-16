@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Informes con permisos · V5 TEST</title>
+</head>
+<body>
+  <main>
+    <h1>Informes con permisos · V5 TEST</h1>
+    <form id="login">
+      <label>Cuenta ficticia <input name="user" autocomplete="username" required></label>
+      <label>Credencial TEST <input type="password" name="password" autocomplete="current-password" required></label>
+      <button>Iniciar sesión</button>
+    </form>
+    <section id="workspace" hidden>
+      <p id="role"></p>
+      <button id="logout" type="button">Cerrar sesión</button>
+      <form id="report">
+        <label>Permiso de consulta <select name="grant" required></select></label>
+        <label id="previous" hidden>Convocatoria anterior <select name="previous"></select></label>
+        <fieldset id="individual" hidden>
+          <legend>Asignación docente TEST</legend>
+          <label>Docente ficticio <input name="teacher" placeholder="DEMO-T1"></label>
+          <label>Curso <input name="course" placeholder="2ESO"></label>
+          <label>Grupo <input name="group"></label>
+          <label>Materia <input name="subjectCode" placeholder="ENG"></label>
+          <label>Nivel lingüístico <input name="level"></label>
+        </fieldset>
+        <button id="view">Consultar</button>
+        <button id="download" type="button">Descargar CSV</button>
+      </form>
+      <div id="output"></div>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+  <script type="module" src="/test-reports.js"></script>
+</body>
+</html>

@@ -1,15 +1,15 @@
 export default {
-  "version": "3.2.1-draft.1",
+  "version": "3.2.1-draft.3",
   "sourceVersions": {
     "survey": "V5",
-    "evaluation": "2025/26",
+    "evaluation": "Evaluación Desempeño GSE 2025/26, Docencia Secundaria, 27/06/2026, pp. 2–4; estructura cotejada, correspondencias pendientes de validación",
     "dpt": "Documentos originales sin versión explícita verificada"
   },
   "competencies": [
     {
       "id": "C01.1",
       "competency": "Estamos comprometidos/as",
-      "behavior": "Asume los objetivos de GSE como propios",
+      "behavior": "Asume los objetivos de GSE como propios y hace todo lo que está en sus manos para conseguirlos.",
       "evidence": "B",
       "indicators": [
         "AC01",
@@ -20,24 +20,24 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "C01.2",
       "competency": "Estamos comprometidos/as",
-      "behavior": "Confianza y apoyo a compañeros",
-      "evidence": "B",
+      "behavior": "Muestra una actitud de confianza hacia los demás y trabaja de forma generosa apoyando al resto de compañeros de su centro y de otros.",
+      "evidence": "C",
       "indicators": [],
       "limitations": "Sin evidencia individual atribuible sobre relaciones entre compañeros.",
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "C02.1",
       "competency": "Identificación y Pertenencia",
-      "behavior": "Identificación con objetivos, misión y valores",
+      "behavior": "Se identifica con los objetivos, misión y valores de Grupo Sorolla Educación.",
       "evidence": "B",
       "indicators": [
         "AC01",
@@ -47,12 +47,12 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "C02.2",
       "competency": "Identificación y Pertenencia",
-      "behavior": "Comparte misión y valores",
+      "behavior": "Comparte positivamente la misión y valores de Grupo Sorolla Educación.",
       "evidence": "B",
       "indicators": [
         "PE03"
@@ -61,12 +61,12 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "C03.1",
       "competency": "Orientación a resultados",
-      "behavior": "Metas exigentes y mejora del rendimiento",
+      "behavior": "Se marca metas y objetivos exigentes y trata de alcanzarlos mejorando el rendimiento, la eficacia o el sistema de trabajo y superando los estándares habituales.",
       "evidence": "B",
       "indicators": [
         "EV03",
@@ -76,12 +76,12 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "C03.2",
       "competency": "Orientación a resultados",
-      "behavior": "Contribución a resultados de la organización",
+      "behavior": "Contribuye con su trabajo a la obtención de resultados de la organización.",
       "evidence": "B",
       "indicators": [
         "AP02"
@@ -90,24 +90,24 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "C04.1",
       "competency": "Orientados/as a la Excelencia",
-      "behavior": "Objetivos de desarrollo de capacidades propias",
-      "evidence": "B",
+      "behavior": "Se marca objetivos por encima de su nivel actual, impulsándose a la mejora de las propias capacidades.",
+      "evidence": "C",
       "indicators": [],
       "limitations": "Requiere evidencias de desarrollo profesional.",
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "C04.2",
       "competency": "Orientados/as a la Excelencia",
-      "behavior": "Mejora continua",
+      "behavior": "En sus proyectos, tareas y responsabilidades busca la mejora continua.",
       "evidence": "B",
       "indicators": [
         "EV03",
@@ -117,12 +117,12 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "C05.1",
       "competency": "Pensamos en el futuro",
-      "behavior": "Aceptación de retos de mejora",
+      "behavior": "Acepta retos que suponen una mejora y un impacto positivo tanto para su desarrollo como para el impacto positivo en GSE",
       "evidence": "B",
       "indicators": [
         "MA03",
@@ -132,48 +132,48 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "C05.2",
       "competency": "Pensamos en el futuro",
-      "behavior": "Identificación de fortalezas y debilidades propias",
-      "evidence": "B",
+      "behavior": "Identifica las fortalezas y debilidades en su desempeño y orienta sus esfuerzos en buscar oportunidades de mejora tanto para su desarrollo como para GSE.",
+      "evidence": "C",
       "indicators": [],
       "limitations": "Requiere autoevaluación y seguimiento.",
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "C06.1",
       "competency": "Somos Cooperativa",
-      "behavior": "Predisposición a trabajar con otros equipos",
+      "behavior": "Muestra interés y predisposición a trabajar en equipo con personas de su centro/área y con otras personas de otros equipos/centros, etc.",
       "evidence": "C",
       "indicators": [],
       "limitations": "No observable por alumnado.",
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "C06.2",
       "competency": "Somos Cooperativa",
-      "behavior": "Apoya y difunde iniciativas",
+      "behavior": "Apoya y difunde las iniciativas que se realizan desde la cooperativa/centro/área y que pueden tener impacto positivo.",
       "evidence": "C",
       "indicators": [],
       "limitations": "Proyectos generales no atribuibles.",
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "C07.1",
       "competency": "Somos Innovadores/as",
-      "behavior": "Aporta nuevas ideas",
+      "behavior": "Aporta nuevas ideas que contribuyen a la mejora en los resultados en su puesto de trabajo.",
       "evidence": "B",
       "indicators": [
         "MA03",
@@ -183,12 +183,12 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "C07.2",
       "competency": "Somos Innovadores/as",
-      "behavior": "Soluciones diferentes que generan valor",
+      "behavior": "Sabe tomar perspectiva con soluciones diferentes y que generen valor para la compañía.",
       "evidence": "B",
       "indicators": [
         "MA03",
@@ -198,36 +198,36 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "C08.1",
       "competency": "Trabajo en equipo",
-      "behavior": "Facilita comunicación entre miembros del equipo",
+      "behavior": "Con una actitud positiva facilita la comunicación entre los miembros del equipo para la consecución de los objetivos comunes.",
       "evidence": "C",
       "indicators": [],
       "limitations": "Cooperación del alumnado no equivale a cooperación docente.",
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "C08.2",
       "competency": "Trabajo en equipo",
-      "behavior": "Conoce repercusiones de la cadena de valor",
+      "behavior": "Es conocedor/a de las repercusiones que tiene la cadena de valor en la actividad de la compañía.",
       "evidence": "C",
       "indicators": [],
       "limitations": "No observable.",
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 2"
     },
     {
       "id": "E01.1",
-      "competency": "Adaptación y flexibilidad",
-      "behavior": "Adaptación eficaz a distintas situaciones",
+      "competency": "Adaptación y flexibilidad al cambio",
+      "behavior": "Se adapta con facilidad a distintas situaciones en un entorno dinámico y realizando su trabajo eficazmente.",
       "evidence": "B",
       "indicators": [
         "PE01",
@@ -237,24 +237,24 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 3"
     },
     {
       "id": "E01.2",
-      "competency": "Adaptación y flexibilidad",
-      "behavior": "Espíritu constructivo ante cambios",
+      "competency": "Adaptación y flexibilidad al cambio",
+      "behavior": "Tiene un espíritu constructivo ante los cambios, considerando éstos como un aspecto positivo y enriquecedor.",
       "evidence": "C",
       "indicators": [],
       "limitations": "No observable.",
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 3"
     },
     {
       "id": "E02.1",
       "competency": "Comunicación",
-      "behavior": "Adecua estilo al contexto y audiencia",
+      "behavior": "Adecua su estilo y forma de comunicarse en función del contexto y de la audiencia, mostrando flexibilidad para expresarse de forma efectiva.",
       "evidence": "A",
       "indicators": [
         "PD01",
@@ -264,12 +264,12 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 3"
     },
     {
       "id": "E02.2",
       "competency": "Comunicación",
-      "behavior": "Comunica ideas de forma clara y eficiente",
+      "behavior": "Comunica sus ideas en forma clara, eficiente y fluida, logrando que su interlocutor entienda su mensaje.",
       "evidence": "A",
       "indicators": [
         "PD01",
@@ -279,12 +279,12 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 3"
     },
     {
       "id": "E03.1",
       "competency": "Habilidades Interpersonales",
-      "behavior": "Empatía y relaciones de confianza",
+      "behavior": "Es capaz de relacionarse con otras personas mostrando intuición, empatizando con su receptor, estableciendo relaciones de confianza.",
       "evidence": "A",
       "indicators": [
         "PE03",
@@ -294,12 +294,12 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 3"
     },
     {
       "id": "E03.2",
       "competency": "Habilidades Interpersonales",
-      "behavior": "Adapta comportamiento a necesidades",
+      "behavior": "Puede fácilmente adaptar su comportamiento a la situación y a las necesidades de otras personas.",
       "evidence": "A",
       "indicators": [
         "PE01",
@@ -309,12 +309,12 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 3"
     },
     {
       "id": "E04.1",
       "competency": "Proactividad e Iniciativa",
-      "behavior": "Anticipación y resolución de problemas",
+      "behavior": "Tiene predisposición para anticiparse a los problemas, asumirlos y resolverlos.",
       "evidence": "B",
       "indicators": [
         "PD02",
@@ -324,12 +324,12 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 3"
     },
     {
       "id": "E04.2",
       "competency": "Proactividad e Iniciativa",
-      "behavior": "Nuevas responsabilidades y mejora de métodos",
+      "behavior": "Emprende de forma autónoma y directa nuevas responsabilidades para mejorar los métodos de trabajo existentes.",
       "evidence": "B",
       "indicators": [
         "MA03",
@@ -339,7 +339,7 @@ export default {
       "scope": "subject",
       "calculation": "per_indicator_favorability",
       "template": "El alumnado informa sobre {indicator}; contrastar con otras evidencias.",
-      "reference": "EvCoGSE 2025/26"
+      "reference": "EvCoGSE 2025/26, Docencia Secundaria, p. 3"
     }
   ],
   "responsibilities": [
@@ -477,15 +477,6 @@ export default {
       "evidence": "A",
       "indicators": [
         "TU03"
-      ],
-      "scope": "course_group",
-      "limitations": "Percepción del grupo; no acredita ejecución documental ni coordinación. TU01 combina actividades; TU05 es institucional."
-    },
-    {
-      "dpt": "3.7",
-      "evidence": "B",
-      "indicators": [
-        "TU05"
       ],
       "scope": "course_group",
       "limitations": "Percepción del grupo; no acredita ejecución documental ni coordinación. TU01 combina actividades; TU05 es institucional."

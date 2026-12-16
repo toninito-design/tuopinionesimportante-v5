@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {detectHeaders,detectCSV} from '../core/import-inspection.js';
+import {parseCSV} from '../core/import-staging.js';
+import {d} from '../core/dictionary.js';
+const h=['DEMO_ID',...d.courses['2ESO'].map(q=>'['+q.code+']')];
+assert.ok(detectHeaders(h).compatible.includes('2ESO'));
+assert.equal(detectHeaders(['DEMO_ID','[TU03]']).suggested,null);
+assert.equal(detectHeaders(['DEMO_ID','[UNKNOWN_X]']).suggested,null);
+assert.equal(detectCSV('DEMO_ID;[TU03]\nDEMO-1;4',parseCSV).delimiter,';');
+assert.equal(detectCSV('DEMO_ID\t[TU03]\nDEMO-1\t4',parseCSV).delimiter,'\t');
+assert.throws(()=>detectCSV('id;other\n1;2',parseCSV));
+console.log('OK: import inspection');

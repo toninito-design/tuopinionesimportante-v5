@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {parseCSV,resolveTeacher,stageImport} from '../core/import-staging.js';
+assert.deepEqual(parseCSV('id;question\r\n1;"a;b"\r\n2;"a""b"'),[['id','question'],['1','a;b'],['2','a"b']]);
+assert.throws(()=>parseCSV('a;"b'));
+const key={campaign:'DEMO',course:'2ESO',group:'A',subjectCode:'ENG',level:'A'};
+const a={...key,teacher:'T1'};
+assert.equal(resolveTeacher([a],key),'T1');
+assert.equal(resolveTeacher([a,a],key),null);
+assert.equal(resolveTeacher([a],{...key,level:'B'}),null);
+assert.equal(resolveTeacher([a],{...key,campaign:'OTHER'}),null);
+assert.throws(()=>stageImport({course:'2ESO',campaign:'DEMO',mode:'OTHER',headers:['id'],rows:[]}));
+const staged=stageImport({course:'2ESO',campaign:'DEMO',mode:'TEST',headers:['id'],rows:[[''],['a','b'],['x']]});
+assert.equal(staged.records.length,0);
+assert.deepEqual(staged.issues.map(x=>x.reason),['MISSING_ID','COLUMN_COUNT','CONTEXT_REVIEW']);
+console.log('OK: CSV parsing, assignment ambiguity and staging rejection');
+
+const dup=stageImport({course:'2ESO',campaign:'DEMO',mode:'TEST',headers:['id'],rows:[['DEMO-1'],['DEMO-1']]});
+assert.equal(dup.records.length,0);assert.deepEqual(dup.issues.map(x=>x.reason),['DUPLICATE_PARTICIPANT','DUPLICATE_PARTICIPANT']);
+const ctx=stageImport({course:'2ESO',campaign:'DEMO',mode:'TEST',headers:['id','[GRUPO]','[GRUPO]'],rows:[['DEMO-1','A','B']]});
+assert.equal(ctx.records.length,0);assert.ok(ctx.issues.some(x=>x.reason==='CONTEXT_DUPLICATE'));
