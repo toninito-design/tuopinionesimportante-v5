@@ -1,5 +1,18 @@
-import d from '../config/diccionario-v5.js';
-export {d};
+import base from '../config/diccionario-v5.js';
+import {isElche} from '../config/center.js';
+import {elcheDictionary,elcheIdentity} from '../config/elche.js';
+export const d = isElche ? elcheDictionary(base) : base;
+
+export function subjectLevels(course, subject) {
+ if (course.endsWith('P')) return [];
+ if (!isElche) return ['ENG','SPE'].includes(subject) ? ['A','B','C'] : [];
+ if (subject !== 'CAM' || !course.endsWith('ESO')) return [];
+ return ['1ESO','2ESO'].includes(course) ? ['1','2','3','4'] : ['1','2','3'];
+}
+
+export function subjectLevel(course, subject, groupIdentity) {
+ return subjectLevels(course,subject).length ? groupIdentity[`${subject}_NIVEL`] ?? null : null;
+}
 export const isRetiredPrimarySubject=(course,subject)=>
  (course==='5P'||course==='6P')&&subject==='GP';
 export const isRetiredPrimaryQuestion=(course,code)=>
@@ -7,8 +20,8 @@ export const isRetiredPrimaryQuestion=(course,code)=>
 export const clean=x=>String(x??'').normalize('NFC').trim().replace(/\s+/g,' ');
 export const codeOf=x=>clean(x).match(/^\[([A-Z0-9_]+)\]/)?.[1]??null;
 export function question(course,code){return d.courses[course]?.find(q=>q.code===code)}
-export function normalize(q,raw){const v=clean(raw);if(!v)return {status:'blank'};if(q.type==='Texto')return {status:'valid',value:String(raw)};if(q.type==='Selección múltiple'){const parts=v.split(';').map(clean).filter(Boolean);const values=parts.map(p=>q.options.find(o=>clean(o)===p));if(values.some(x=>!x)||new Set(values).size!==values.length||values.length>1&&values.some(x=>x.startsWith('Ninguno')))return {status:'invalid'};return {status:'valid',value:values};}const option=q.options.find(o=>clean(o)===v);if(!option)return {status:'invalid'};const e=d.equivalences.find(e=>e['Etiqueta Forms']===option);if(e&&/^[1-4]$/.test(e['Valor / regla']))return {status:'valid',value:Number(e['Valor / regla'])};if(option.startsWith('No utilizamos tecnología')||option.startsWith('No conozco estas actividades'))return {status:'special',value:option};return {status:'valid',value:option};}
-export function identity(course,raw){const q=question(course,'GRUPO');if(normalize(q,raw).status!=='valid')return null;if(course.endsWith('P'))return {GRUPO_REF:clean(raw),ENG_NIVEL:null,SPE_NIVEL:null};const r=d.levels.find(x=>clean(x['Etiqueta Forms'])===clean(raw));return r?{GRUPO_REF:r.GRUPO_REF,ENG_NIVEL:r.ENG_NIVEL,SPE_NIVEL:r.SPE_NIVEL}:null;}
+export function normalize(q,raw){const v=clean(raw);if(!v)return {status:'blank'};if(q.elcheCourse)return elcheIdentity(q.elcheCourse,v)?{status:'valid',value:v}:{status:'invalid'};if(q.type==='Texto')return {status:'valid',value:String(raw)};if(q.type==='Selección múltiple'){const parts=v.split(';').map(clean).filter(Boolean);const values=parts.map(p=>q.options.find(o=>clean(o)===p));if(values.some(x=>!x)||new Set(values).size!==values.length||values.length>1&&values.some(x=>x.startsWith('Ninguno')))return {status:'invalid'};return {status:'valid',value:values};}const option=q.options.find(o=>clean(o)===v);if(!option)return {status:'invalid'};const e=d.equivalences.find(e=>e['Etiqueta Forms']===option);if(e&&/^[1-4]$/.test(e['Valor / regla']))return {status:'valid',value:Number(e['Valor / regla'])};if(option.startsWith('No utilizamos tecnología')||option.startsWith('No conozco estas actividades'))return {status:'special',value:option};return {status:'valid',value:option};}
+export function identity(course,raw){if(isElche&&!course.endsWith('P'))return elcheIdentity(course,raw);const q=question(course,'GRUPO');if(normalize(q,raw).status!=='valid')return null;if(course.endsWith('P'))return {GRUPO_REF:clean(raw),ENG_NIVEL:null,SPE_NIVEL:null};const r=d.levels.find(x=>clean(x['Etiqueta Forms'])===clean(raw));return r?{GRUPO_REF:r.GRUPO_REF,ENG_NIVEL:r.ENG_NIVEL,SPE_NIVEL:r.SPE_NIVEL}:null;}
 export function inspectHeaders(course,headers){const expected=new Set(d.courses[course].map(q=>q.code)),seen=new Set(),duplicates=[],unknown=[];for(const h of headers){const c=codeOf(h);if(!c||isRetiredPrimaryQuestion(course,c))continue;if(seen.has(c))duplicates.push(c);seen.add(c);if(!expected.has(c))unknown.push(c);}return {duplicates,unknown,missing:[...expected].filter(c=>!seen.has(c))};}
 
 // Legacy aliases are deliberately opt-in and limited to TEST imports.

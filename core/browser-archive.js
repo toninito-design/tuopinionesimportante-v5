@@ -1,7 +1,8 @@
+import {isElche} from '../config/center.js';
 let connection;
 function database(){
  return connection??=new Promise((resolve,reject)=>{
-  const request=indexedDB.open('v5-archivo-local',1);
+  const request=indexedDB.open(isElche?'v5-archivo-local-elche':'v5-archivo-local',1);
   request.onupgradeneeded=()=>request.result.createObjectStore('archive');
   request.onsuccess=()=>resolve(request.result);
   request.onerror=()=>reject(request.error);

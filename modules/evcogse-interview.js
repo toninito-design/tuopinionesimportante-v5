@@ -1,3 +1,4 @@
+import {centerName} from '../config/center.js';
 import {favorabilityBand} from './favorability-scale.js';
 import {downloadPdf,textPdf} from './text-pdf.js';
 
@@ -54,7 +55,7 @@ export function interviewSections(sections,measure,targetFor){
 
 export function interviewPdf({teacher,campaign,subjects,groups,sections,title='Resumen para la entrevista docente',scope}){
  return textPdf(line=>{
-  line('Julio Verne School · Tu opinión es importante V5',{size:10,color:'0.57 0.16 0.55',after:5});
+  line(centerName+' · Tu opinión es importante V5',{size:10,color:'0.57 0.16 0.55',after:5});
   line(title,{size:20,bold:true,after:5});
   line(teacher+' · '+campaign,{size:12,bold:true});
   line(scope??(subjects+' materias · '+groups+' grupos con valoraciones'),{after:8});

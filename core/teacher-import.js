@@ -1,6 +1,6 @@
 import curriculum from '../config/curriculum.js';
 import {addAssignment,groupIdentities,subjects} from './configuration.js';
-import {d,isRetiredPrimarySubject} from './dictionary.js';
+import {d,isRetiredPrimarySubject,subjectLevel,subjectLevels} from './dictionary.js';
 
 const key=value=>String(value??'').trim().normalize('NFD').replace(/\p{Diacritic}/gu,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const aliases={
@@ -35,10 +35,10 @@ export function importTeacherSheet(state,campaign,[headers,...rows]){
    const subjectCode=subjects(course).find(code=>key(code)===subject)??(choices.length===1?choices[0]:null);
    if(!subjects(course).includes(subjectCode))throw Error('Materia no reconocida. Usa su código del catálogo.');
    const group=key(row[columns.group]),level=key(row[columns.level]);
-   const linguistic=['ENG','SPE'].includes(subjectCode)&&!course.endsWith('P');
+   const linguistic=subjectLevels(course,subjectCode).length;
    const targets=new Map();
    for(const g of groupIdentities(course)){
-    const value=linguistic?(subjectCode==='ENG'?g.ENG_NIVEL:g.SPE_NIVEL):null;
+    const value=subjectLevel(course,subjectCode,g);
     if((group&&key(g.GRUPO_REF)!==group)||(level&&value!==level)||(linguistic&&!value))continue;
     targets.set(JSON.stringify([g.GRUPO_REF,value]),{group:g.GRUPO_REF,level:value});
    }

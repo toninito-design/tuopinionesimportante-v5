@@ -1,5 +1,5 @@
 import {classifyAnswer} from './indicator-semantics.js';
-import {d,testRow} from './dictionary.js';
+import {d,testRow,subjectLevel,subjectLevels} from './dictionary.js';
 import {evaluate} from './curriculum.js';
 import {templates} from './action-proposals.js';
 export function parseCSV(text,delimiter=';'){
@@ -42,9 +42,9 @@ export function stageImport({course,campaign,mode,headers,rows,assignments=[],pa
  const mappings=d.mappings.filter(m=>m.Curso===course&&m['Código Forms']===a.code&&Object.hasOwn(templates,m['Código destino'].split('_').at(-1)));if(mappings.length){const state=classifyAnswer(a,{blocked:parsed.blocked.includes(a.code)});const attribution=[];
  for(const dest of new Set(mappings.map(m=>m['Código destino']))){
  const suffix=dest.split('_').at(-1);if(suffix.startsWith('TU'))continue;
- const subjectCode=dest.slice(0,-suffix.length-1),level=course.endsWith('P')?null:subjectCode==='ENG'?identity.ENG_NIVEL:subjectCode==='SPE'?identity.SPE_NIVEL:null;
+ const subjectCode=dest.slice(0,-suffix.length-1),level=subjectLevel(course,subjectCode,identity);
  const teacher=resolveTeacher(assignments,{campaign,course,group:identity.GRUPO_REF,subjectCode,level});
- if(!teacher||(['ENG','SPE'].includes(subjectCode)&&!course.endsWith('P')&&!['A','B','C'].includes(level)))continue;
+ if(!teacher||(subjectLevels(course,subjectCode).length&&!level))continue;
  const attributedState=a.destinations.includes(dest)?state:state==='review'?'review':'not_applicable';
  attribution.push({code:dest,teacher,level,state:attributedState});
  }
@@ -59,8 +59,8 @@ export function stageImport({course,campaign,mode,headers,rows,assignments=[],pa
  if(/^TU0[1-5]$/.test(code)){records.push({...base,scope:'course_group'});continue;}
  if(suffix.startsWith('TU'))continue;
  const subjectCode=code.slice(0,-suffix.length-1);
- const level=subjectCode==='ENG'?identity.ENG_NIVEL:subjectCode==='SPE'?identity.SPE_NIVEL:null;
- if(['ENG','SPE'].includes(subjectCode)&&!course.endsWith('P')&&!['A','B','C'].includes(level)){issue('LEVEL_REVIEW',code);continue;}
+ const level=subjectLevel(course,subjectCode,identity);
+ if(subjectLevels(course,subjectCode).length&&!level){issue('LEVEL_REVIEW',code);continue;}
  const teacher=resolveTeacher(assignments,{campaign,course,group,subjectCode,level});
  if(!teacher&&!(localForms&&mode==='TEST')){issue('ASSIGNMENT_REVIEW',code);continue;}
  records.push({...base,scope:'subject',teacher,level});
