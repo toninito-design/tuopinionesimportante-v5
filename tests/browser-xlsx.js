@@ -5,7 +5,7 @@ const parts={
  'xl/workbook.xml':`<workbook xmlns="${ns}" xmlns:r="${rel}"><sheets><sheet name="TEST A" sheetId="1" r:id="r1"/><sheet name="TEST B" sheetId="2" r:id="r2"/></sheets></workbook>`,
  'xl/_rels/workbook.xml.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Target="worksheets/sheet1.xml"/><Relationship Id="r2" Target="worksheets/sheet2.xml"/></Relationships>',
  'xl/sharedStrings.xml':`<sst xmlns="${ns}"><si><t>DEMO_ID</t></si><si><t>DEMO-1</t></si></sst>`,
- 'xl/worksheets/sheet1.xml':`<worksheet xmlns="${ns}"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="C1" t="inlineStr"><is><t>[TU03]</t></is></c></row><row r="2"><c r="A2" t="s"><v>1</v></c><c r="C2"><v>4</v></c></row></sheetData></worksheet>`,
+ 'xl/worksheets/sheet1.xml':`<worksheet xmlns="${ns}"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="C1" t="inlineStr"><is><t>[TU03]</t></is></c></row><row r="2"><c r="A2" t="s"><v>1</v></c><c r="B2" t="s"/><c r="C2"><v>4</v></c></row></sheetData></worksheet>`,
  'xl/worksheets/sheet2.xml':`<worksheet xmlns="${ns}"><sheetData><row r="1"><c r="A1"><f>1+1</f><v>2</v></c></row></sheetData></worksheet>`
 };
 async function zip(method){

@@ -43,8 +43,8 @@ export async function readXlsx(buffer){
  let col=0;for(const ch of match[1])col=col*26+ch.charCodeAt(0)-64;if(col>512||Object.hasOwn(cells,col-1))throw Error('Columna fuera de límites');
  if(nodes(c,'f').length)throw Error('No se admiten fórmulas');
  const type=c.getAttribute('t'),value=nodes(c,'v')[0]?.textContent??'';
- if(type==='s'&&(!/^\d+$/.test(value)||Number(value)>=strings.length))throw Error('Cadena compartida inválida');
- cells[col-1]=type==='s'?strings[Number(value)]:type==='inlineStr'?nodes(c,'t').map(t=>t.textContent).join(''):value;
+ if(type==='s'&&value!==''&&(!/^\d+$/.test(value)||Number(value)>=strings.length))throw Error('Cadena compartida inválida');
+ cells[col-1]=type==='s'&&value!==''?strings[Number(value)]:type==='inlineStr'?nodes(c,'t').map(t=>t.textContent).join(''):value;
  width=Math.max(width,col);
  }rows[index-1]=cells;
  }
